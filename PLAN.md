@@ -22,8 +22,15 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.2.0
-- Артефакт: `OpenCode.Skills.Manager_0.2.0_x64-setup.exe` (4 518 069 байт), SHA-256 `872fb5066d64f8e654c7b543190b6dfe4e1a5fedd497c18908852a86a8345bae`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.2.1
+- Артефакт: `OpenCode.Skills.Manager_0.2.1_x64-setup.exe` (4 516 263 байт), SHA-256 `361f11da59b8c7b0ba17df5876df598500a0632be4ab02e7e8afab8b35a6b0e1`.
+
+## Версия 0.2.1
+- [x] Контраст кнопок и ссылок исправлен; axe-core (WCAG 2 A/AA) не находит нарушений в каталоге и списке.
+- [x] Клавиатурная навигация: кнопки-заголовки карточек/строк, focus trap и возврат фокуса в модалках и панели навыка, Escape, prefers-reduced-motion.
+- [x] CSP включён и проверен запуском release-приложения; подпись локального кэша каталога проверяется; лимиты распаковки архивов добавлены.
+- [x] Vitest: 8 тестов; Playwright E2E + axe: 3 сценария; CI выполняет их на Windows.
+- [x] Обновлён релиз v0.2.1, установщик скачан, проверен, установлен и запущен.
 
 ## Версия 0.2.0
 - [x] Русские описания для всех 1 501 уникального навыка (`catalog/translations.json`, `summary_ru`).
