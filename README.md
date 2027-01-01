@@ -6,6 +6,16 @@
 
 ![OpenCode Skills Manager](docs/screenshot.png)
 
+## Установка (Windows 10/11)
+
+Скачайте установщик из раздела [Releases](https://github.com/dengi4254-stack/opencode-skills-manager/releases/latest):
+
+```text
+OpenCode.Skills.Manager_0.1.0_x64-setup.exe
+```
+
+Установщик NSIS не требует прав администратора и ставит приложение в профиль пользователя. После установки запустите **OpenCode Skills Manager** из меню «Пуск».
+
 ## Возможности
 
 - **Широкий каталог** — 36 публичных GitHub-источников, 1 678 записей / 1 501 уникальный навык, 14 категорий. Каталог собирается по закреплённым коммитам и подписывается Ed25519.
