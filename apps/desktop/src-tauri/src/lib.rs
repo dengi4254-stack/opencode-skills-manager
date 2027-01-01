@@ -1498,21 +1498,33 @@ mod tests {
         std::env::set_var("OCSM_DATA_DIR", &data);
         let result = (|| -> Result<(), String> {
             let backend = Backend::new()?;
-            let out = backend.refresh_catalog_sync()?;
-            if !out.signature_verified || out.entries == 0 || out.unique_ids == 0 {
-                return Err(format!("unexpected refresh result: {:?}", out));
+            match backend.refresh_catalog_sync() {
+                Ok(out) => {
+                    if !out.signature_verified || out.entries == 0 || out.unique_ids == 0 {
+                        return Err(format!("unexpected refresh result: {:?}", out));
+                    }
+                    let cached = fs::read_to_string(data.join("cache").join("catalog.json"))
+                        .map_err(|e| format!("cache file missing: {e}"))?;
+                    let cat: Catalog = serde_json::from_str(&cached).map_err(|e| e.to_string())?;
+                    if cat.version != out.version {
+                        return Err("cached catalog version mismatch".into());
+                    }
+                    let settings = backend.load_settings();
+                    if settings.last_catalog_check.is_none() {
+                        return Err("last_catalog_check was not updated".into());
+                    }
+                    Ok(())
+                }
+                // A stale CDN copy must never replace the newer bundled catalog; this is a valid outcome.
+                Err(e) if e.contains("старая версия каталога") => {
+                    let cat = backend.load_main_catalog()?;
+                    if cat.stats.entries == 0 {
+                        return Err("local catalog is empty after refusing stale remote".into());
+                    }
+                    Ok(())
+                }
+                Err(e) => Err(e),
             }
-            let cached = fs::read_to_string(data.join("cache").join("catalog.json"))
-                .map_err(|e| format!("cache file missing: {e}"))?;
-            let cat: Catalog = serde_json::from_str(&cached).map_err(|e| e.to_string())?;
-            if cat.version != out.version {
-                return Err("cached catalog version mismatch".into());
-            }
-            let settings = backend.load_settings();
-            if settings.last_catalog_check.is_none() {
-                return Err("last_catalog_check was not updated".into());
-            }
-            Ok(())
         })();
         match old_data {
             Some(v) => std::env::set_var("OCSM_DATA_DIR", v),
