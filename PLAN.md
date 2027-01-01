@@ -23,7 +23,7 @@
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
 - Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.1.0
-- Артефакт: `OpenCode.Skills.Manager_0.1.0_x64-setup.exe`, SHA-256 `59292e89621f7b0605cbb9e24623fea8e2e8c06870b5500c6a9dd2b0d7b881c0`.
+- Артефакт: `OpenCode.Skills.Manager_0.1.0_x64-setup.exe` (4 323 165 байт), SHA-256 `14473ac9f2c5f26aa77980f5f3a4805d86de471bd3abf1642587410f45248eb8`.
 
 
 ## Правила проверки
