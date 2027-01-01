@@ -22,8 +22,16 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.2.1
-- Артефакт: `OpenCode.Skills.Manager_0.2.1_x64-setup.exe` (4 516 263 байт), SHA-256 `361f11da59b8c7b0ba17df5876df598500a0632be4ab02e7e8afab8b35a6b0e1`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.3.0
+- Артефакт: `OpenCode.Skills.Manager_0.3.0_x64-setup.exe` (4 610 359 байт), SHA-256 `fd6150074ef67f55acec8f1c48c201e2cde3456de800ef83c3fb533cd11bd660`.
+
+## Версия 0.3.0
+- [x] Категория «1С:Предприятие» (15-я категория каталога) и набор «1С:Предприятие» в приложении.
+- [x] 7 новых источников: opencode_1c_rules_skills, 1c-agent-skills, bsl-ai-toolkit, ones-agents, 1c-ssl-skills, msrv-tech/skills, 1C-Enterprise-Agent-Toolkit.
+- [x] 166 уникальных навыков 1С (167 записей): 151 «Проверен», 15 «Просканирован»; все описания на русском.
+- [x] Каталог: 43 источника, 1 845 записей, 1 667 уникальных навыков; OPENCODE_SKILLS.md и opencode-skills.json пересобраны.
+- [x] Исправлена токенизация коротких ключевых слов классификатора (erf/epf/bsp и т.п. больше не срабатывают внутри слов вроде performance).
+- [x] Релиз v0.3.0 опубликован, установщик скачан, проверен, установлен и запущен.
 
 ## Версия 0.2.1
 - [x] Контраст кнопок и ссылок исправлен; axe-core (WCAG 2 A/AA) не находит нарушений в каталоге и списке.
