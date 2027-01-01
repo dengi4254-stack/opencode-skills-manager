@@ -1463,4 +1463,39 @@ mod tests {
         }
         result.unwrap();
     }
+
+    /// Real network smoke test: refresh the signed catalog from the public repository.
+    #[test]
+    #[ignore = "network access required"]
+    fn e2e_refresh_catalog() {
+        use tempfile::tempdir;
+        let tmp = tempdir().unwrap();
+        let data = tmp.path().join("data");
+        fs::create_dir_all(&data).unwrap();
+        let old_data = std::env::var_os("OCSM_DATA_DIR");
+        std::env::set_var("OCSM_DATA_DIR", &data);
+        let result = (|| -> Result<(), String> {
+            let backend = Backend::new()?;
+            let out = backend.refresh_catalog_sync()?;
+            if !out.signature_verified || out.entries == 0 || out.unique_ids == 0 {
+                return Err(format!("unexpected refresh result: {:?}", out));
+            }
+            let cached = fs::read_to_string(data.join("cache").join("catalog.json"))
+                .map_err(|e| format!("cache file missing: {e}"))?;
+            let cat: Catalog = serde_json::from_str(&cached).map_err(|e| e.to_string())?;
+            if cat.version != out.version {
+                return Err("cached catalog version mismatch".into());
+            }
+            let settings = backend.load_settings();
+            if settings.last_catalog_check.is_none() {
+                return Err("last_catalog_check was not updated".into());
+            }
+            Ok(())
+        })();
+        match old_data {
+            Some(v) => std::env::set_var("OCSM_DATA_DIR", v),
+            None => std::env::remove_var("OCSM_DATA_DIR"),
+        }
+        result.unwrap();
+    }
 }
