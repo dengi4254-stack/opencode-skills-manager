@@ -2,6 +2,7 @@ import catalogJson from "./mock-catalog.json";
 import type {
   ActivityEntry,
   AppInfo,
+  BackupView,
   Catalog,
   CatalogPayload,
   InstallOutcome,
@@ -11,6 +12,7 @@ import type {
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
+  RestoreBackupOutcome,
   ScanFinding,
   Settings,
   SkillEntry,
@@ -28,7 +30,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.3.0",
+  version: "0.4.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -88,7 +90,53 @@ let activity: ActivityEntry[] = [
   { time: "2027-01-01T09:10:00Z", kind: "catalog", message: "Каталог обновлён до версии 2027.01.01.1: 1678 навыков" },
 ];
 
-const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+function makeBackup(
+  id: string,
+  name: string,
+  reason: string,
+  createdAt: string,
+  scope = "global",
+  projectPath?: string,
+  source?: string,
+): BackupView {
+  const entry = primary(id);
+  const files = (entry?.files ?? [{ path: "SKILL.md", size: 512 }]).slice(0, 24).map((f) => ({
+    path: f.path,
+    size: f.size,
+  }));
+  const preview = entry
+    ? `---\nname: ${id}\ndescription: ${entry.description}\n---\n\n${entry.summary_ru ?? entry.description}`
+    : `---\nname: ${id}\n---\n\nРезервная копия навыка ${id}`;
+  return {
+    name,
+    id,
+    createdAt,
+    reason,
+    scope,
+    projectPath,
+    source: source ?? entry?.source.repo,
+    sizeBytes: files.reduce((sum, f) => sum + f.size, 0),
+    fileCount: files.length,
+    files,
+    preview,
+  };
+}
+
+let backups: BackupView[] = [
+  makeBackup("security-audit", "security-audit-1767255000000000000", "install", "2026-12-31T18:30:00Z"),
+  makeBackup("brainstorming", "brainstorming-1767181800000000000", "uninstall", "2026-12-30T22:10:00Z"),
+  makeBackup(
+    "frontend-ui-engineering",
+    "frontend-ui-engineering-1767095400000000000",
+    "install",
+    "2026-12-29T22:30:00Z",
+    "project",
+    "D:\\Projects\\demo-app",
+    "dengi4254-stack/opencode-skills-manager",
+  ),
+];
+
+const clone = <T,>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
 const now = () => new Date().toISOString();
 
 function warningFindings(entry: SkillEntry): ScanFinding[] {
@@ -170,6 +218,22 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       const entry = findEntry(String(args.id), String(args.source_id), String(args.commit));
       const scope = String(args.scope || "global");
       const existing = installed[entry.id];
+      let backupDir: string | undefined;
+      if (existing) {
+        const name = `${entry.id}-${Date.now()}000000`;
+        backups.unshift(
+          makeBackup(
+            entry.id,
+            name,
+            "install",
+            now(),
+            existing.scope,
+            existing.project_path,
+            existing.source.repo,
+          ),
+        );
+        backupDir = `${appInfo.paths.backupDir}\\${name}`;
+      }
       installed[entry.id] = makeInstalled(entry, scope);
       activity.push({
         time: now(),
@@ -179,7 +243,7 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       });
       const outcome: InstallOutcome = {
         installed: installed[entry.id],
-        backupDir: existing ? "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager\\backups\\" + entry.id : undefined,
+        backupDir,
         targetDir: installed[entry.id].target_dir,
         warningsAccepted: true,
       };
@@ -188,13 +252,79 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
     case "uninstall_skill_cmd": {
       const id = String(args.id);
       const existing = installed[id];
+      let backupDir: string | undefined;
+      if (existing) {
+        const name = `${id}-${Date.now()}000000`;
+        backups.unshift(
+          makeBackup(id, name, "uninstall", now(), existing.scope, existing.project_path, existing.source.repo),
+        );
+        backupDir = `${appInfo.paths.backupDir}\\${name}`;
+      }
       delete installed[id];
       activity.push({ time: now(), kind: "uninstall", message: `Удалён навык ${id} (резервная копия сохранена)`, skillId: id });
       const res: RemoveOutcome = {
         removed: !!existing,
-        backupDir: existing ? "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager\\backups\\demo" : undefined,
+        backupDir,
       };
       return out(res);
+    }
+    case "list_backups":
+      return out([...backups].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+    case "restore_backup": {
+      const name = String(args.name);
+      const backup = backups.find((b) => b.name === name);
+      if (!backup) throw new Error("Резервная копия не найдена");
+      const scope = String(args.scope || backup.scope || "global");
+      const projectPath = args.project_path ? String(args.project_path) : backup.projectPath;
+      const entry = primary(backup.id);
+      if (!entry) throw new Error("Навык не найден в каталоге (демо)");
+      const existing = installed[backup.id];
+      let replacedBackup: string | undefined;
+      if (existing) {
+        const replacedName = `${backup.id}-${Date.now()}000000`;
+        backups.unshift(
+          makeBackup(
+            backup.id,
+            replacedName,
+            "restore-replace",
+            now(),
+            existing.scope,
+            existing.project_path,
+            existing.source.repo,
+          ),
+        );
+        replacedBackup = replacedName;
+      }
+      const restored = makeInstalled(entry, scope);
+      if (scope === "project" && projectPath) {
+        restored.project_path = projectPath;
+        restored.target_dir = `${projectPath}/.opencode/skills/${backup.id}`;
+      } else {
+        restored.scope = "global";
+        restored.project_path = undefined;
+        restored.target_dir = `${appInfo.paths.globalSkillsDir}\\${backup.id}`;
+      }
+      installed[backup.id] = restored;
+      activity.push({
+        time: now(),
+        kind: "restore",
+        message: `Навык ${backup.id} восстановлен из резервной копии (${scope === "project" ? "проект" : "глобально"})`,
+        skillId: backup.id,
+      });
+      const res: RestoreBackupOutcome = {
+        id: backup.id,
+        targetDir: restored.target_dir,
+        replacedBackup,
+      };
+      return out(res);
+    }
+    case "delete_backup": {
+      const name = String(args.name);
+      const before = backups.length;
+      backups = backups.filter((b) => b.name !== name);
+      if (backups.length === before) throw new Error("Резервная копия не найдена");
+      activity.push({ time: now(), kind: "backup", message: `Удалена резервная копия ${name}` });
+      return out(undefined);
     }
     case "refresh_catalog": {
       settings.lastCatalogCheck = now();

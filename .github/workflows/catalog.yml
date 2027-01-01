@@ -47,6 +47,18 @@ jobs:
             --out catalog-dist \
             --cache .catalog-cache \
             --version "$VERSION"
+          # New skills may appear after sources are updated. Translate them
+          # automatically (best effort) and rebuild from the same snapshots.
+          python3 scripts/translate_catalog.py --input catalog-dist/catalog.json \
+            || echo "::warning::Automatic translation failed; keeping existing descriptions"
+          cargo run -q -p ocsm-indexer -- build \
+            --sources catalog/sources.json \
+            --overrides catalog/overrides.json \
+            --translations catalog/translations.json \
+            --out catalog-dist \
+            --cache .catalog-cache \
+            --version "$VERSION" \
+            --skip-fetch
           cargo run -q -p ocsm-indexer -- sign \
             --file catalog-dist/catalog.json \
             --key "$CATALOG_SIGNING_KEY" \
@@ -62,7 +74,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog-dist OPENCODE_SKILLS.md
+          git add catalog-dist OPENCODE_SKILLS.md catalog/translations.json
           if git diff --cached --quiet; then
             echo "Catalog is up to date"
           else

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AlertTriangle,
+  ArchiveRestore,
   ArrowRight,
   BadgeCheck,
   Boxes,
@@ -52,6 +53,7 @@ import {
   type ActivityEntry,
   type AppInfo,
   type AppUpdateInfo,
+  type BackupView,
   type Catalog,
   type CatalogPayload,
   type CustomSourceMeta,
@@ -95,9 +97,23 @@ const PAGE_HINTS: Record<ViewId, string> = {
   updates: "Обновления",
   profiles: "Наборы",
   sources: "Источники",
+  backups: "Резервные копии",
   activity: "Журнал",
   settings: "Настройки",
 };
+
+function backupReasonLabel(reason: string): string {
+  if (reason === "install") return "Перед установкой";
+  if (reason === "uninstall") return "Перед удалением";
+  if (reason === "restore-replace") return "Замена при восстановлении";
+  return "Резервная копия";
+}
+
+function backupScopeLabel(b: BackupView): string {
+  if (b.scope === "project") return "Проект";
+  if (b.scope === "global") return "Глобально";
+  return "Назначение не указано";
+}
 
 function trustClass(t: TrustLevel): string {
   return t;
@@ -256,6 +272,9 @@ export default function App() {
   // Confirm dialog for batch actions
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
   const [confirmBusy, setConfirmBusy] = useState(false);
+  const [confirmProgress, setConfirmProgress] = useState<{ done: number; total: number; label: string } | null>(
+    null,
+  );
 
   // Prompt export
   const [promptIds, setPromptIds] = useState<string[]>([]);
@@ -273,6 +292,17 @@ export default function App() {
   const [customRef, setCustomRef] = useState("");
   const [sourceBusy, setSourceBusy] = useState<string | null>(null);
 
+  // Backups
+  const [backups, setBackups] = useState<BackupView[]>([]);
+  const [backupQuery, setBackupQuery] = useState("");
+  const [backupScope, setBackupScope] = useState<"all" | "global" | "project">("all");
+  const [expandedBackup, setExpandedBackup] = useState<string | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<BackupView | null>(null);
+  const [restoreScope, setRestoreScope] = useState<"global" | "project">("global");
+  const [restoreProject, setRestoreProject] = useState("");
+  const [restoreBusy, setRestoreBusy] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
+
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
@@ -280,12 +310,13 @@ export default function App() {
   const autoTried = useRef(false);
 
   const reloadAfterChange = useCallback(async () => {
-    const [payload, inst, act, info, s] = await Promise.all([
+    const [payload, inst, act, info, s, bks] = await Promise.all([
       api.getCatalog(),
       api.getInstalled(),
       api.getActivity(),
       api.getAppInfo(),
       api.getSettings(),
+      api.listBackups(),
     ]);
     setCatalog(payload.catalog);
     setCustomSources(payload.customSources);
@@ -293,17 +324,19 @@ export default function App() {
     setActivity(act);
     setAppInfo(info);
     setSettings(s);
+    setBackups(bks);
   }, []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [info, payload, inst, act, s] = await Promise.all([
+      const [info, payload, inst, act, s, bks] = await Promise.all([
         api.getAppInfo(),
         api.getCatalog(),
         api.getInstalled(),
         api.getActivity(),
         api.getSettings(),
+        api.listBackups(),
       ]);
       setAppInfo(info);
       setCatalog(payload.catalog);
@@ -311,6 +344,7 @@ export default function App() {
       setInstalled(inst);
       setActivity(act);
       setSettings(s);
+      setBackups(bks);
       setLoadError(null);
     } catch (e) {
       setLoadError(String(e));
@@ -441,6 +475,20 @@ export default function App() {
     () => (catalog?.sources ?? []).filter((s) => !s.id.startsWith("custom:")),
     [catalog],
   );
+
+  const filteredBackups = useMemo(() => {
+    const q = backupQuery.trim().toLowerCase();
+    return backups.filter((b) => {
+      if (backupScope !== "all" && b.scope !== backupScope) return false;
+      if (!q) return true;
+      const haystack = [b.id, b.name, b.reason, b.source ?? "", b.projectPath ?? "", backupScopeLabel(b)]
+        .join(" ")
+        .toLowerCase();
+      return q.split(/\s+/).every((part) => haystack.includes(part));
+    });
+  }, [backups, backupQuery, backupScope]);
+
+  const backupsTotalBytes = useMemo(() => backups.reduce((sum, b) => sum + b.sizeBytes, 0), [backups]);
 
   const drawerList = selectedId ? groups.get(selectedId) ?? [] : [];
   const drawerEntry =
@@ -651,7 +699,13 @@ export default function App() {
       action: async () => {
         let ok = 0;
         const failed: string[] = [];
-        for (const { v, e } of targets) {
+        for (let i = 0; i < targets.length; i++) {
+          const { v, e } = targets[i];
+          setConfirmProgress({
+            done: i,
+            total: targets.length,
+            label: `Обновляем ${e.id}…`,
+          });
           try {
             await api.installSkill({
               id: e.id,
@@ -667,6 +721,11 @@ export default function App() {
           } catch (err) {
             failed.push(`${e.id}: ${String(err)}`);
           }
+          setConfirmProgress({
+            done: i + 1,
+            total: targets.length,
+            label: `Готово ${i + 1} из ${targets.length}`,
+          });
         }
         await reloadAfterChange();
         pushToast(failed.length ? "info" : "success", `Обновлено ${ok} из ${targets.length}`);
@@ -724,7 +783,13 @@ export default function App() {
       action: async () => {
         let ok = 0;
         const failed: string[] = [];
-        for (const e of entries) {
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          setConfirmProgress({
+            done: i,
+            total: entries.length,
+            label: `Устанавливаем ${e.id}…`,
+          });
           try {
             await api.installSkill({
               id: e.id,
@@ -740,6 +805,11 @@ export default function App() {
           } catch (err) {
             failed.push(`${e.id}: ${String(err)}`);
           }
+          setConfirmProgress({
+            done: i + 1,
+            total: entries.length,
+            label: `Готово ${i + 1} из ${entries.length}`,
+          });
         }
         await reloadAfterChange();
         pushToast(failed.length ? "info" : "success", `Установлено ${ok} из ${entries.length}`);
@@ -920,6 +990,86 @@ export default function App() {
     if (dir) setExportProject(dir);
   };
 
+  // ---- Backups --------------------------------------------------------------
+  const openRestore = (b: BackupView) => {
+    setRestoreTarget(b);
+    setRestoreScope(b.scope === "project" ? "project" : "global");
+    setRestoreProject(b.projectPath ?? "");
+    setRestoreError(null);
+  };
+
+  const pickRestoreProject = async () => {
+    const dir = await pickDirectory("Выберите папку проекта для восстановления");
+    if (dir) setRestoreProject(dir);
+  };
+
+  const doRestore = async () => {
+    if (!restoreTarget) return;
+    const project = restoreProject.trim();
+    if (restoreScope === "project" && !project) {
+      setRestoreError("Выберите папку проекта");
+      return;
+    }
+    setRestoreBusy(true);
+    setRestoreError(null);
+    try {
+      const res = await api.restoreBackup(
+        restoreTarget.name,
+        restoreScope,
+        restoreScope === "project" ? project : null,
+      );
+      pushToast(
+        "success",
+        `Навык ${res.id} восстановлен${
+          res.replacedBackup ? " · текущая версия сохранена в резервной копии" : ""
+        }`,
+      );
+      setRestoreTarget(null);
+      await reloadAfterChange();
+    } catch (e) {
+      setRestoreError(String(e));
+    } finally {
+      setRestoreBusy(false);
+    }
+  };
+
+  const requestDeleteBackup = (b: BackupView) => {
+    setConfirmState({
+      title: "Удалить резервную копию?",
+      confirmLabel: "Удалить копию",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Резервная копия навыка <b>{b.id}</b> от {formatDate(b.createdAt)} будет удалена без возможности
+            восстановления.
+          </p>
+          <div className="plan-box">
+            <div className="kv">
+              <span>Папка копии</span>
+              <b className="mono break">{b.name}</b>
+            </div>
+            <div className="kv">
+              <span>Содержимое</span>
+              <b>
+                {b.fileCount} {filesWord(b.fileCount)} · {formatBytes(b.sizeBytes)}
+              </b>
+            </div>
+          </div>
+          <div className="notice warning">
+            <AlertTriangle size={16} />
+            <span>Установленный в OpenCode навык не изменится — удаляется только сохранённая копия.</span>
+          </div>
+        </div>
+      ),
+      action: async () => {
+        await api.deleteBackup(b.name);
+        await reloadAfterChange();
+        pushToast("success", `Резервная копия ${b.id} удалена`);
+      },
+    });
+  };
+
   // ---- Settings & updates ---------------------------------------------------
   const patchSettings = (patch: Partial<Settings>) => {
     setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
@@ -953,6 +1103,7 @@ export default function App() {
   const runConfirm = async () => {
     if (!confirmState) return;
     setConfirmBusy(true);
+    setConfirmProgress(null);
     try {
       await confirmState.action();
       setConfirmState(null);
@@ -960,17 +1111,24 @@ export default function App() {
       pushToast("error", String(e));
     } finally {
       setConfirmBusy(false);
+      setConfirmProgress(null);
     }
+  };
+
+  const closeConfirm = () => {
+    if (confirmBusy) return;
+    setConfirmState(null);
+    setConfirmProgress(null);
   };
 
   // Lock body scroll while any modal/drawer is open
   useEffect(() => {
-    const anyOpen = !!(selectedId || installTarget || uninstallTarget || exportOpen || confirmState);
+    const anyOpen = !!(selectedId || installTarget || uninstallTarget || exportOpen || confirmState || restoreTarget);
     document.body.style.overflow = anyOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [selectedId, installTarget, uninstallTarget, exportOpen, confirmState]);
+  }, [selectedId, installTarget, uninstallTarget, exportOpen, confirmState, restoreTarget]);
 
   if (loading && !catalog) {
     return (
@@ -1000,7 +1158,7 @@ export default function App() {
   const selectedVariantKeys = drawerEntry ? entryKey(drawerEntry) : "";
   const drawerInstalled = drawerEntry ? installedById.get(drawerEntry.id) : undefined;
   const drawerIsCurrent = !!drawerInstalled && drawerEntry && drawerInstalled.installed.manifest_hash === drawerEntry.manifest_hash;
-  const anyBusy = refreshing || !!sourceBusy || installBusy || uninstallBusy || confirmBusy;
+  const anyBusy = refreshing || !!sourceBusy || installBusy || uninstallBusy || confirmBusy || restoreBusy;
 
   return (
     <div className="app-shell">
@@ -1038,6 +1196,17 @@ export default function App() {
             <i />
             {appInfo.opencode.detected ? `OpenCode ${ocVersion}` : "OpenCode не найден"} · глобально
           </div>
+          <button
+            className={`icon-btn${view === "backups" ? " on" : ""}`}
+            title="Резервные копии"
+            aria-label="Резервные копии"
+            onClick={() => {
+              setView("backups");
+              if (isTauriApp) void reloadAfterChange().catch(() => undefined);
+            }}
+          >
+            <ArchiveRestore size={16} />
+          </button>
           <button
             className={`icon-btn${view === "activity" ? " on" : ""}`}
             title="Журнал действий"
@@ -1753,12 +1922,221 @@ export default function App() {
           </section>
         )}
 
+        {view === "backups" && (
+          <section>
+            <PageHead
+              kicker="Резервные копии"
+              title="Вернуть навык из резервной копии"
+              lead="Перед установкой, обновлением и удалением приложение сохраняет папку навыка. Здесь можно посмотреть содержимое копии, восстановить её глобально или в проект и удалить ненужные копии."
+              actions={
+                <>
+                  <button className="btn" onClick={() => void reloadAfterChange()} disabled={restoreBusy}>
+                    <RefreshCw size={15} /> Обновить список
+                  </button>
+                  <button
+                    className="btn dark"
+                    onClick={() => void openFolderSafe(appInfo.paths.backupDir, pushToast)}
+                  >
+                    <FolderOpen size={15} /> Папка копий
+                  </button>
+                </>
+              }
+            />
+            {backups.length === 0 ? (
+              <EmptyState
+                icon={<ArchiveRestore size={28} />}
+                title="Резервных копий пока нет"
+                text="Копия появится автоматически перед заменой или удалением установленного навыка. После первой такой операции она будет доступна здесь."
+              />
+            ) : (
+              <>
+                <div className="backup-toolbar">
+                  <div className="search backup-search">
+                    <Search size={15} />
+                    <input
+                      aria-label="Поиск по резервным копиям"
+                      placeholder="Поиск по навыку, источнику или папке проекта"
+                      value={backupQuery}
+                      onChange={(e) => setBackupQuery(e.target.value)}
+                    />
+                    {backupQuery && (
+                      <button
+                        className="clear-input"
+                        aria-label="Очистить поиск"
+                        onClick={() => setBackupQuery("")}
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="filters" role="group" aria-label="Область резервных копий">
+                    <button className={backupScope === "all" ? "on" : ""} onClick={() => setBackupScope("all")}>
+                      Все <span className="n">{backups.length}</span>
+                    </button>
+                    <button
+                      className={backupScope === "global" ? "on" : ""}
+                      onClick={() => setBackupScope("global")}
+                    >
+                      Глобальные{" "}
+                      <span className="n">{backups.filter((b) => b.scope === "global").length}</span>
+                    </button>
+                    <button
+                      className={backupScope === "project" ? "on" : ""}
+                      onClick={() => setBackupScope("project")}
+                    >
+                      Проекты{" "}
+                      <span className="n">{backups.filter((b) => b.scope === "project").length}</span>
+                    </button>
+                  </div>
+                  <span className="backup-total">
+                    {filteredBackups.length} из {backups.length} · {formatBytes(backupsTotalBytes)}
+                  </span>
+                </div>
+
+                {filteredBackups.length === 0 ? (
+                  <EmptyState
+                    icon={<Search size={28} />}
+                    title="Ничего не найдено"
+                    text="Измените запрос или выберите другую область резервных копий."
+                    action={
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          setBackupQuery("");
+                          setBackupScope("all");
+                        }}
+                      >
+                        Сбросить фильтры
+                      </button>
+                    }
+                  />
+                ) : (
+                  <div className="backup-list">
+                    {filteredBackups.map((b) => {
+                      const expanded = expandedBackup === b.name;
+                      const destination =
+                        b.scope === "project"
+                          ? `${b.projectPath ?? "папка проекта"}\\.opencode\\skills\\${b.id}`
+                          : b.scope === "global"
+                            ? `${appInfo.paths.globalSkillsDir}\\${b.id}`
+                            : "не сохранено в копии — выберите при восстановлении";
+                      return (
+                        <article className={`backup-card${expanded ? " expanded" : ""}`} key={b.name}>
+                          <div className="backup-main">
+                            <div className={`backup-ico ${b.scope === "project" ? "project" : "global"}`}>
+                              <ArchiveRestore size={18} />
+                            </div>
+                            <div className="backup-info">
+                              <div className="backup-title-row">
+                                <h3>{b.id}</h3>
+                                <span className={`backup-pill ${b.scope === "project" ? "project" : "global"}`}>
+                                  {backupScopeLabel(b)}
+                                </span>
+                                <span className="backup-reason">{backupReasonLabel(b.reason)}</span>
+                              </div>
+                              <div className="backup-meta">
+                                <span>
+                                  <Clock size={12} /> {formatDate(b.createdAt)}
+                                </span>
+                                <span>
+                                  <FileText size={12} /> {b.fileCount} {filesWord(b.fileCount)} ·{" "}
+                                  {formatBytes(b.sizeBytes)}
+                                </span>
+                                {b.source && (
+                                  <span className="mono">
+                                    <Globe size={12} /> {b.source}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="backup-dest mono" title={destination}>
+                                Восстановление: {destination}
+                              </div>
+                            </div>
+                            <div className="backup-actions">
+                              <button
+                                className="btn small"
+                                aria-expanded={expanded}
+                                aria-controls={`backup-detail-${b.name}`}
+                                onClick={() => setExpandedBackup(expanded ? null : b.name)}
+                              >
+                                {expanded ? "Скрыть" : "Подробнее"}
+                                <ChevronDown
+                                  size={14}
+                                  className={`chevron${expanded ? " open" : ""}`}
+                                  aria-hidden="true"
+                                />
+                              </button>
+                              <button className="btn accent small" onClick={() => openRestore(b)}>
+                                <RotateCcw size={14} /> Восстановить
+                              </button>
+                              <button
+                                className="icon-plain danger"
+                                title="Удалить резервную копию"
+                                aria-label={`Удалить резервную копию ${b.id} от ${formatDate(b.createdAt)}`}
+                                onClick={() => requestDeleteBackup(b)}
+                              >
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </div>
+                          {expanded && (
+                            <div className="backup-detail" id={`backup-detail-${b.name}`}>
+                              <div className="backup-detail-grid">
+                                <div>
+                                  <h6>Содержимое копии</h6>
+                                  <div className="file-list backup-files">
+                                    {b.files.length === 0 ? (
+                                      <p className="hint-line">В копии нет файлов.</p>
+                                    ) : (
+                                      b.files.map((f) => (
+                                        <div className="file-row" key={f.path}>
+                                          <FileText size={13} />
+                                          <span className="mono">{f.path}</span>
+                                          <small>{formatBytes(f.size)}</small>
+                                        </div>
+                                      ))
+                                    )}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h6>Предпросмотр SKILL.md</h6>
+                                  {b.preview ? (
+                                    <pre className="backup-preview" tabIndex={0} aria-label={`Содержимое SKILL.md из копии ${b.id}`}>
+                                      {b.preview}
+                                    </pre>
+                                  ) : (
+                                    <p className="hint-line">Файл SKILL.md в копии отсутствует.</p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="backup-detail-foot">
+                                <span className="mono muted">Имя копии: {b.name}</span>
+                                {b.projectPath && <span className="mono muted">Проект: {b.projectPath}</span>}
+                              </div>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        )}
+
         {view === "activity" && (
           <section>
             <PageHead
               kicker="Журнал"
               title="Что происходило в приложении"
               lead="История установок, обновлений, удалений и обновлений каталога. Резервные копии перед изменениями сохраняются в папке данных приложения."
+              actions={
+                <button className="btn" onClick={() => setView("backups")}>
+                  <ArchiveRestore size={15} /> Резервные копии
+                  {backups.length > 0 && <span className="n">{backups.length}</span>}
+                </button>
+              }
             />
             {activity.length === 0 ? (
               <EmptyState
@@ -1779,6 +2157,10 @@ export default function App() {
                         <RefreshCw size={15} />
                       ) : a.kind === "source" ? (
                         <Globe size={15} />
+                      ) : a.kind === "restore" ? (
+                        <RotateCcw size={15} />
+                      ) : a.kind === "backup" ? (
+                        <ArchiveRestore size={15} />
                       ) : (
                         <History size={15} />
                       )}
@@ -1929,7 +2311,11 @@ export default function App() {
                     <FolderOpen size={14} /> Данные приложения
                   </button>
                   <button className="btn small" onClick={() => void openFolderSafe(appInfo.paths.backupDir, pushToast)}>
-                    <FolderOpen size={14} /> Резервные копии
+                    <FolderOpen size={14} /> Папка копий
+                  </button>
+                  <button className="btn small" onClick={() => setView("backups")}>
+                    <ArchiveRestore size={14} /> Менеджер копий
+                    {backups.length > 0 && <span className="n">{backups.length}</span>}
                   </button>
                 </div>
                 <div className="button-row" style={{ marginTop: 10 }}>
@@ -2477,16 +2863,123 @@ export default function App() {
         </Modal>
       )}
 
+      {/* ---------------- Restore backup modal ---------------- */}
+      {restoreTarget && (
+        <Modal
+          title={`Восстановить ${restoreTarget.id}`}
+          subtitle="Файлы навыка будут заменены содержимым резервной копии. Текущая версия, если она есть, сначала сохранится в резервных копиях."
+          onClose={() => setRestoreTarget(null)}
+          busy={restoreBusy}
+          width={620}
+          footer={
+            <>
+              <button className="btn" onClick={() => setRestoreTarget(null)} disabled={restoreBusy}>
+                Отмена
+              </button>
+              <button
+                className="btn accent"
+                onClick={() => void doRestore()}
+                disabled={restoreBusy || (restoreScope === "project" && !restoreProject.trim())}
+              >
+                {restoreBusy ? <LoaderCircle size={15} className="spin" /> : <RotateCcw size={15} />}
+                Восстановить
+              </button>
+            </>
+          }
+        >
+          <div className="confirm-body restore-modal">
+            <div className="plan-box">
+              <div className="kv">
+                <span>Навык</span>
+                <b className="mono">{restoreTarget.id}</b>
+              </div>
+              <div className="kv">
+                <span>Копия создана</span>
+                <b>
+                  {formatDate(restoreTarget.createdAt)} · {backupReasonLabel(restoreTarget.reason)}
+                </b>
+              </div>
+              <div className="kv">
+                <span>Содержимое</span>
+                <b>
+                  {restoreTarget.fileCount} {filesWord(restoreTarget.fileCount)} ·{" "}
+                  {formatBytes(restoreTarget.sizeBytes)}
+                </b>
+              </div>
+              {restoreTarget.source && (
+                <div className="kv">
+                  <span>Источник копии</span>
+                  <b className="mono">{restoreTarget.source}</b>
+                </div>
+              )}
+            </div>
+
+            <div className="scope-block">
+              <span className="field-label">Куда восстановить</span>
+              <div className="scope-row">
+                <div className="filters">
+                  <button className={restoreScope === "global" ? "on" : ""} onClick={() => setRestoreScope("global")}>
+                    Глобально
+                  </button>
+                  <button className={restoreScope === "project" ? "on" : ""} onClick={() => setRestoreScope("project")}>
+                    В проект
+                  </button>
+                </div>
+                {restoreScope === "project" && (
+                  <button className="btn small" onClick={() => void pickRestoreProject()}>
+                    <FolderOpen size={14} /> {restoreProject ? "Сменить папку" : "Выбрать папку проекта"}
+                  </button>
+                )}
+              </div>
+              {restoreScope === "project" && (
+                <div className="project-path mono">{restoreProject || "Папка проекта не выбрана"}</div>
+              )}
+              {restoreScope === "global" ? (
+                <p className="hint-line">
+                  Навык будет восстановлен в <code>{appInfo.paths.globalSkillsDir}</code>.
+                </p>
+              ) : restoreProject.trim() ? (
+                <p className="hint-line">
+                  Навык будет восстановлен в{" "}
+                  <code>{restoreProject.trim()}\.opencode\skills\{restoreTarget.id}</code>.
+                </p>
+              ) : null}
+            </div>
+
+            {restoreTarget.preview && (
+              <details className="restore-preview">
+                <summary>Посмотреть содержимое SKILL.md из копии</summary>
+                <pre className="backup-preview" tabIndex={0} aria-label={`Содержимое SKILL.md из копии ${restoreTarget.id}`}>
+                  {restoreTarget.preview}
+                </pre>
+              </details>
+            )}
+
+            {restoreError && (
+              <div className="notice danger" role="alert">
+                <AlertTriangle size={16} />
+                <span>{restoreError}</span>
+              </div>
+            )}
+
+            <p className="hint-line">
+              Исходная резервная копия останется на месте. Если по этому пути уже установлен навык, его текущая
+              версия также будет сохранена в резервных копиях.
+            </p>
+          </div>
+        </Modal>
+      )}
+
       {/* ---------------- Confirm modal ---------------- */}
       {confirmState && (
         <Modal
           title={confirmState.title}
-          onClose={() => setConfirmState(null)}
+          onClose={closeConfirm}
           busy={confirmBusy}
           width={560}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmState(null)} disabled={confirmBusy}>
+              <button className="btn" onClick={closeConfirm} disabled={confirmBusy}>
                 Отмена
               </button>
               <button
@@ -2495,12 +2988,36 @@ export default function App() {
                 disabled={confirmBusy}
               >
                 {confirmBusy ? <LoaderCircle size={15} className="spin" /> : <Check size={15} />}
-                {confirmState.confirmLabel}
+                {confirmBusy ? "Выполняется…" : confirmState.confirmLabel}
               </button>
             </>
           }
         >
           {confirmState.body}
+          {confirmProgress && (
+            <div className="confirm-progress" role="status" aria-live="polite">
+              <div className="confirm-progress-head">
+                <span>{confirmProgress.label}</span>
+                <b>
+                  {confirmProgress.done} / {confirmProgress.total}
+                </b>
+              </div>
+              <div
+                className="confirm-progress-bar"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={confirmProgress.total}
+                aria-valuenow={confirmProgress.done}
+                aria-label="Ход выполнения"
+              >
+                <i
+                  style={{
+                    width: `${confirmProgress.total ? Math.round((confirmProgress.done / confirmProgress.total) * 100) : 0}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </Modal>
       )}
 

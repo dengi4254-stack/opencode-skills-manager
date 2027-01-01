@@ -220,6 +220,55 @@ struct ActivityEntry {
     skill_id: Option<String>,
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct BackupSidecar {
+    id: String,
+    created_at: String,
+    reason: String,
+    #[serde(default)]
+    scope: Option<String>,
+    #[serde(default)]
+    project_path: Option<String>,
+    #[serde(default)]
+    source: Option<String>,
+    /// Install record that describes the backed-up files, so restoring also
+    /// restores the app's knowledge of the installed skill.
+    #[serde(default)]
+    installed: Option<InstalledSkill>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct BackupFileView {
+    path: String,
+    size: u64,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct BackupView {
+    name: String,
+    id: String,
+    created_at: String,
+    reason: String,
+    scope: Option<String>,
+    project_path: Option<String>,
+    source: Option<String>,
+    size_bytes: u64,
+    file_count: usize,
+    files: Vec<BackupFileView>,
+    preview: Option<String>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct RestoreBackupOutcome {
+    id: String,
+    target_dir: String,
+    replaced_backup: Option<String>,
+}
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 struct AppUpdateInfo {
@@ -321,6 +370,80 @@ fn fetch_text(agent: &ureq::Agent, url: &str, max_bytes: u64) -> Result<String, 
 }
 
 use std::io::Read;
+
+fn system_time_iso(t: SystemTime) -> String {
+    let dt: chrono::DateTime<chrono::Utc> = t.into();
+    dt.to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+}
+
+/// Derive the original skill ID from a backup folder name (`<id>-<unix_nanos>[-<n>]`).
+fn backup_name_id(name: &str) -> Option<String> {
+    let is_digits = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
+    let mut parts: Vec<&str> = name.split('-').collect();
+    if parts.len() < 2 {
+        return None;
+    }
+    // Conflict suffix "-1", "-2"... is only present when the preceding segment is a nanos timestamp.
+    if parts.len() >= 3 {
+        let last = parts[parts.len() - 1];
+        let prev = parts[parts.len() - 2];
+        if is_digits(last) && last.len() < 15 && is_digits(prev) && prev.len() >= 15 {
+            parts.pop();
+        }
+    }
+    let last = *parts.last()?;
+    if !is_digits(last) || last.len() < 15 {
+        return None;
+    }
+    parts.pop();
+    let id = parts.join("-");
+    if ocsm_core::util::is_valid_skill_id(&id) {
+        Some(id)
+    } else {
+        None
+    }
+}
+
+fn read_backup_preview(backup: &Path) -> Option<String> {
+    const LIMIT: usize = 4000;
+    let raw = fs::read(backup.join("SKILL.md")).ok()?;
+    let text = String::from_utf8_lossy(&raw);
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    if text.chars().count() <= LIMIT {
+        Some(text.to_string())
+    } else {
+        let cut: String = text.chars().take(LIMIT).collect();
+        Some(format!("{cut}\n…"))
+    }
+}
+
+fn copy_dir_contents(src: &Path, dst: &Path) -> Result<(), String> {
+    fs::create_dir_all(dst).map_err(|e| e.to_string())?;
+    for entry in walkdir::WalkDir::new(src).follow_links(false) {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let rel = match entry.path().strip_prefix(src) {
+            Ok(p) if !p.as_os_str().is_empty() => p,
+            _ => continue,
+        };
+        let rel_str = rel.to_string_lossy().replace('\\', "/");
+        let out = ocsm_core::util::safe_join(dst, &rel_str)?;
+        if entry.file_type().is_symlink() {
+            return Err(format!("резервная копия содержит символическую ссылку: {rel_str}"));
+        }
+        if entry.file_type().is_dir() {
+            fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+        } else if entry.file_type().is_file() {
+            if let Some(parent) = out.parent() {
+                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            fs::copy(entry.path(), &out).map_err(|e| e.to_string())?;
+        }
+    }
+    Ok(())
+}
 
 impl Backend {
     fn new() -> Result<Self, String> {
@@ -568,6 +691,255 @@ impl Backend {
     }
 
     // -----------------------------------------------------------------------
+    // Backups
+    // -----------------------------------------------------------------------
+
+    fn backup_sidecar_path(&self, backup: &Path) -> PathBuf {
+        let name = backup
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+        self.backup_dir().join(format!("{name}.json"))
+    }
+
+    fn write_backup_sidecar(&self, backup: &Path, meta: &BackupSidecar) {
+        if let Ok(data) = serde_json::to_vec_pretty(meta) {
+            let _ = fs::write(self.backup_sidecar_path(backup), data);
+        }
+    }
+
+    fn read_backup_sidecar(&self, backup: &Path) -> Option<BackupSidecar> {
+        fs::read_to_string(self.backup_sidecar_path(backup))
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+    }
+
+    fn list_backups_sync(&self) -> Vec<BackupView> {
+        let root = self.backup_dir();
+        let mut out = Vec::new();
+        let Ok(entries) = fs::read_dir(&root) else {
+            return out;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with('.') {
+                continue;
+            }
+            let sidecar = self.read_backup_sidecar(&path);
+            let Some(id) = sidecar
+                .as_ref()
+                .map(|m| m.id.clone())
+                .or_else(|| backup_name_id(&name))
+            else {
+                continue;
+            };
+            if !ocsm_core::util::is_valid_skill_id(&id) {
+                continue;
+            }
+            let modified = entry
+                .metadata()
+                .ok()
+                .and_then(|m| m.modified().ok())
+                .map(system_time_iso)
+                .unwrap_or_else(now_iso);
+            let mut size_bytes: u64 = 0;
+            let mut file_count = 0usize;
+            let mut files: Vec<BackupFileView> = Vec::new();
+            for f in walkdir::WalkDir::new(&path).follow_links(false).into_iter().flatten() {
+                if f.file_type().is_file() {
+                    let size = f.metadata().map(|m| m.len()).unwrap_or(0);
+                    file_count += 1;
+                    size_bytes = size_bytes.saturating_add(size);
+                    if let Ok(rel) = f.path().strip_prefix(&path) {
+                        files.push(BackupFileView {
+                            path: rel.to_string_lossy().replace('\\', "/"),
+                            size,
+                        });
+                    }
+                }
+            }
+            files.sort_by(|a, b| a.path.cmp(&b.path));
+            // A short, safe preview of SKILL.md lets the user inspect what will be restored.
+            let preview = read_backup_preview(&path);
+            let (created_at, reason, scope, project_path, source) = match sidecar {
+                Some(m) => (
+                    if m.created_at.trim().is_empty() { modified } else { m.created_at },
+                    m.reason,
+                    m.scope,
+                    m.project_path,
+                    m.source,
+                ),
+                None => (modified, "backup".to_string(), None, None, None),
+            };
+            out.push(BackupView {
+                name,
+                id,
+                created_at,
+                reason,
+                scope,
+                project_path,
+                source,
+                size_bytes,
+                file_count,
+                files,
+                preview,
+            });
+        }
+        out.sort_by(|a, b| b.created_at.cmp(&a.created_at).then(b.name.cmp(&a.name)));
+        out
+    }
+
+    fn validate_backup_name(name: &str) -> Result<(), String> {
+        if name.is_empty()
+            || name.contains('/')
+            || name.contains('\\')
+            || name.contains("..")
+            || name.contains('\0')
+        {
+            return Err("некорректное имя резервной копии".to_string());
+        }
+        Ok(())
+    }
+
+    fn backup_id(&self, backup: &Path, name: &str) -> Result<String, String> {
+        if let Some(meta) = self.read_backup_sidecar(backup) {
+            if ocsm_core::util::is_valid_skill_id(&meta.id) {
+                return Ok(meta.id);
+            }
+        }
+        backup_name_id(name).ok_or_else(|| {
+            "не удалось определить ID навыка по имени резервной копии".to_string()
+        })
+    }
+
+    /// Restore a backup into an explicit skills root. The backup itself is kept.
+    fn restore_backup_into(
+        &self,
+        name: &str,
+        root: &Path,
+        scope: &str,
+        project: Option<&Path>,
+    ) -> Result<RestoreBackupOutcome, String> {
+        Self::validate_backup_name(name)?;
+        let backup = self.backup_dir().join(name);
+        let meta = fs::symlink_metadata(&backup)
+            .map_err(|_| format!("резервная копия не найдена: {name}"))?;
+        if !meta.is_dir() {
+            return Err(format!("резервная копия не является папкой: {name}"));
+        }
+        let id = self.backup_id(&backup, name)?;
+        let restored_record = self
+            .read_backup_sidecar(&backup)
+            .and_then(|meta| meta.installed);
+        fs::create_dir_all(root).map_err(|e| e.to_string())?;
+        let target = root.join(&id);
+        let target_key = state_key(&target);
+        let existing_record = load_state(&self.state_path())
+            .ok()
+            .and_then(|state| state.installs.get(&target_key).cloned());
+        let mut replaced_backup: Option<String> = None;
+
+        if target.exists() {
+            fs::create_dir_all(self.backup_dir()).map_err(|e| e.to_string())?;
+            let mut dest = self.backup_dir().join(format!("{id}-{}", unix_nanos()));
+            let mut n = 1;
+            while dest.exists() {
+                dest = self.backup_dir().join(format!("{id}-{}-{n}", unix_nanos()));
+                n += 1;
+            }
+            fs::rename(&target, &dest).map_err(|e| {
+                format!(
+                    "не удалось сохранить существующий навык перед восстановлением: {e}"
+                )
+            })?;
+            let dest_name = dest
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
+            self.write_backup_sidecar(
+                &dest,
+                &BackupSidecar {
+                    id: id.clone(),
+                    created_at: now_iso(),
+                    reason: "restore-replace".into(),
+                    scope: Some(scope.to_string()),
+                    project_path: project.map(|p| p.to_string_lossy().to_string()),
+                    source: existing_record.as_ref().map(|r| r.source.repo.clone()),
+                    installed: existing_record,
+                },
+            );
+            replaced_backup = Some(dest_name);
+        }
+
+        if let Err(e) = copy_dir_contents(&backup, &target) {
+            let _ = fs::remove_dir_all(&target);
+            if let Some(rep) = &replaced_backup {
+                let rep_path = self.backup_dir().join(rep);
+                let _ = fs::rename(&rep_path, &target);
+                let _ = fs::remove_file(self.backup_sidecar_path(&rep_path));
+            }
+            return Err(format!("не удалось восстановить резервную копию: {e}"));
+        }
+
+        // Keep the install registry in sync with the restored files.
+        if let Ok(mut state) = load_state(&self.state_path()) {
+            if let Some(mut rec) = restored_record {
+                rec.target_dir = target.to_string_lossy().to_string();
+                rec.scope = scope.to_string();
+                rec.project_path = project.map(|p| p.to_string_lossy().to_string());
+                state.installs.insert(target_key, rec);
+            } else {
+                // Unknown origin (backup created outside the app or by an older
+                // version): do not keep a stale install record for this folder.
+                state.installs.remove(&target_key);
+            }
+            ocsm_core::save_state(&self.state_path(), &state).map_err(|e| {
+                format!("резервная копия восстановлена, но не удалось обновить реестр установок: {e}")
+            })?;
+        }
+
+        self.add_activity(
+            "restore",
+            &format!(
+                "Навык {id} восстановлен из резервной копии ({})",
+                if scope == "project" { "проект" } else { "глобально" }
+            ),
+            Some(&id),
+        );
+        Ok(RestoreBackupOutcome {
+            id,
+            target_dir: target.to_string_lossy().to_string(),
+            replaced_backup,
+        })
+    }
+
+    fn restore_backup_sync(
+        &self,
+        name: &str,
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<RestoreBackupOutcome, String> {
+        let (root, project, _conflicts) = self.target_info(scope, project_path)?;
+        self.restore_backup_into(name, &root, scope, project.as_deref())
+    }
+
+    fn delete_backup_sync(&self, name: &str) -> Result<(), String> {
+        Self::validate_backup_name(name)?;
+        let backup = self.backup_dir().join(name);
+        if !backup.is_dir() {
+            return Err(format!("резервная копия не найдена: {name}"));
+        }
+        fs::remove_dir_all(&backup).map_err(|e| format!("не удалось удалить копию: {e}"))?;
+        let _ = fs::remove_file(self.backup_sidecar_path(&backup));
+        self.add_activity("backup", &format!("Удалена резервная копия {name}"), None);
+        Ok(())
+    }
+
+    // -----------------------------------------------------------------------
     // Commands implementation (sync)
     // -----------------------------------------------------------------------
 
@@ -748,6 +1120,9 @@ impl Backend {
             return Err(e);
         }
 
+        let previous_record = load_state(&self.state_path())
+            .ok()
+            .and_then(|state| state.installs.get(&state_key(&root.join(&entry.id))).cloned());
         let options = InstallOptions {
             accept_warnings,
             allow_external,
@@ -767,6 +1142,20 @@ impl Backend {
         let _ = fs::remove_dir_all(&staging);
         match result {
             Ok(res) => {
+                if let Some(b) = &res.backup_dir {
+                    self.write_backup_sidecar(
+                        b,
+                        &BackupSidecar {
+                            id: entry.id.clone(),
+                            created_at: now_iso(),
+                            reason: "install".into(),
+                            scope: Some(scope.to_string()),
+                            project_path: project.as_ref().map(|p| p.to_string_lossy().to_string()),
+                            source: Some(entry.source.repo.clone()),
+                            installed: previous_record,
+                        },
+                    );
+                }
                 self.add_activity(
                     "install",
                     &format!(
@@ -795,8 +1184,25 @@ impl Backend {
         force: bool,
     ) -> Result<RemoveOutcome, String> {
         let (root, _project, _conflicts) = self.target_info(scope, project_path)?;
+        let previous_record = load_state(&self.state_path())
+            .ok()
+            .and_then(|state| state.installs.get(&state_key(&root.join(id))).cloned());
         match uninstall_skill(&root, id, &self.state_path(), force, &self.backup_dir()) {
             Ok(res) => {
+                if let Some(b) = &res.backup_dir {
+                    self.write_backup_sidecar(
+                        b,
+                        &BackupSidecar {
+                            id: id.to_string(),
+                            created_at: now_iso(),
+                            reason: "uninstall".into(),
+                            scope: Some(scope.to_string()),
+                            project_path: project_path.map(|p| p.to_string()),
+                            source: previous_record.as_ref().map(|r| r.source.repo.clone()),
+                            installed: previous_record,
+                        },
+                    );
+                }
                 if res.removed {
                     self.add_activity("uninstall", &format!("Удалён навык {id} (резервная копия сохранена)"), Some(id));
                 }
@@ -1325,6 +1731,34 @@ async fn check_app_update(backend: State<'_, Backend>) -> Result<AppUpdateInfo, 
 }
 
 #[tauri::command]
+fn list_backups(backend: State<'_, Backend>) -> Result<Vec<BackupView>, String> {
+    Ok(backend.list_backups_sync())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn restore_backup(
+    backend: State<'_, Backend>,
+    name: String,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<RestoreBackupOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.restore_backup_sync(&name, &scope, project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка восстановления: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn delete_backup(backend: State<'_, Backend>, name: String) -> Result<(), String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.delete_backup_sync(&name))
+        .await
+        .map_err(|e| format!("внутренняя ошибка удаления копии: {e}"))?
+}
+
+#[tauri::command]
 fn open_folder(path: String) -> Result<(), String> {
     let p = PathBuf::from(&path);
     if !p.exists() {
@@ -1376,6 +1810,9 @@ pub fn run() {
             build_prompt,
             write_text_file,
             check_app_update,
+            list_backups,
+            restore_backup,
+            delete_backup,
             open_folder
         ])
         .run(tauri::generate_context!())
@@ -1409,6 +1846,118 @@ mod tests {
         assert!(semver_greater("1.0.0", "0.9.9"));
         assert!(!semver_greater("0.1.0", "0.1.0"));
         assert!(!semver_greater("0.1.0", "0.2.0"));
+    }
+
+    #[test]
+    fn backup_names_are_parsed_without_eating_numeric_id_parts() {
+        assert_eq!(
+            backup_name_id("brainstorming-1234567890123456789").as_deref(),
+            Some("brainstorming")
+        );
+        assert_eq!(
+            backup_name_id("1c-1-1234567890123456789").as_deref(),
+            Some("1c-1")
+        );
+        assert_eq!(
+            backup_name_id("1c-1-1234567890123456789-1").as_deref(),
+            Some("1c-1")
+        );
+        assert_eq!(backup_name_id("no-timestamp"), None);
+        assert_eq!(backup_name_id("../evil-1234567890123456789"), None);
+    }
+
+    #[test]
+    fn backup_manager_lists_restores_and_deletes() {
+        use tempfile::tempdir;
+        let tmp = tempdir().unwrap();
+        let backend = Backend::new_at(tmp.path().join("appdata")).unwrap();
+        let name = "demo-skill-1234567890123456789";
+        let backup = backend.backup_dir().join(name);
+        fs::create_dir_all(backup.join("references")).unwrap();
+        fs::write(backup.join("SKILL.md"), "---\nname: Demo\ndescription: Demo\n---\nrestored body\n").unwrap();
+        fs::write(backup.join("references").join("guide.md"), "guide").unwrap();
+        let record: InstalledSkill = serde_json::from_value(serde_json::json!({
+            "id": "demo-skill",
+            "display_name": "Demo",
+            "description": "Demo",
+            "category": "dev",
+            "trust": "verified",
+            "scope": "global",
+            "target_dir": "C:/old/skills/demo-skill",
+            "source": {
+                "source_id": "demo",
+                "repo": "owner/repo",
+                "commit": "0123456789abcdef0123456789abcdef01234567",
+                "path": "skills/demo-skill",
+                "license": "MIT",
+                "trust": "verified",
+                "url": "https://github.com/owner/repo/tree/0123456/skills/demo-skill"
+            },
+            "manifest_hash": "abc",
+            "files": [],
+            "installed_at": "2027-01-01T00:00:00Z",
+            "license": "MIT"
+        }))
+        .unwrap();
+        backend.write_backup_sidecar(
+            &backup,
+            &BackupSidecar {
+                id: "demo-skill".into(),
+                created_at: "2027-01-01T00:00:00Z".into(),
+                reason: "uninstall".into(),
+                scope: Some("global".into()),
+                project_path: None,
+                source: Some("owner/repo".into()),
+                installed: Some(record),
+            },
+        );
+
+        let listed = backend.list_backups_sync();
+        assert_eq!(listed.len(), 1);
+        assert_eq!(listed[0].id, "demo-skill");
+        assert_eq!(listed[0].reason, "uninstall");
+        assert_eq!(listed[0].file_count, 2);
+        assert_eq!(listed[0].files.len(), 2);
+        assert!(listed[0]
+            .preview
+            .as_deref()
+            .unwrap_or_default()
+            .contains("restored body"));
+
+        let root = tmp.path().join("skills");
+        let out = backend
+            .restore_backup_into(name, &root, "global", None)
+            .unwrap();
+        assert_eq!(out.id, "demo-skill");
+        assert_eq!(
+            fs::read_to_string(root.join("demo-skill").join("SKILL.md")).unwrap(),
+            "---\nname: Demo\ndescription: Demo\n---\nrestored body\n"
+        );
+        assert!(backup.exists(), "backup must be kept after restore");
+        // Restoring also restores the app's install record for the skill.
+        let state = load_state(&backend.state_path()).unwrap();
+        let restored_record = state.installs.get(&state_key(&root.join("demo-skill"))).unwrap();
+        assert_eq!(restored_record.id, "demo-skill");
+        assert_eq!(restored_record.scope, "global");
+        assert_eq!(restored_record.target_dir, root.join("demo-skill").to_string_lossy());
+
+        // Restoring over an existing skill backs up the current version first.
+        fs::write(root.join("demo-skill").join("SKILL.md"), "current version").unwrap();
+        let out2 = backend
+            .restore_backup_into(name, &root, "global", None)
+            .unwrap();
+        assert!(out2.replaced_backup.is_some());
+        assert_eq!(backend.list_backups_sync().len(), 2);
+        assert!(fs::read_to_string(root.join("demo-skill").join("SKILL.md"))
+            .unwrap()
+            .contains("restored body"));
+
+        backend.delete_backup_sync(name).unwrap();
+        assert_eq!(backend.list_backups_sync().len(), 1);
+        assert!(backend.delete_backup_sync("../escape").is_err());
+        assert!(backend
+            .restore_backup_into("../escape", &root, "global", None)
+            .is_err());
     }
 
     #[test]

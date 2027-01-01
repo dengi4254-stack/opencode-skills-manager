@@ -5,6 +5,7 @@ import type {
   ActivityEntry,
   AppInfo,
   AppUpdateInfo,
+  BackupView,
   CatalogPayload,
   CustomSourceOutcome,
   InstallOutcome,
@@ -13,6 +14,7 @@ import type {
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
+  RestoreBackupOutcome,
   Settings,
 } from "./types";
 
@@ -56,6 +58,10 @@ export const api = {
     call<PromptBundle>("build_prompt", { ids, scope, project_path: projectPath || null }),
   writeTextFile: (path: string, content: string) => call<void>("write_text_file", { path, content }),
   checkAppUpdate: () => call<AppUpdateInfo>("check_app_update"),
+  listBackups: () => call<BackupView[]>("list_backups"),
+  restoreBackup: (name: string, scope: string, projectPath?: string | null) =>
+    call<RestoreBackupOutcome>("restore_backup", { name, scope, project_path: projectPath || null }),
+  deleteBackup: (name: string) => call<void>("delete_backup", { name }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
 };
 

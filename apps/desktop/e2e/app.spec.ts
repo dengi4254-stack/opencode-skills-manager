@@ -21,6 +21,42 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
 
   const listResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(listResults.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Вернуть навык из резервной копии" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "security-audit", level: 3 })).toBeVisible();
+
+  const backupResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(backupResults.violations).toEqual([]);
+});
+
+test("backup manager previews, restores and deletes backups", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
+
+  const projectBackup = page.locator("article.backup-card", { hasText: "frontend-ui-engineering" });
+  await projectBackup.getByRole("button", { name: "Подробнее" }).click();
+  await expect(projectBackup.getByText("Предпросмотр SKILL.md")).toBeVisible();
+  await expect(projectBackup.locator(".backup-preview")).toContainText("frontend-ui-engineering");
+
+  await projectBackup.getByRole("button", { name: "Восстановить", exact: true }).click();
+  const restoreDialog = page.getByRole("dialog", { name: "Восстановить frontend-ui-engineering" });
+  await expect(restoreDialog).toBeVisible();
+  await expect(restoreDialog.locator(".project-path")).toHaveText("D:\\Projects\\demo-app");
+  await restoreDialog.getByRole("button", { name: "Восстановить", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("frontend-ui-engineering восстановлен");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^Установленные/ }).click();
+  await expect(page.getByRole("heading", { name: "frontend-ui-engineering", level: 3 })).toBeVisible();
+
+  await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
+  const securityBackup = page.locator("article.backup-card", { hasText: "security-audit" });
+  await securityBackup.getByRole("button", { name: /Удалить резервную копию security-audit/ }).click();
+  const deleteDialog = page.getByRole("dialog", { name: "Удалить резервную копию?" });
+  await deleteDialog.getByRole("button", { name: "Удалить копию", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("Резервная копия security-audit удалена");
+  await expect(page.getByRole("heading", { name: "security-audit", level: 3 })).toHaveCount(0);
 });
 
 test("select a skill by Russian description, install it and export a prompt", async ({ page }) => {

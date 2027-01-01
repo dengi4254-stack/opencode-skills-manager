@@ -1,7 +1,7 @@
 export type TrustLevel = "verified" | "scanned" | "community";
 export type ScanStatus = "clean" | "warn" | "blocked";
 export type Severity = "info" | "warning" | "critical";
-export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "activity" | "settings";
+export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "backups" | "activity" | "settings";
 
 export interface FileEntry {
   path: string;
@@ -228,6 +228,31 @@ export interface AppUpdateInfo {
   current: string;
   latest?: string;
   url?: string;
+}
+
+export interface BackupFileView {
+  path: string;
+  size: number;
+}
+
+export interface BackupView {
+  name: string;
+  id: string;
+  createdAt: string;
+  reason: string;
+  scope?: string;
+  projectPath?: string;
+  source?: string;
+  sizeBytes: number;
+  fileCount: number;
+  files: BackupFileView[];
+  preview?: string;
+}
+
+export interface RestoreBackupOutcome {
+  id: string;
+  targetDir: string;
+  replacedBackup?: string;
 }
 
 export interface PromptBundle {
