@@ -60,5 +60,14 @@ jobs:
             echo "Catalog is up to date"
           else
             git commit -m "chore(catalog): rebuild [skip ci]"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin main
+              if git push; then
+                exit 0
+              fi
+              echo "Push attempt ${attempt} failed; retrying..."
+              sleep 5
+            done
+            echo "::error::Unable to push rebuilt catalog after 3 attempts"
+            exit 1
           fi
