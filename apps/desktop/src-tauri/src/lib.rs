@@ -336,7 +336,20 @@ impl Backend {
         fs::create_dir_all(data_dir.join("backups")).map_err(|e| e.to_string())?;
         fs::create_dir_all(data_dir.join("staging")).map_err(|e| e.to_string())?;
         let cache_catalog = data_dir.join("cache").join("catalog.json");
-        if !cache_catalog.exists() {
+        // Prefer a newer catalog bundled with the app over an older cache left by a previous version.
+        let bundled_cat: Catalog = serde_json::from_str(BUNDLED_CATALOG)
+            .map_err(|e| format!("встроенный каталог некорректен: {e}"))?;
+        let cached_cat: Option<Catalog> = fs::read_to_string(&cache_catalog)
+            .ok()
+            .and_then(|raw| serde_json::from_str::<Catalog>(&raw).ok());
+        let should_write = match &cached_cat {
+            None => true,
+            Some(c) => {
+                c.generated_at < bundled_cat.generated_at
+                    || (c.generated_at == bundled_cat.generated_at && c.version != bundled_cat.version)
+            }
+        };
+        if should_write {
             fs::write(&cache_catalog, BUNDLED_CATALOG).map_err(|e| e.to_string())?;
         }
         let agent = ureq::AgentBuilder::new()
@@ -812,6 +825,15 @@ impl Backend {
                 "версия каталога ({}) не совпадает с latest.json ({})",
                 catalog.version, latest.version
             ));
+        }
+        // Never downgrade a newer local/bundled catalog to a stale CDN copy.
+        if let Ok(existing) = self.load_main_catalog() {
+            if !existing.generated_at.is_empty() && catalog.generated_at < existing.generated_at {
+                return Err(format!(
+                    "на сервере пока старая версия каталога ({} < {}); попробуйте обновить позже",
+                    catalog.generated_at, existing.generated_at
+                ));
+            }
         }
         let cache = self.data_dir.join("cache");
         fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
