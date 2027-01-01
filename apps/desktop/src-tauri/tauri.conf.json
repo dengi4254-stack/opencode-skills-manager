@@ -45,9 +45,5 @@
         "installMode": "currentUser"
       }
     }
-  },
-  "plugins": {
-    "dialog": {},
-    "opener": {}
   }
 }

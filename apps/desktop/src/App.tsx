@@ -2383,7 +2383,7 @@ function FeaturedCard({
           </button>
         </div>
         <h2 onClick={onOpen}>{entry.id}</h2>
-        <p>{entry.summary_ru ? `${entry.summary_ru} ${entry.description}` : entry.description}</p>
+        <p>{entry.summary_ru ?? entry.description}</p>
         <div className="feat-meta">
           <div className="tagrow">
             {entry.tags.slice(0, 4).map((t) => (
