@@ -22,8 +22,14 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.1.0
-- Артефакт: `OpenCode.Skills.Manager_0.1.0_x64-setup.exe` (4 323 165 байт), SHA-256 `14473ac9f2c5f26aa77980f5f3a4805d86de471bd3abf1642587410f45248eb8`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.2.0
+- Артефакт: `OpenCode.Skills.Manager_0.2.0_x64-setup.exe` (4 518 069 байт), SHA-256 `872fb5066d64f8e654c7b543190b6dfe4e1a5fedd497c18908852a86a8345bae`.
+
+## Версия 0.2.0
+- [x] Русские описания для всех 1 501 уникального навыка (`catalog/translations.json`, `summary_ru`).
+- [x] Вкладка «Список»: поиск по русским описаниям, фильтры, выбор навыков, установка выбранных.
+- [x] Файл `OPENCODE_SKILLS.md` (полный и выбранный список) + `catalog-dist/opencode-skills.json`.
+- [x] Защита от отката каталога к старой версии из кэша/CDN.
 
 
 ## Правила проверки
