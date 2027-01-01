@@ -4,6 +4,24 @@ const REPO = "dengi4254-stack/opencode-skills-manager";
 const CATALOG_URL = `https://raw.githubusercontent.com/${REPO}/main/catalog-dist/catalog.json`;
 const LIST_URL = `https://raw.githubusercontent.com/${REPO}/main/OPENCODE_SKILLS.md`;
 
+// Keep document headings in sync with scripts/build_skills_docs.py.
+const DOC_TITLES: Record<string, string> = {
+  dev: "Разработка и архитектура",
+  languages: "Языки и фреймворки",
+  infra: "Инфраструктура и DevOps",
+  security: "Безопасность и качество",
+  "data-ai": "Данные и AI/ML",
+  planning: "Планирование и агентные workflow",
+  office: "Документы и офис",
+  design: "Дизайн и медиа",
+  writing: "Тексты и коммуникации",
+  research: "Исследования и аналитика",
+  product: "Продукт, бизнес и маркетинг",
+  integrations: "Интеграции и автоматизация",
+  specialized: "Специализированные домены",
+  meta: "Мета-навыки и AI governance",
+};
+
 function clean(text: string): string {
   return (text || "").replace(/\s+/g, " ").trim();
 }
@@ -79,7 +97,7 @@ export function buildSkillsMarkdown(entries: SkillEntry[], catalog: Catalog, sel
     const items = byCat.get(cat.id);
     if (!items || items.length === 0) continue;
     items.sort((a, b) => trustRank(a.trust) - trustRank(b.trust) || a.id.localeCompare(b.id));
-    lines.push(`## ${cat.title} (${items.length})`);
+    lines.push(`## ${DOC_TITLES[cat.id] ?? cat.title} (${items.length})`);
     lines.push("");
     lines.push(`*${cat.description}*`);
     lines.push("");

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "version": "2027.01.01.1",
- "generated_at": "2027-01-01T12:28:41Z",
+ "generated_at": "2027-01-01T12:36:00Z",
  "min_app_version": "0.1.0",
  "stats": {
   "entries": 1678,
@@ -242,6 +242,114 @@
   }
  ],
  "skills": [
+  {
+   "id": "accessibility-engineering",
+   "display_name": "accessibility-engineering",
+   "description": "Audits existing interfaces for WCAG 2.2 AA conformance and remediates the violations found. Use when auditing a page or component for accessibility, running axe-core or pa11y, triaging a11y violations, or checking screen reader and contrast issues before shipping.",
+   "summary_ru": "Проверяет существующие интерфейсы на соответствие WCAG 2.2 AA и устраняет обнаруженные нарушения. Используйте при проверке доступности страницы или компонента, запуске axe-core или pa11y, выявлении нарушений a11y или проверке программ чтения с экрана и проблем с контрастностью перед отправкой.",
+   "category": "dev",
+   "tags": [
+    "engineering",
+    "engineer",
+    "shipping",
+    "scripts",
+    "bash",
+    "gh",
+    "node",
+    "env"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "addyosmani-agent-skills",
+    "repo": "addyosmani/agent-skills",
+    "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+    "path": "skills/accessibility-engineering",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 7846,
+     "sha256": "75890ff5b6ec110606d023905a2905294b5fd87de60ae7b5f675099ee24dcebe"
+    },
+    {
+     "path": "references/shared/accessibility-checklist.md",
+     "size": 5569,
+     "sha256": "290870b5d6b00d4e359c28c0fb98ea5ac625cd651bde3cbe276d61a39e69d743"
+    },
+    {
+     "path": "scripts/audit-a11y.sh",
+     "size": 8475,
+     "sha256": "aeb1011456cb16e54b3bede4ecff04dfcdf25144e2b455752b1e9fd78ad2ce10"
+    }
+   ],
+   "manifest_hash": "0e26d080121d4041c56eb32122eedeb2662a41ff55e72a88082ea322b440720a",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 34
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 37
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 40
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/shared/accessibility-checklist.md",
+      "line": 127
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/shared/accessibility-checklist.md",
+      "line": 128
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 1 файл(ов)-скриптов: scripts/audit-a11y.sh. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "bash",
+     "gh",
+     "node"
+    ],
+    "env": [
+     "FILE_URL"
+    ],
+    "os": [
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 21890,
+   "context_chars": 289,
+   "license": "MIT"
+  },
   {
    "id": "ce-code-review",
    "display_name": "ce-code-review",
@@ -581,6 +689,65 @@
    "license": "MIT"
   },
   {
+   "id": "code-quality",
+   "display_name": "code-quality",
+   "description": "Agents should invoke this skill for code reviews, linting/formatting setup, maintainability checks, complexity concerns, warning cleanup, coding standards, or quality gates in Rust, TypeScript, Python, shell, and mixed repos.",
+   "summary_ru": "Агентам следует использовать этот навык для проверки кода, настройки проверки/форматирования, проверки удобства сопровождения, решения проблем сложности, очистки предупреждений, стандартов кодирования или контроля качества в Rust, TypeScript, Python, командной оболочке и смешанных репозиториях.",
+   "category": "dev",
+   "tags": [
+    "opencode",
+    "engineering",
+    "code",
+    "code-quality",
+    "coding",
+    "code-review",
+    "gh",
+    "go",
+    "python",
+    "rust"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "waybarrios-power-pack",
+    "repo": "waybarrios/opencode-power-pack",
+    "commit": "c3328ad1633c1561026532f29b718a2380bc52ee",
+    "path": "skills/code-quality",
+    "license": "MIT (modified; see UPSTREAMS.json)",
+    "trust": "verified",
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/code-quality"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 7190,
+     "sha256": "9751bcf7389805b904548abeff09130a5333c81cecd7b2230d106107745df968"
+    }
+   ],
+   "manifest_hash": "11e8eeb92db5502fb82541afcc3b41c62b464f0f8d119e361b1cc9fc17dee6a6",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "go",
+     "python",
+     "rust"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 7190,
+   "context_chars": 237,
+   "license": "MIT (modified; see UPSTREAMS.json)"
+  },
+  {
    "id": "code-review",
    "display_name": "code-review",
    "description": "Review a pull request or a set of code changes for bugs, logic errors, and project-convention violations using a confidence-filtered, multi-agent process. Use this skill when the user asks to review a PR, audit pending changes, or inspect a diff for problems before merging.",
@@ -793,6 +960,152 @@
    },
    "total_size": 55164,
    "context_chars": 397,
+   "license": "MIT"
+  },
+  {
+   "id": "frontend-ui-engineering",
+   "display_name": "frontend-ui-engineering",
+   "description": "Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated.",
+   "summary_ru": "Создает качественные, доступные и отзывчивые пользовательские интерфейсы. Используйте при создании или изменении интерфейсов и страниц, создании компонентов, реализации макетов, выполнении требований доступности WCAG, управлении состоянием или когда выходные данные должны выглядеть и ощущаться как рабочие, а не созданные искусственным интеллектом.",
+   "category": "dev",
+   "tags": [
+    "engineering",
+    "engineer",
+    "frontend",
+    "build",
+    "gh",
+    "node"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "addyosmani-agent-skills",
+    "repo": "addyosmani/agent-skills",
+    "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+    "path": "skills/frontend-ui-engineering",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/frontend-ui-engineering"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 12900,
+     "sha256": "61c733769a0af845fdb496bced5ee3e308d7e0491eec8d829b4a90e59b4b853c"
+    },
+    {
+     "path": "references/shared/accessibility-checklist.md",
+     "size": 5569,
+     "sha256": "290870b5d6b00d4e359c28c0fb98ea5ac625cd651bde3cbe276d61a39e69d743"
+    }
+   ],
+   "manifest_hash": "143eea4a61e43e247743d2564a00d539f54a6d6b6407d50f3e91fd932ecd858d",
+   "scan": {
+    "status": "clean",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 184
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/shared/accessibility-checklist.md",
+      "line": 127
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/shared/accessibility-checklist.md",
+      "line": 128
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "node"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 18469,
+   "context_chars": 329,
+   "license": "MIT"
+  },
+  {
+   "id": "rust-async-patterns",
+   "display_name": "rust-async-patterns",
+   "description": "Master Rust async programming with Tokio, async traits, error handling, and concurrent patterns. Use when building async Rust applications, implementing concurrent systems, or debugging async code.",
+   "summary_ru": "Освойте асинхронное программирование на Rust с использованием Tokio, особенности асинхронности, обработку ошибок и параллельные шаблоны. Используйте при создании асинхронных приложений Rust, реализации параллельных систем или отладке асинхронного кода.",
+   "category": "dev",
+   "tags": [
+    "plugins",
+    "engineering",
+    "patterns",
+    "code",
+    "debug",
+    "debugging",
+    "rust"
+   ],
+   "trust": "scanned",
+   "primary": true,
+   "source": {
+    "source_id": "wshobson-agents",
+    "repo": "wshobson/agents",
+    "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+    "path": "plugins/systems-programming/skills/rust-async-patterns",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/systems-programming/skills/rust-async-patterns"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 2823,
+     "sha256": "cf2667a0251a8f631ed299623e34ccade25a712b0fb95c85eda2aad8538d1324"
+    },
+    {
+     "path": "references/details.md",
+     "size": 10119,
+     "sha256": "24064de4a21818c1d0e54c3d72bb19b9af03b1a63b8134299797337463b2cffd"
+    }
+   ],
+   "manifest_hash": "a955a3452499552babbebe6fa3c728111dec579a7cb29bc6051eea7356320df9",
+   "scan": {
+    "status": "clean",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 67
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "rust"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 12942,
+   "context_chars": 216,
    "license": "MIT"
   },
   {
@@ -2347,6 +2660,54 @@
    "total_size": 15328,
    "context_chars": 216,
    "license": "Apache-2.0"
+  },
+  {
+   "id": "rust-engineer",
+   "display_name": "rust-engineer",
+   "description": "Use when a task needs Rust expertise for ownership-heavy systems code, async runtime behavior, or performance-sensitive implementation.",
+   "summary_ru": "Используйте, когда задача требует знаний Rust для системного кода с большим объемом владения, асинхронного поведения во время выполнения или реализации, чувствительной к производительности.",
+   "category": "languages",
+   "tags": [
+    "opencode",
+    "collection",
+    "rust",
+    "rust-engineer"
+   ],
+   "trust": "scanned",
+   "primary": true,
+   "source": {
+    "source_id": "jshsakura-awesome-opencode",
+    "repo": "jshsakura/awesome-opencode-skills",
+    "commit": "fbab15b6c5fd42d226682bd706ce291c454cc0bf",
+    "path": "skills/rust-engineer",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/rust-engineer"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 2207,
+     "sha256": "307fce38b554c4afb6987d065107a8b01b4426c2cfdf55f7c1c9cfb6ec2c4ff8"
+    }
+   ],
+   "manifest_hash": "b28e2aaa5d7bc1c5da1ede98f745e02f04d1d15619d0a2a753b2f6647ae14b75",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 2207,
+   "context_chars": 148,
+   "license": "MIT"
   },
   {
    "id": "cloud-architect",
@@ -10498,6 +10859,57 @@
    "license": "MIT"
   },
   {
+   "id": "design-system",
+   "display_name": "design-system",
+   "description": "Audit, document, or extend your design system. Use when checking for naming inconsistencies or hardcoded values across components, writing documentation for a component's variants, states, and accessibility notes, or designing a new pattern that fits the existing system.",
+   "summary_ru": "Аудит, документирование или расширение вашей системы дизайна. Используйте при проверке несоответствий имен или жестко запрограммированных значений между компонентами, написании документации по вариантам, состояниям и примечаниям о доступности компонента или при разработке нового шаблона, подходящего для существующей системы.",
+   "category": "design",
+   "tags": [
+    "anthropic",
+    "knowledge-work",
+    "design",
+    "design-system",
+    "gh"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "anthropics-knowledge-work",
+    "repo": "anthropics/knowledge-work-plugins",
+    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+    "path": "design/skills/design-system",
+    "license": "Apache-2.0",
+    "trust": "verified",
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/design-system"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 5600,
+     "sha256": "fb31bd0144c43955106f01927126ae9fd2d4148be44c8d5887b3391f40c31445"
+    }
+   ],
+   "manifest_hash": "8a7ed68bc1e86cd153a9116d59b58cfa8d96324bd11b2be6e9d2e8af7b444c22",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "gh"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 5600,
+   "context_chars": 284,
+   "license": "Apache-2.0"
+  },
+  {
    "id": "frontend-design",
    "display_name": "frontend-design",
    "description": "Create distinctive, production-grade frontend interfaces with high design quality and accessible markup. Use this skill when the user asks to build or beautify web components, pages, applications, landing pages, dashboards, artifacts, or React/HTML/CSS UI. Generates creative, polished code that avoids generic AI aesthetics, then self-checks it against an objective accessibility and quality rubric.",
@@ -14139,57 +14551,6 @@
    "license": "MIT"
   },
   {
-   "id": "28-community-building-global",
-   "display_name": "28-community-building-global",
-   "description": "Use when a PERSONAL brand needs its OWN community — Skool, Mighty Networks, Discord, Circle, or Slack: a three-layer public, member, and inner-circle blueprint, seven-day onboarding, engagement rituals, a moderation playbook, and activation metrics. Trigger on 'build a community', 'Skool community', 'Mighty Networks setup', 'Discord for my audience', 'paid community', 'my group is dead and nobody posts'. Also use when the user has members and no reason for them to come back. Not for — posting inside communities you do NOT own, see `38-community-seeding-global`; pricing and packaging the membership, see `27-personal-brand-monetize-global`; referral loops, see `18-referral-program-global`.",
-   "summary_ru": "Используйте, когда ЛИЧНОМУ бренду нужно СОБСТВЕННОЕ сообщество — Skool, Mighty Networks, Discord, Circle или Slack: трехуровневая схема для общественности, участников и внутреннего круга, семидневная регистрация, ритуалы взаимодействия, сценарий модерации и показатели активации. Триггер «создать сообщество», «школьное сообщество», «настройка Mighty Networks», «Discord для моей аудитории», «платное сообщество», «моя группа мертва, и никто не публикует сообщения». Также используйте, когда у пользователя есть участники и у них нет причин возвращаться. Не для публикации сообщений внутри сообществ, которыми вы НЕ владеете, см. `38-community-seeding-global`; цены и комплектацию членства см. в `27-personal-brand-monetize-global`; петли рефералов, см. `18-referral-program-global`.",
-   "category": "languages",
-   "tags": [
-    "marketing",
-    "business",
-    "unity",
-    "net",
-    "gh"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "modules/personal-branding/en/28-community-building-global",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/en/28-community-building-global"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 14333,
-     "sha256": "806485e09dd5a92cbe24202f1af3d3f6fe0987ed710162b388654fe217a099fd"
-    }
-   ],
-   "manifest_hash": "a12b032882085af4979c9ca4bd1e2d1ea3716b8ae2495c96b79f9e1186090603",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 14333,
-   "context_chars": 724,
-   "license": "MIT"
-  },
-  {
    "id": "azure-infra-engineer",
    "display_name": "azure-infra-engineer",
    "description": "Use when a task needs Azure-specific infrastructure review or implementation across resources, networking, identity, or automation.",
@@ -15353,58 +15714,6 @@
    },
    "total_size": 23298,
    "context_chars": 537,
-   "license": "MIT"
-  },
-  {
-   "id": "04-script-video-global",
-   "display_name": "04-script-video-global",
-   "description": "Use when the user needs a spoken script for short-form video — TikTok, Reels, or YouTube Shorts — with a 3-part hook, second-by-second beats, two A/B variants, shoot notes, and a viral score. Switches between product mode and personal brand mode from the context file. Trigger on 'video script', 'TikTok script', 'Reels script', 'Shorts script', 'what should I say in the video', 'write me a hook for a video'. Also use when the user has a video idea and knows only the topic. Not for — cut and edit instructions for an editor, see `44-video-editor-brief-global`; paid ad copy, see `05-ad-copy-global`; briefing an outside creator to film it, see `06-ugc-egc-brief-global`.",
-   "summary_ru": "Используйте, когда пользователю нужен устный сценарий для короткого видео — TikTok, Reels или YouTube Shorts — с трехчастным сюжетом, посекундными ритмами, двумя вариантами A/B, примечаниями к съемкам и вирусной оценкой. Переключение между режимом продукта и режимом личного бренда из контекстного файла. Триггер по «сценарию видео», «скрипту TikTok», «скрипту Reels», «скрипту короткометражных видео», «что мне сказать в видео», «напишите мне зацепку для видео». Также используйте, когда у пользователя есть идея видео и он знает только тему. Не для — инструкции по вырезанию и редактированию в редакторе см. `44-video-editor-brief-global`; платная копия объявления, см. `05-ad-copy-global`; поручив стороннему создателю снять это, см. `06-ugc-egc-brief-global`.",
-   "category": "design",
-   "tags": [
-    "marketing",
-    "business",
-    "video",
-    "brand",
-    "art",
-    "gh"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "skills/en/04-script-video-global",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/04-script-video-global"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 17550,
-     "sha256": "26c284d8d9ba9f6bed3a7e25fa7390debd62be0dd2ec83eea865e2fdfae5a6a7"
-    }
-   ],
-   "manifest_hash": "8ccf15e06574e0d979ed3aac00b71a223da71efe69cce037f9db7509d565d770",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 17550,
-   "context_chars": 695,
    "license": "MIT"
   },
   {
@@ -16803,345 +17112,6 @@
    "license": "MIT"
   },
   {
-   "id": "build-connector",
-   "display_name": "build-connector",
-   "description": "Gets Claude talking to a tool nobody built an official connector for. Works out what the system is, checks the Claude connector directory for an existing connector first, and when there isn't one connects the tool through Zapier — never by hand-building against a raw API — with credentials handled safely and approval gates on anything that writes. This is what turns \"my ERP isn't supported\" into an afternoon. Use this whenever the owner names a tool that isn't connected — including phrasings like \"can you connect to my,\" \"make my tools talk to each other,\" \"there's no API for this,\" \"pull data out of my field service software,\" \"I use ServiceTrade and it's not on the list,\" or \"is there any way to get at this data.\" Reach for it whenever an unsupported system is blocking something else.",
-   "summary_ru": "Позволяет Клоду поговорить с инструментом, для которого никто не создал официальный коннектор. Определяет, что представляет собой система, сначала проверяет каталог коннектора Claude на наличие существующего коннектора, а когда его нет, подключает инструмент через Zapier — никогда не создавая его вручную с помощью необработанного API — с безопасной обработкой учетных данных и шлюзами утверждения для всего, что пишет. Вот что превращает фразу «моя ERP не поддерживается» в полдень. Используйте это всякий раз, когда владелец называет инструмент, который не подключен, включая такие фразы, как «вы можете подключиться к моему», «заставить мои инструменты взаимодействовать друг с другом», «для этого нет API», «вытащить данные из моего программного обеспечения для выездного обслуживания», «Я использую ServiceTrade, и его нет в списке» или «есть ли какой-либо способ получить эти данные». Используйте его всякий раз, когда неподдерживаемая система блокирует что-то еще.",
-   "category": "integrations",
-   "tags": [
-    "anthropic",
-    "knowledge-work",
-    "connector",
-    "api",
-    "zapier",
-    "gh"
-   ],
-   "trust": "verified",
-   "primary": true,
-   "source": {
-    "source_id": "anthropics-knowledge-work",
-    "repo": "anthropics/knowledge-work-plugins",
-    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
-    "path": "small-business/skills/build-connector",
-    "license": "Apache-2.0",
-    "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/small-business/skills/build-connector"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 9062,
-     "sha256": "e503e7186905fe7338e71d4600be0546794f5f9871942ed88af7bb725fc1613f"
-    },
-    {
-     "path": "reference/discovery.md",
-     "size": 7483,
-     "sha256": "9e27ab65b91a4dd9a0eca8df29094aed192a67e027681cfcc806d923c98d1158"
-    },
-    {
-     "path": "reference/gotchas.md",
-     "size": 6708,
-     "sha256": "5c11e754a9ff76097797e19608b2b95c61a6b3bfb47a48884ad1c2f963740f74"
-    },
-    {
-     "path": "reference/paths.md",
-     "size": 4219,
-     "sha256": "6827b273a269e48b28970674b6dc2c1472f124afffca26727db4e6e907c93eb4"
-    },
-    {
-     "path": "reference/use-zapier.md",
-     "size": 10668,
-     "sha256": "e7f1e5a64df3a286796cca1deddd288a6d4f410dc317b4884008b5cd3547f685"
-    }
-   ],
-   "manifest_hash": "afb68a3063069f71173324759047e0e0a2bb3e76067e9e00b6256ccbea14d8b9",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/discovery.md",
-      "line": 19
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 38140,
-   "context_chars": 812,
-   "license": "Apache-2.0"
-  },
-  {
-   "id": "canva-creator",
-   "display_name": "canva-creator",
-   "description": "Takes an approved content brief and executes a campaign end-to-end: builds the posting calendar, generates Canva designs for social posts, drafts caption and email copy, and stages social sends in HubSpot. Canva is used for social posts only (Instagram, Facebook, X, LinkedIn) — email content is drafted as plain text and surfaced inline for the owner to send from their own tool. Every step requires explicit owner approval. This is the one-shot campaign executor: a finished brief goes in, a complete campaign comes out. Use when the owner hands off an approved brief or points at one — \"run this brief,\" \"execute the campaign,\" \"turn this brief into posts,\" \"build the campaign from the plan we approved.\" For day-to-day posting with no brief — \"I need to post more,\" \"what should we post\" — use social-content-engine instead; it owns the standing calendar.",
-   "summary_ru": "Берет утвержденный краткий обзор контента и выполняет комплексную кампанию: создает календарь публикаций, создает дизайн Canva для публикаций в социальных сетях, создает черновики подписей и копий электронных писем, а также осуществляет рассылку социальных сетей в HubSpot. Canva используется только для публикаций в социальных сетях (Instagram, Facebook, X, LinkedIn) — контент электронной почты создается в виде обычного текста и отображается в режиме онлайн, чтобы владелец мог отправить его с помощью своего собственного инструмента. Каждый шаг требует явного одобрения владельца. Это исполнитель разовой кампании: приходит готовый бриф, выходит полная кампания. Используйте, когда владелец передает утвержденный бриф или указывает на него: «запустите этот бриф», «выполните кампанию», «превратите этот бриф в публикации», «постройте кампанию на основе утвержденного нами плана». Для ежедневных публикаций без брифа — «Мне нужно опубликовать больше», «Что нам опубликовать» — вместо этого используйте Social-content-engine; ему принадлежит постоянный календарь.",
-   "category": "integrations",
-   "tags": [
-    "anthropic",
-    "knowledge-work",
-    "calendar",
-    "linkedin",
-    "hubspot",
-    "gh"
-   ],
-   "trust": "verified",
-   "primary": true,
-   "source": {
-    "source_id": "anthropics-knowledge-work",
-    "repo": "anthropics/knowledge-work-plugins",
-    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
-    "path": "small-business/skills/canva-creator",
-    "license": "Apache-2.0",
-    "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/small-business/skills/canva-creator"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 19764,
-     "sha256": "90ff209c84b4a9e196d107165e2ac25ab0f1937ee4a6ba13a36e235646e1c21c"
-    },
-    {
-     "path": "reference/canva-api.md",
-     "size": 6763,
-     "sha256": "96bd35cb5c6c979ebf04266c0dc1739d43d315f5321cbfce46bca65203bb28c1"
-    },
-    {
-     "path": "reference/examples/boutique-brief-campaign.md",
-     "size": 5894,
-     "sha256": "cfaf7867dea6d2398ec50d2ac7dcb853afe3228801263a0dd7b120f8b2412fda"
-    },
-    {
-     "path": "reference/gotchas.md",
-     "size": 12842,
-     "sha256": "d6beb978d47525669766e15558501ad04a4a257d2b7a02087715030bc40b698c"
-    },
-    {
-     "path": "reference/hubspot-staging.md",
-     "size": 3630,
-     "sha256": "ad1c3ee6de16494ef2b27085b78137d72231a0c0224cd5c687adc9497d88af22"
-    }
-   ],
-   "manifest_hash": "08cf8f131fd05e015bdb18223d4f098c13aef8a45c18ad88825244e2190287b5",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 294
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/canva-api.md",
-      "line": 3
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/examples/boutique-brief-campaign.md",
-      "line": 64
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/examples/boutique-brief-campaign.md",
-      "line": 65
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/examples/boutique-brief-campaign.md",
-      "line": 66
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/gotchas.md",
-      "line": 254
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/gotchas.md",
-      "line": 262
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/gotchas.md",
-      "line": 280
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/hubspot-staging.md",
-      "line": 4
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/hubspot-staging.md",
-      "line": 101
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "reference/hubspot-staging.md",
-      "line": 120
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 48893,
-   "context_chars": 873,
-   "license": "Apache-2.0"
-  },
-  {
-   "id": "attack-tree-construction",
-   "display_name": "attack-tree-construction",
-   "description": "Build comprehensive attack trees to visualize threat paths. Use when mapping attack scenarios, identifying defense gaps, or communicating security risks to stakeholders.",
-   "summary_ru": "Создавайте комплексные деревья атак для визуализации путей угроз. Используйте при отображении сценариев атак, выявлении брешей в защите или информировании заинтересованных сторон о рисках безопасности.",
-   "category": "specialized",
-   "tags": [
-    "plugins",
-    "engineering",
-    "construction",
-    "defense",
-    "gh",
-    "node",
-    "python"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "wshobson-agents",
-    "repo": "wshobson/agents",
-    "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
-    "path": "plugins/security-scanning/skills/attack-tree-construction",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/security-scanning/skills/attack-tree-construction"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 2613,
-     "sha256": "69021049bd4c57a1b65ea29b79f4770e2b546ba1d9797fcd5e61909a47375d91"
-    },
-    {
-     "path": "references/details.md",
-     "size": 19817,
-     "sha256": "0d9f9efa4402a9e1846d2f922e44f9027e2d8c1ebc282f4326a9eb082cc9f5b3"
-    }
-   ],
-   "manifest_hash": "95691277e4c8041b49d72885acc5823a0a84523a2e8eef644b08e92d45a8205a",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [
-     "gh",
-     "node",
-     "python"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 22430,
-   "context_chars": 193,
-   "license": "MIT"
-  },
-  {
-   "id": "blockchain-developer",
-   "display_name": "blockchain-developer",
-   "description": "Use when a task needs blockchain or Web3 implementation and review across smart-contract integration, wallet flows, or transaction lifecycle handling.",
-   "summary_ru": "Используйте, когда задача требует реализации блокчейна или Web3 и проверки интеграции смарт-контрактов, потоков кошелька или обработки жизненного цикла транзакций.",
-   "category": "specialized",
-   "tags": [
-    "opencode",
-    "collection",
-    "blockchain",
-    "web3",
-    "smart-contract"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "jshsakura-awesome-opencode",
-    "repo": "jshsakura/awesome-opencode-skills",
-    "commit": "fbab15b6c5fd42d226682bd706ce291c454cc0bf",
-    "path": "skills/blockchain-developer",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/blockchain-developer"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 2231,
-     "sha256": "ca856b9baf30d7554b5d0acac2fd111968269863b1acba669ec357477cfc7dc1"
-    }
-   ],
-   "manifest_hash": "ca9766c0d64ec5ca45fbffb57b20bfb45618d217af1dfa99f16311e5ffa2981a",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 2231,
-   "context_chars": 170,
-   "license": "MIT"
-  },
-  {
    "id": "ce-code-review",
    "display_name": "ce-code-review",
    "description": "Review a named diff or PR for bugs, regressions, tests, and standards. Use when asked to review code or when a shipping skill needs a review receipt. Use when asked to apply this review's findings locally. Use ce-resolve-pr-feedback for feedback already left on a PR.",
@@ -17645,6 +17615,225 @@
    },
    "total_size": 51403,
    "context_chars": 348,
+   "license": "MIT"
+  },
+  {
+   "id": "frontend-ui-engineering",
+   "display_name": "frontend-ui-engineering",
+   "description": "Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated.",
+   "summary_ru": "Создает качественные, доступные и отзывчивые пользовательские интерфейсы. Используйте при создании или изменении интерфейсов и страниц, создании компонентов, реализации макетов, выполнении требований доступности WCAG, управлении состоянием или когда выходные данные должны выглядеть и ощущаться как рабочие, а не созданные искусственным интеллектом.",
+   "category": "dev",
+   "tags": [
+    "opencode",
+    "collection",
+    "engineer",
+    "engineering",
+    "frontend",
+    "build",
+    "gh",
+    "git",
+    "node"
+   ],
+   "trust": "scanned",
+   "primary": false,
+   "source": {
+    "source_id": "weisser-awesome-opencode",
+    "repo": "weisser-dev/awesome-opencode",
+    "commit": "8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4",
+    "path": "templates/packs/skills/frontend-ui-engineering",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/weisser-dev/awesome-opencode/tree/8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4/templates/packs/skills/frontend-ui-engineering"
+   },
+   "files": [
+    {
+     "path": "LICENSE",
+     "size": 1068,
+     "sha256": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7"
+    },
+    {
+     "path": "SKILL.md",
+     "size": 12405,
+     "sha256": "48a14c46936374f9e47f270834e2f7161b8e823485ff633d1de2f4ac469dc0a2"
+    },
+    {
+     "path": "UPSTREAM.md",
+     "size": 1260,
+     "sha256": "6c48b8a70535f90022418ac75b8da5ffadb99216d1584edc930c0a4ad524bb4a"
+    },
+    {
+     "path": "references/accessibility-checklist.md",
+     "size": 5270,
+     "sha256": "d2a1b7f6e4eb6426a2bca26035e1fe8c41763867744d05b442f131a7763b856a"
+    }
+   ],
+   "manifest_hash": "f297635fbd626eaa813639731f64ff5fcbc1c930ebfc811833055cdddc77d2b1",
+   "scan": {
+    "status": "clean",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "UPSTREAM.md",
+      "line": 7
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/accessibility-checklist.md",
+      "line": 127
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/accessibility-checklist.md",
+      "line": 128
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "git",
+     "node"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 20003,
+   "context_chars": 329,
+   "license": "MIT"
+  },
+  {
+   "id": "rust-engineer",
+   "display_name": "rust-engineer",
+   "description": "Writes, reviews, and debugs idiomatic Rust code with memory safety and zero-cost abstractions. Implements ownership patterns, manages lifetimes, designs trait hierarchies, builds async applications with tokio, and structures error handling with Result/Option. Use when building Rust applications, solving ownership or borrowing issues, designing trait-based APIs, implementing async/await concurrency, creating FFI bindings, or optimizing for performance and memory safety. Invoke for Rust, Cargo, ownership, borrowing, lifetimes, async Rust, tokio, zero-cost abstractions, memory safety, systems programming.",
+   "summary_ru": "Используйте, когда задача требует знаний Rust для системного кода с большим объемом владения, асинхронного поведения во время выполнения или реализации, чувствительной к производительности.",
+   "category": "dev",
+   "tags": [
+    "opencode",
+    "frameworks",
+    "engineer",
+    "code",
+    "review",
+    "debug",
+    "gh",
+    "go",
+    "rust"
+   ],
+   "trust": "scanned",
+   "primary": false,
+   "source": {
+    "source_id": "farmage-opencode",
+    "repo": "farmage/opencode-skills",
+    "commit": "2ec14733c1aaa6f98c4b12ecd078ff7c0454710b",
+    "path": "skills/rust-engineer",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/farmage/opencode-skills/tree/2ec14733c1aaa6f98c4b12ecd078ff7c0454710b/skills/rust-engineer"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 6035,
+     "sha256": "25b8d036df37207b5c91c869e19094ba1e4d89b234e3ac9bbcd55b2134e30901"
+    },
+    {
+     "path": "references/async.md",
+     "size": 10697,
+     "sha256": "c573ca7d98cf21467b77cebd4dae079cde58e7af5836dbe9cb6427eff4136508"
+    },
+    {
+     "path": "references/error-handling.md",
+     "size": 8135,
+     "sha256": "1425a501e3201760a4d9cd16c2b3152bb457fe490181447b63e7ee4b7c154721"
+    },
+    {
+     "path": "references/ownership.md",
+     "size": 6080,
+     "sha256": "aae951e73f8efcbf93c4f6eae2346e7217c6040c785b03eb741341ced3c3c0c7"
+    },
+    {
+     "path": "references/testing.md",
+     "size": 9800,
+     "sha256": "26b76a29f510cf8a401d63a1b24c54a1c221054d31dfcead31c0c81767eecdb1"
+    },
+    {
+     "path": "references/traits.md",
+     "size": 7821,
+     "sha256": "b896a5056149c200f0dd31abb53011acd518d232c4af48e024dcfeaa697d34ff"
+    }
+   ],
+   "manifest_hash": "669a0f62a30035e89b7b35cd75254159db758575689a2b26cd089f9c7d6dc3d6",
+   "scan": {
+    "status": "clean",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 7
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 106
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 170
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/async.md",
+      "line": 18
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/async.md",
+      "line": 97
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "references/async.md",
+      "line": 400
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "go",
+     "rust"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 48568,
+   "context_chars": 622,
    "license": "MIT"
   },
   {
@@ -18257,208 +18446,6 @@
    },
    "total_size": 111226,
    "context_chars": 252,
-   "license": "MIT"
-  },
-  {
-   "id": "react-native",
-   "display_name": "react-native",
-   "description": "React Native patterns for mobile app development with Expo and bare workflow. Trigger: When building mobile apps, working with React Native components, using Expo, React Navigation, or NativeWind.",
-   "summary_ru": "Zoom Video SDK для React Native. Используйте при создании индивидуальных мобильных видеосеансов. с @zoom/react-native-videosdk, прослушивателями событий, вспомогательными API и внутренними потоками токенов JWT.",
-   "category": "languages",
-   "tags": [
-    "frameworks",
-    "react",
-    "react-native",
-    "unity",
-    "expo",
-    "node"
-   ],
-   "trust": "scanned",
-   "primary": false,
-   "source": {
-    "source_id": "gentleman-skills",
-    "repo": "Gentleman-Programming/Gentleman-Skills",
-    "commit": "c8036a37893679dc5e942484975405d39689c63b",
-    "path": "community/react-native",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/community/react-native"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 9742,
-     "sha256": "539e32782efa0ecc613be9d14240868446439ea23ee2f18ef7b35bda8b103c3b"
-    }
-   ],
-   "manifest_hash": "51003b7390d49485511cf3fcdba1ac75a9c012075dbaf8013c15146c39b6ce89",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 358
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 359
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 360
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "node"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 9742,
-   "context_chars": 208,
-   "license": "MIT"
-  },
-  {
-   "id": "cloud-architect",
-   "display_name": "cloud-architect",
-   "description": "Designs cloud architectures, creates migration plans, generates cost optimization recommendations, and produces disaster recovery strategies across AWS, Azure, and GCP. Use when designing cloud architectures, planning migrations, or optimizing multi-cloud deployments. Invoke for Well-Architected Framework, cost optimization, disaster recovery, landing zones, security architecture, serverless design.",
-   "summary_ru": "Проектирование и ревью облачной архитектуры.",
-   "category": "infra",
-   "tags": [
-    "opencode",
-    "frameworks",
-    "cloud",
-    "cloud-architect",
-    "aws",
-    "azure",
-    "docker",
-    "gh",
-    "git",
-    "node",
-    "python",
-    "env"
-   ],
-   "trust": "scanned",
-   "primary": false,
-   "source": {
-    "source_id": "farmage-opencode",
-    "repo": "farmage/opencode-skills",
-    "commit": "2ec14733c1aaa6f98c4b12ecd078ff7c0454710b",
-    "path": "skills/cloud-architect",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/farmage/opencode-skills/tree/2ec14733c1aaa6f98c4b12ecd078ff7c0454710b/skills/cloud-architect"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 7387,
-     "sha256": "3c19ae651e34dd60fe64772d777140592dd25e6302b9a3bfe2cfa3e82022b76b"
-    },
-    {
-     "path": "references/aws.md",
-     "size": 11309,
-     "sha256": "9287e5abec7fe478a98ecc3a4e3808c91e09daa395c51e3b7cea976f15bf7c92"
-    },
-    {
-     "path": "references/azure.md",
-     "size": 14468,
-     "sha256": "46bc118a0baf8143a291a2455d53c1fa415b9f71e2fedcc11c5093c0191e1d90"
-    },
-    {
-     "path": "references/cost.md",
-     "size": 14289,
-     "sha256": "bafaaa1ea6c51648d06e1d34cdb5afdcb26dc136054f0424c0cd8a2071548abf"
-    },
-    {
-     "path": "references/gcp.md",
-     "size": 17222,
-     "sha256": "963b2cc473222b423e98b8d0bf08394847d759b6a39929c27059ca30c261b8ff"
-    },
-    {
-     "path": "references/multi-cloud.md",
-     "size": 11331,
-     "sha256": "b60a27e9ec7e6304e1ba85af4fd1dc451527efd48b97b55209cc44f244c6baa2"
-    }
-   ],
-   "manifest_hash": "88b0379beb70537b635a376fdc3d285cc21f54a8aa6afe7616c6cbec14741a82",
-   "scan": {
-    "status": "warn",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 7
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 219
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/cost.md",
-      "line": 112
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/cost.md",
-      "line": 113
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/multi-cloud.md",
-      "line": 473
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "docker",
-     "gh",
-     "git",
-     "node",
-     "python"
-    ],
-    "env": [
-     "ACCESS_KEY",
-     "DATABASE_URL",
-     "S3_ENDPOINT",
-     "SECRET_KEY"
-    ],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 76006,
-   "context_chars": 417,
    "license": "MIT"
   }
  ]

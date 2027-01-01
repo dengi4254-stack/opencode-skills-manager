@@ -9,6 +9,8 @@ prim = [s for s in c["skills"] if s["primary"]]
 wanted = {
     "security-audit", "test-driven-development", "last30days", "design", "docx", "xlsx", "pptx",
     "pdf", "brainstorming", "writing-plans", "systematic-debugging", "verification-before-completion",
+    "frontend-ui-engineering", "accessibility-engineering", "rust-engineer", "rust-async-patterns",
+    "code-quality", "composition-patterns", "design-system",
     "code-review", "code-review-and-quality", "planning-with-files", "skill-creator",
     "frontend-design", "react-19", "nextjs-15", "react-best-practices", "kubernetes-specialist",
     "docker-expert", "cloud-architect", "ai-engineer", "llm-architect", "data-engineer",

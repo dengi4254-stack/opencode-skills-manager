@@ -35,9 +35,11 @@ import {
   X,
 } from "lucide-react";
 import { api, copyText, isTauriApp, openExternal, pickDirectory, saveTextFile } from "./api";
+import Modal from "./components/Modal";
 import { CategoryIcon } from "./icons";
 import { PROFILES, type ProfileDef } from "./profiles";
 import { buildSkillsMarkdown } from "./skillsDoc";
+import { useFocusTrap } from "./useFocusTrap";
 import {
   CATEGORIES,
   categoryById,
@@ -122,55 +124,6 @@ function filesWord(n: number): string {
   if (d === 1) return "файл";
   if (d >= 2 && d <= 4) return "файла";
   return "файлов";
-}
-
-function Modal({
-  title,
-  subtitle,
-  onClose,
-  children,
-  footer,
-  width = 640,
-  busy = false,
-}: {
-  title: string;
-  subtitle?: string;
-  onClose: () => void;
-  children: ReactNode;
-  footer?: ReactNode;
-  width?: number;
-  busy?: boolean;
-}) {
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !busy) onClose();
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [onClose, busy]);
-
-  return (
-    <div
-      className="modal-overlay"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !busy) onClose();
-      }}
-    >
-      <div className="modal" style={{ maxWidth: width }} role="dialog" aria-modal="true">
-        <div className="modal-head">
-          <div>
-            <h3>{title}</h3>
-            {subtitle && <p>{subtitle}</p>}
-          </div>
-          <button className="icon-plain" onClick={onClose} disabled={busy} aria-label="Закрыть">
-            <X size={18} />
-          </button>
-        </div>
-        <div className="modal-body">{children}</div>
-        {footer && <div className="modal-foot">{footer}</div>}
-      </div>
-    </div>
-  );
 }
 
 function Toggle({
@@ -503,6 +456,8 @@ export default function App() {
     setDrawerKey(null);
   };
 
+  const drawerRef = useFocusTrap<HTMLElement>(!!selectedId, closeDrawer);
+
   const togglePrompt = (id: string) => {
     setPromptIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
@@ -544,6 +499,7 @@ export default function App() {
     commit: string,
     opts?: { updateOf?: InstalledView; scope?: "global" | "project"; projectPath?: string },
   ) => {
+    closeDrawer();
     setInstallTarget({ id, sourceId, commit, updateOf: opts?.updateOf });
     setInstallScope(opts?.scope ?? "global");
     setInstallProject(opts?.projectPath ?? "");
@@ -885,6 +841,7 @@ export default function App() {
       pushToast("info", "Отметьте навыки значком «+» на карточках или в деталях навыка");
       return;
     }
+    closeDrawer();
     setExportError(null);
     setExportBundle(null);
     setExportOpen(true);
@@ -1084,6 +1041,7 @@ export default function App() {
           <button
             className={`icon-btn${view === "activity" ? " on" : ""}`}
             title="Журнал действий"
+            aria-label="Журнал действий"
             onClick={() => setView("activity")}
           >
             <History size={16} />
@@ -1091,6 +1049,7 @@ export default function App() {
           <button
             className={`icon-btn${view === "settings" ? " on" : ""}`}
             title="Настройки"
+            aria-label="Настройки"
             onClick={() => setView("settings")}
           >
             <SettingsIcon size={16} />
@@ -1441,7 +1400,18 @@ export default function App() {
                       </button>
                       <div className="list-main">
                         <div className="list-title">
-                          <h3>{entry.display_name}</h3>
+                          <h3>
+                            <button
+                              type="button"
+                              className="title-link"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDrawer(entry);
+                              }}
+                            >
+                              {entry.display_name}
+                            </button>
+                          </h3>
                           <span className="tag mono">{entry.id}</span>
                           <TrustBadge trust={entry.trust} small />
                           {isCurrent && (
@@ -2017,7 +1987,14 @@ export default function App() {
       {/* ---------------- Skill detail drawer ---------------- */}
       {selectedId && drawerEntry && (
         <div className="drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && closeDrawer()}>
-          <aside className="drawer" role="dialog" aria-modal="true">
+          <aside
+            className="drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Навык ${drawerEntry.display_name}`}
+            tabIndex={-1}
+            ref={drawerRef}
+          >
             <div className="drawer-head">
               <div className="drawer-head-top">
                 <TrustBadge trust={drawerEntry.trust} />
@@ -2604,11 +2581,23 @@ function SkillCard({
           <CategoryIcon name={cat.icon} size={18} />
         </div>
         <div className="c-title">
-          <h3>{entry.display_name}</h3>
+          <h3>
+            <button
+              type="button"
+              className="title-link"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpen();
+              }}
+            >
+              {entry.display_name}
+            </button>
+          </h3>
           <small>{entry.source.repo}</small>
         </div>
         <button
           className={`select-btn${promptSelected ? " on" : ""}`}
+          aria-label={promptSelected ? `Убрать ${entry.id} из экспорта промпта` : `Добавить ${entry.id} в экспорт промпта`}
           title={promptSelected ? "Убрать из экспорта промпта" : "Добавить в экспорт промпта"}
           onClick={(e) => {
             e.stopPropagation();
@@ -2681,6 +2670,7 @@ function FeaturedCard({
           </span>
           <button
             className={`select-btn push${promptSelected ? " on" : ""}`}
+            aria-label={promptSelected ? `Убрать ${entry.id} из экспорта промпта` : `Добавить ${entry.id} в экспорт промпта`}
             title={promptSelected ? "Убрать из экспорта промпта" : "Добавить в экспорт промпта"}
             onClick={(e) => {
               e.stopPropagation();
@@ -2690,7 +2680,11 @@ function FeaturedCard({
             {promptSelected ? <Check size={13} /> : <Plus size={13} />}
           </button>
         </div>
-        <h2 onClick={onOpen}>{entry.id}</h2>
+        <h2>
+          <button type="button" className="title-link featured-title" onClick={onOpen}>
+            {entry.id}
+          </button>
+        </h2>
         <p>{entry.summary_ru ?? entry.description}</p>
         <div className="feat-meta">
           <div className="tagrow">

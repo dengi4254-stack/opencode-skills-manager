@@ -9,6 +9,8 @@ use std::process::Command;
 
 pub const MAX_DOWNLOAD_BYTES: u64 = 250 * 1024 * 1024;
 pub const MAX_EXTRACT_FILE_BYTES: u64 = 25 * 1024 * 1024;
+pub const MAX_EXTRACT_FILES: usize = 50_000;
+pub const MAX_EXTRACT_TOTAL_BYTES: u64 = 500 * 1024 * 1024;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct CustomSourceResult {
@@ -141,6 +143,7 @@ pub fn extract_tar_gz(archive: &Path, dest: &Path) -> Result<usize> {
     let mut tar = tar::Archive::new(decoder);
     fs::create_dir_all(dest)?;
     let mut count = 0usize;
+    let mut total_bytes: u64 = 0;
     for entry in tar.entries()? {
         let mut entry = match entry {
             Ok(e) => e,
@@ -167,6 +170,16 @@ pub fn extract_tar_gz(archive: &Path, dest: &Path) -> Result<usize> {
         }
         if !etype.is_file() || entry.size() > MAX_EXTRACT_FILE_BYTES {
             continue;
+        }
+        if count >= MAX_EXTRACT_FILES {
+            bail!("архив содержит больше {MAX_EXTRACT_FILES} файлов");
+        }
+        total_bytes = total_bytes.saturating_add(entry.size());
+        if total_bytes > MAX_EXTRACT_TOTAL_BYTES {
+            bail!(
+                "распакованный архив больше {} МБ",
+                MAX_EXTRACT_TOTAL_BYTES / 1024 / 1024
+            );
         }
         if let Some(parent) = out.parent() {
             fs::create_dir_all(parent)?;

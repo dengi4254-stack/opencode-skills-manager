@@ -29,10 +29,17 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri -> target
-      - name: Build frontend
+      - name: Build and test frontend
         working-directory: apps/desktop
         run: |
           npm ci
           npm run build
+          npm test
+      - name: Install Playwright Chromium
+        working-directory: apps/desktop
+        run: npx playwright install chromium
+      - name: Run Playwright E2E and axe checks
+        working-directory: apps/desktop
+        run: npm run test:e2e
       - name: Test Tauri backend
         run: cargo test --lib --manifest-path apps/desktop/src-tauri/Cargo.toml

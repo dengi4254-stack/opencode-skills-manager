@@ -324,24 +324,37 @@ use std::io::Read;
 
 impl Backend {
     fn new() -> Result<Self, String> {
+        Self::new_at(resolve_data_dir())
+    }
+
+    fn new_at(data_dir: PathBuf) -> Result<Self, String> {
         verify_signature(
             BUNDLED_CATALOG.as_bytes(),
             BUNDLED_SIGNATURE,
             CATALOG_PUBLIC_KEY_B64,
         )
         .map_err(|e| format!("встроенный каталог повреждён: {e}"))?;
-        let data_dir = resolve_data_dir();
         fs::create_dir_all(&data_dir).map_err(|e| format!("не удалось создать {}: {e}", data_dir.display()))?;
         fs::create_dir_all(data_dir.join("cache")).map_err(|e| e.to_string())?;
         fs::create_dir_all(data_dir.join("backups")).map_err(|e| e.to_string())?;
         fs::create_dir_all(data_dir.join("staging")).map_err(|e| e.to_string())?;
         let cache_catalog = data_dir.join("cache").join("catalog.json");
-        // Prefer a newer catalog bundled with the app over an older cache left by a previous version.
+        let cache_sig = data_dir.join("cache").join("catalog.json.sig");
+        // Prefer a newer, correctly signed catalog bundled with the app over an old or tampered cache.
         let bundled_cat: Catalog = serde_json::from_str(BUNDLED_CATALOG)
             .map_err(|e| format!("встроенный каталог некорректен: {e}"))?;
-        let cached_cat: Option<Catalog> = fs::read_to_string(&cache_catalog)
-            .ok()
-            .and_then(|raw| serde_json::from_str::<Catalog>(&raw).ok());
+        let cached_raw = fs::read_to_string(&cache_catalog).ok();
+        let cached_sig = fs::read_to_string(&cache_sig).ok();
+        let cache_signature_ok = match (&cached_raw, &cached_sig) {
+            (Some(raw), Some(sig)) => {
+                verify_signature(raw.as_bytes(), sig.trim(), CATALOG_PUBLIC_KEY_B64).is_ok()
+            }
+            _ => false,
+        };
+        let cached_cat: Option<Catalog> = cached_raw
+            .as_ref()
+            .filter(|_| cache_signature_ok)
+            .and_then(|raw| serde_json::from_str::<Catalog>(raw).ok());
         let should_write = match &cached_cat {
             None => true,
             Some(c) => {
@@ -351,6 +364,7 @@ impl Backend {
         };
         if should_write {
             fs::write(&cache_catalog, BUNDLED_CATALOG).map_err(|e| e.to_string())?;
+            fs::write(&cache_sig, BUNDLED_SIGNATURE.trim()).map_err(|e| e.to_string())?;
         }
         let agent = ureq::AgentBuilder::new()
             .timeout_read(std::time::Duration::from_secs(90))
@@ -384,7 +398,18 @@ impl Backend {
 
     fn load_main_catalog(&self) -> Result<Catalog, String> {
         let cache = self.data_dir.join("cache").join("catalog.json");
-        let raw = fs::read_to_string(&cache).unwrap_or_else(|_| BUNDLED_CATALOG.to_string());
+        let cache_sig = self.data_dir.join("cache").join("catalog.json.sig");
+        let from_cache = fs::read_to_string(&cache)
+            .ok()
+            .zip(fs::read_to_string(&cache_sig).ok())
+            .filter(|(raw, sig)| {
+                verify_signature(raw.as_bytes(), sig.trim(), CATALOG_PUBLIC_KEY_B64).is_ok()
+            });
+        let (raw, sig) = match from_cache {
+            Some((raw, sig)) => (raw, sig),
+            None => (BUNDLED_CATALOG.to_string(), BUNDLED_SIGNATURE.trim().to_string()),
+        };
+        verify_signature(raw.as_bytes(), sig.trim(), CATALOG_PUBLIC_KEY_B64)?;
         let cat: Catalog = serde_json::from_str(&raw)
             .map_err(|e| format!("не удалось прочитать каталог: {e}"))?;
         cat.validate_basic()?;
@@ -1384,6 +1409,32 @@ mod tests {
         assert!(semver_greater("1.0.0", "0.9.9"));
         assert!(!semver_greater("0.1.0", "0.1.0"));
         assert!(!semver_greater("0.1.0", "0.2.0"));
+    }
+
+    #[test]
+    fn tampered_cache_falls_back_to_signed_bundled_catalog() {
+        use tempfile::tempdir;
+        let tmp = tempdir().unwrap();
+        let backend = Backend::new_at(tmp.path().to_path_buf()).unwrap();
+        let cache = tmp.path().join("cache").join("catalog.json");
+        let sig = tmp.path().join("cache").join("catalog.json.sig");
+        let cached = fs::read_to_string(&cache).unwrap();
+        let cached_sig = fs::read_to_string(&sig).unwrap();
+        assert!(verify_signature(cached.as_bytes(), cached_sig.trim(), CATALOG_PUBLIC_KEY_B64).is_ok());
+        let good = backend.load_main_catalog().unwrap();
+        assert!(good.stats.entries > 1000);
+
+        // Tampered catalog must not be loaded.
+        fs::write(&cache, "{\"tampered\":true}").unwrap();
+        let fallback = backend.load_main_catalog().unwrap();
+        assert_eq!(fallback.generated_at, good.generated_at);
+        assert!(fallback.stats.entries > 1000);
+
+        // Correct catalog bytes with a wrong signature must not be trusted either.
+        fs::write(&cache, BUNDLED_CATALOG).unwrap();
+        fs::write(&sig, "AAAA").unwrap();
+        let fallback2 = backend.load_main_catalog().unwrap();
+        assert!(fallback2.stats.entries > 1000);
     }
 
     /// Real network smoke test: downloads a small skill from the bundled catalog,

@@ -2,7 +2,7 @@
 
 Настольное приложение для Windows 10/11, которое помогает находить, безопасно устанавливать и обновлять навыки (Agent Skills) для [OpenCode](https://opencode.ai).
 
-![version](https://img.shields.io/badge/version-0.2.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
+![version](https://img.shields.io/badge/version-0.2.1-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
 
 ![OpenCode Skills Manager](docs/screenshot.png)
 
@@ -11,7 +11,7 @@
 Скачайте установщик из раздела [Releases](https://github.com/dengi4254-stack/opencode-skills-manager/releases/latest):
 
 ```text
-OpenCode.Skills.Manager_0.2.0_x64-setup.exe
+OpenCode.Skills.Manager_0.2.1_x64-setup.exe
 ```
 
 Установщик NSIS не требует прав администратора и ставит приложение в профиль пользователя. После установки запустите **OpenCode Skills Manager** из меню «Пуск».
@@ -72,14 +72,20 @@ GitHub-источники → Indexer (CI) → подписанный catalog-di
 # тесты ядра и индексора
 cargo test --workspace
 
-# проверка бэкенда Tauri
-cd apps/desktop/src-tauri
-cargo test --lib
+# проверка бэкенда Tauri (из корня репозитория)
+cargo test --lib --manifest-path apps/desktop/src-tauri/Cargo.toml
 
 # зависимости и сборка интерфейса
-cd ../..
+cd apps/desktop
 npm install
 npm run build
+
+# unit-тесты интерфейса (Vitest)
+npm test
+
+# E2E и автоматическая проверка доступности (Playwright + axe-core).
+# На Windows можно использовать установленный Edge: $env:PW_CHANNEL="msedge".
+npm run test:e2e
 
 # запуск приложения в dev-режиме
 npm run tauri dev
@@ -122,7 +128,9 @@ Indexer применяет переводы при сборке (`--translations
 
 - Приложение не выполняет код навыков — ни при индексации, ни при установке.
 - Исполняемые и бинарные файлы в навыках блокируются; опасные паттерны (pipe-to-shell, encoded PowerShell, exfiltration, скрытие от пользователя, доступ к секретам) дают предупреждения или блокировку.
-- Каталог и обновления подписаны Ed25519; приложение проверяет подпись и SHA-256.
+- Каталог и обновления подписаны Ed25519; приложение проверяет подпись и SHA-256, включая подпись локального кэша каталога (повреждённый кэш заменяется подписанным встроенным каталогом).
+- В Tauri включён строгий CSP; распаковка архивов пользовательских источников ограничена по количеству файлов и суммарному размеру.
+- Интерфейс покрыт unit-тестами (Vitest) и E2E-проверками (Playwright); автоматический аудит доступности (axe-core, WCAG 2 A/AA) выполняется для каталога и списка навыков.
 - Перед заменой или удалением навык перемещается в резервные копии; при ручных изменениях требуется явное подтверждение.
 - Приложение не редактирует `opencode.json` и не меняет permissions.
 - Уровень «Сообщество» и пользовательские источники требуют подтверждения при установке.
