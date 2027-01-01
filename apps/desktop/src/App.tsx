@@ -18,6 +18,7 @@ import {
   History,
   Info,
   Layers,
+  ListChecks,
   LoaderCircle,
   Package,
   Plus,
@@ -36,6 +37,7 @@ import {
 import { api, copyText, isTauriApp, openExternal, pickDirectory, saveTextFile } from "./api";
 import { CategoryIcon } from "./icons";
 import { PROFILES, type ProfileDef } from "./profiles";
+import { buildSkillsMarkdown } from "./skillsDoc";
 import {
   CATEGORIES,
   categoryById,
@@ -86,6 +88,7 @@ interface ConfirmState {
 
 const PAGE_HINTS: Record<ViewId, string> = {
   catalog: "Каталог навыков",
+  list: "Список навыков",
   installed: "Установленные навыки",
   updates: "Обновления",
   profiles: "Наборы",
@@ -110,6 +113,15 @@ function TrustBadge({ trust, small = false }: { trust: TrustLevel; small?: boole
 
 function trustRank(t: TrustLevel): number {
   return t === "verified" ? 0 : t === "scanned" ? 1 : 2;
+}
+
+function filesWord(n: number): string {
+  const m = n % 100;
+  if (m >= 11 && m <= 14) return "файлов";
+  const d = n % 10;
+  if (d === 1) return "файл";
+  if (d >= 2 && d <= 4) return "файла";
+  return "файлов";
 }
 
 function Modal({
@@ -261,6 +273,12 @@ export default function App() {
   const [trustFilter, setTrustFilter] = useState<"all" | TrustLevel>("all");
   const [sortBy, setSortBy] = useState<"trust" | "name" | "size">("trust");
   const [visibleCount, setVisibleCount] = useState(48);
+
+  // List page controls
+  const [listQuery, setListQuery] = useState("");
+  const [listCategory, setListCategory] = useState("all");
+  const [listTrust, setListTrust] = useState<"all" | TrustLevel>("all");
+  const [listVisible, setListVisible] = useState(80);
 
   // Drawer
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -422,6 +440,48 @@ export default function App() {
   const visibleCards = cardList.slice(0, visibleCount);
   const visibleFeatured = featured;
   const shownCount = visibleCards.length + (visibleFeatured ? 1 : 0);
+
+  const listFiltered = useMemo(() => {
+    const q = listQuery.trim().toLowerCase();
+    const catOrder = (id: string) => {
+      const idx = CATEGORIES.findIndex((c) => c.id === id);
+      return idx < 0 ? 999 : idx;
+    };
+    return baseEntries
+      .filter((e) => {
+        if (listCategory !== "all" && e.category !== listCategory) return false;
+        if (listTrust !== "all" && e.trust !== listTrust) return false;
+        if (!q) return true;
+        const haystack = [
+          e.id,
+          e.display_name,
+          e.summary_ru ?? "",
+          e.description,
+          e.source.repo,
+          categoryById(e.category).title,
+          ...e.tags,
+        ]
+          .join(" ")
+          .toLowerCase();
+        return q.split(/\s+/).every((part) => haystack.includes(part));
+      })
+      .sort(
+        (a, b) =>
+          catOrder(a.category) - catOrder(b.category) ||
+          trustRank(a.trust) - trustRank(b.trust) ||
+          a.id.localeCompare(b.id),
+      );
+  }, [baseEntries, listQuery, listCategory, listTrust]);
+
+  useEffect(() => {
+    setListVisible(80);
+  }, [listQuery, listCategory, listTrust, showCommunity]);
+
+  const listShown = listFiltered.slice(0, listVisible);
+  const selectedEntries = useMemo(
+    () => promptIds.map((id) => uniqueById.get(id)).filter((e): e is SkillEntry => !!e),
+    [promptIds, uniqueById],
+  );
 
   const updates = useMemo(() => installed.filter((v) => v.updateAvailable), [installed]);
   const builtInSources = useMemo(
@@ -663,19 +723,24 @@ export default function App() {
   const profileEntries = (p: ProfileDef): SkillEntry[] =>
     p.skillIds.map((id) => uniqueById.get(id)).filter((e): e is SkillEntry => !!e);
 
-  const installProfile = (p: ProfileDef) => {
-    const entries = profileEntries(p);
+  const installEntriesBatch = (sourceEntries: SkillEntry[], actionTitle: string, description: string) => {
+    if (!sourceEntries.length) {
+      pushToast("error", "Не выбрано ни одного навыка");
+      return;
+    }
+    const entries = sourceEntries.filter((e) => installedById.get(e.id)?.installed.manifest_hash !== e.manifest_hash);
     if (!entries.length) {
-      pushToast("error", "Ни один навык набора не найден в каталоге");
+      pushToast("info", "Все выбранные навыки уже установлены в актуальной версии");
       return;
     }
     const warnings = entries.reduce((n, e) => n + e.scan.findings.filter((f) => f.severity === "warning").length, 0);
+    const alreadyInstalled = sourceEntries.length - entries.length;
     setConfirmState({
-      title: `Установить набор «${p.title}»?`,
+      title: `${actionTitle}?`,
       confirmLabel: `Установить ${entries.length}`,
       body: (
         <div className="confirm-body">
-          <p>Навыки будут установлены глобально в OpenCode. Перед установкой каждого создаётся резервная копия.</p>
+          <p>{description}</p>
           <div className="chip-list">
             {entries.map((e) => (
               <span className="tag" key={e.id}>
@@ -683,12 +748,18 @@ export default function App() {
               </span>
             ))}
           </div>
+          {alreadyInstalled > 0 && (
+            <div className="notice info">
+              <Info size={16} />
+              <span>Уже установлены в актуальной версии и будут пропущены: {alreadyInstalled}.</span>
+            </div>
+          )}
           {warnings > 0 && (
             <div className="notice warning">
               <AlertTriangle size={16} />
               <span>
-                В наборе {warnings} предупреждени(й) сканера. Навыки с предупреждениями будут установлены после
-                вашего подтверждения.
+                Предупреждений сканера: {warnings}. Навыки с предупреждениями будут установлены после вашего
+                подтверждения.
               </span>
             </div>
           )}
@@ -719,6 +790,35 @@ export default function App() {
         if (failed.length) pushToast("error", failed.slice(0, 2).join(" · "));
       },
     });
+  };
+
+  const installProfile = (p: ProfileDef) =>
+    installEntriesBatch(
+      profileEntries(p),
+      `Установить набор «${p.title}»`,
+      "Навыки будут установлены глобально в OpenCode. Перед установкой каждого создаётся резервная копия.",
+    );
+
+  const saveSkillsList = async (mode: "auto" | "all") => {
+    if (!catalog) return;
+    const useSelection = mode === "auto" && selectedEntries.length > 0;
+    const entries = useSelection ? selectedEntries : baseEntries;
+    if (!entries.length) {
+      pushToast("info", "В списке нет навыков для сохранения");
+      return;
+    }
+    const content = buildSkillsMarkdown(entries, catalog, useSelection);
+    const filename = useSelection ? "OPENCODE_SKILLS_selected.md" : "OPENCODE_SKILLS.md";
+    if (!isTauriApp) {
+      pushToast("info", "В браузерном предпросмотре сохранение файла недоступно — используется настольное приложение.");
+      return;
+    }
+    try {
+      const ok = await saveTextFile(filename, content);
+      if (ok) pushToast("success", `Список сохранён: ${filename}`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
   };
 
   // ---- Custom sources -------------------------------------------------------
@@ -960,6 +1060,9 @@ export default function App() {
           <button className={view === "catalog" ? "active" : ""} onClick={() => setView("catalog")}>
             Каталог <span className="n">{formatNumber(totalUnique)}</span>
           </button>
+          <button className={view === "list" ? "active" : ""} onClick={() => setView("list")}>
+            Список{promptIds.length > 0 && <span className="n alert">{promptIds.length}</span>}
+          </button>
           <button className={view === "installed" ? "active" : ""} onClick={() => setView("installed")}>
             Установленные <span className="n">{installed.length}</span>
           </button>
@@ -1185,6 +1288,211 @@ export default function App() {
               </main>
             </div>
           </>
+        )}
+
+        {view === "list" && (
+          <section>
+            <PageHead
+              kicker="Список навыков"
+              title="Список навыков для OpenCode"
+              lead="Полный русский список навыков с поиском и выбором. Отметьте нужное и установите прямо здесь или сохраните файл OPENCODE_SKILLS.md и передайте его новому OpenCode."
+              actions={
+                <>
+                  <button className="btn" onClick={() => void saveSkillsList("auto")}>
+                    <Save size={15} />
+                    {selectedEntries.length > 0 ? `Сохранить выбранные (${selectedEntries.length})` : "Сохранить весь список"}
+                  </button>
+                  <button
+                    className="btn accent"
+                    onClick={() =>
+                      installEntriesBatch(
+                        selectedEntries,
+                        "Установить выбранные навыки",
+                        "Навыки будут установлены глобально в OpenCode. Перед установкой каждого создаётся резервная копия.",
+                      )
+                    }
+                    disabled={!selectedEntries.length}
+                  >
+                    <Download size={15} /> Установить выбранные{selectedEntries.length ? ` · ${selectedEntries.length}` : ""}
+                  </button>
+                </>
+              }
+            />
+            <div className="list-toolbar">
+              <div className="search">
+                <Search size={15} />
+                <input
+                  value={listQuery}
+                  onChange={(e) => setListQuery(e.target.value)}
+                  placeholder="Поиск по русскому описанию, ID или источнику…"
+                  aria-label="Поиск по списку навыков"
+                />
+                {listQuery && (
+                  <button className="clear-input" onClick={() => setListQuery("")} aria-label="Очистить поиск">
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+              <select
+                className="list-select"
+                value={listCategory}
+                onChange={(e) => setListCategory(e.target.value)}
+                aria-label="Категория"
+              >
+                <option value="all">Все категории</option>
+                {CATEGORIES.filter((c) => c.id !== "all").map((c) => (
+                  <option value={c.id} key={c.id}>
+                    {c.title} ({categoryCounts[c.id] ?? 0})
+                  </option>
+                ))}
+              </select>
+              <div className="filters">
+                {(
+                  [
+                    ["all", "Все"],
+                    ["verified", "Проверенные"],
+                    ["scanned", "Скачанные"],
+                    ["community", "Сообщество"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button key={id} className={listTrust === id ? "on" : ""} onClick={() => setListTrust(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="list-summary">
+              <span>
+                Показано <b>{formatNumber(listShown.length)}</b> из <b>{formatNumber(listFiltered.length)}</b> · выбрано{" "}
+                <b>{formatNumber(promptIds.length)}</b>
+              </span>
+              <div className="list-summary-actions">
+                <button
+                  className="link-btn"
+                  onClick={() =>
+                    setPromptIds((prev) => Array.from(new Set([...prev, ...listFiltered.map((e) => e.id)])))
+                  }
+                  disabled={!listFiltered.length}
+                >
+                  <Check size={13} /> Выбрать все видимые ({formatNumber(listFiltered.length)})
+                </button>
+                {promptIds.length > 0 && (
+                  <button className="link-btn muted-link" onClick={() => setPromptIds([])}>
+                    <X size={13} /> Снять выбор
+                  </button>
+                )}
+                <span className="summary-sep" />
+                <button
+                  className="btn small"
+                  onClick={openExport}
+                  disabled={!promptIds.length}
+                  title="Сформировать промпт и манифест установки для OpenCode"
+                >
+                  <Sparkles size={14} /> Экспорт промпта
+                </button>
+                <button className="btn small" onClick={() => void saveSkillsList("all")}>
+                  <FileDown size={14} /> Весь список .md
+                </button>
+              </div>
+            </div>
+
+            {listShown.length === 0 ? (
+              <EmptyState
+                icon={<ListChecks size={26} />}
+                title="Ничего не найдено"
+                text="Измените запрос, категорию или фильтр доверия."
+                action={
+                  <button
+                    className="btn"
+                    onClick={() => {
+                      setListQuery("");
+                      setListCategory("all");
+                      setListTrust("all");
+                    }}
+                  >
+                    Сбросить фильтры
+                  </button>
+                }
+              />
+            ) : (
+              <div className="skill-list">
+                {listShown.map((entry) => {
+                  const checked = promptIds.includes(entry.id);
+                  const installedView = installedById.get(entry.id);
+                  const isCurrent =
+                    !!installedView && installedView.installed.manifest_hash === entry.manifest_hash;
+                  const cat = categoryById(entry.category);
+                  return (
+                    <div
+                      className={`list-row${checked ? " selected" : ""}`}
+                      key={entry.id}
+                      onClick={() => openDrawer(entry)}
+                    >
+                      <button
+                        className={`row-check${checked ? " on" : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          togglePrompt(entry.id);
+                        }}
+                        aria-label={checked ? `Убрать ${entry.id} из выбора` : `Выбрать ${entry.id}`}
+                        title={checked ? "Убрать из выбора" : "Выбрать навык"}
+                      >
+                        {checked ? <Check size={13} /> : <Plus size={13} />}
+                      </button>
+                      <div className="list-main">
+                        <div className="list-title">
+                          <h3>{entry.display_name}</h3>
+                          <span className="tag mono">{entry.id}</span>
+                          <TrustBadge trust={entry.trust} small />
+                          {isCurrent && (
+                            <span className="badge neutral small">
+                              <Check size={10} /> Установлен
+                            </span>
+                          )}
+                        </div>
+                        <p>{entry.summary_ru ?? entry.description}</p>
+                        <div className="list-meta">
+                          <span style={{ color: cat.color }}>{cat.title}</span>
+                          <span>·</span>
+                          <span className="mono">{entry.source.repo}</span>
+                          <span>·</span>
+                          <span>{entry.license ?? entry.source.license}</span>
+                          <span>·</span>
+                          <span>
+                            {entry.files.length} {filesWord(entry.files.length)}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="list-row-action">
+                        {isCurrent ? (
+                          <span className="installed-mark">
+                            <CheckCircle2 size={15} /> Установлен
+                          </span>
+                        ) : (
+                          <button
+                            className="btn small accent"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openInstall(entry.id, entry.source.source_id, entry.source.commit);
+                            }}
+                          >
+                            <Download size={13} /> Установить
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {listVisible < listFiltered.length && (
+              <div className="more-row">
+                <button className="more-btn" onClick={() => setListVisible((n) => n + 80)}>
+                  Показать ещё {formatNumber(listFiltered.length - listVisible)} навыков
+                </button>
+              </div>
+            )}
+          </section>
         )}
 
         {view === "installed" && (

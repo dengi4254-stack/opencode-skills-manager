@@ -32,6 +32,8 @@ enum Cmd {
         #[arg(long)]
         overrides: Option<PathBuf>,
         #[arg(long)]
+        translations: Option<PathBuf>,
+        #[arg(long)]
         out: PathBuf,
         #[arg(long, default_value = ".catalog-cache")]
         cache: PathBuf,
@@ -98,6 +100,22 @@ struct SourcesFile {
 struct OverridesFile {
     #[serde(default)]
     skills: BTreeMap<String, SkillOverride>,
+}
+
+#[derive(Deserialize, Serialize, Default, Clone, Debug)]
+struct TranslationsFile {
+    #[serde(default)]
+    translations: BTreeMap<String, String>,
+}
+
+fn load_translations(path: Option<&Path>) -> Result<TranslationsFile> {
+    match path {
+        Some(p) if p.exists() => {
+            let raw = fs::read_to_string(p)?;
+            Ok(serde_json::from_str(&raw).with_context(|| format!("разбор {}", p.display()))?)
+        }
+        _ => Ok(TranslationsFile::default()),
+    }
 }
 
 #[derive(Deserialize, Serialize, Default, Clone, Debug)]
@@ -367,6 +385,7 @@ fn category_rank(id: &str) -> usize {
 fn build_catalog(
     sources_path: &Path,
     overrides_path: Option<&Path>,
+    translations_path: Option<&Path>,
     out_dir: &Path,
     cache: &Path,
     only: Option<&str>,
@@ -375,6 +394,10 @@ fn build_catalog(
 ) -> Result<Catalog> {
     let sources_file = load_sources(sources_path)?;
     let overrides = load_overrides(overrides_path)?;
+    let translations = load_translations(translations_path)?;
+    if !translations.translations.is_empty() {
+        println!("переводов описаний загружено: {}", translations.translations.len());
+    }
     let mut enabled: Vec<(usize, SourceConfig)> = sources_file
         .sources
         .into_iter()
@@ -424,6 +447,13 @@ fn build_catalog(
         let outcome = discover_skills(&root, &opts);
         let mut kept = 0usize;
         for mut entry in outcome.skills {
+            if entry.summary_ru.is_none() {
+                if let Some(ru) = translations.translations.get(&entry.id) {
+                    if !ru.trim().is_empty() {
+                        entry.summary_ru = Some(ru.clone());
+                    }
+                }
+            }
             if let Some(ov) = overrides.skills.get(&entry.id) {
                 if let Some(cat) = &ov.category {
                     if categories().iter().any(|c| c.id == cat) {
@@ -665,6 +695,7 @@ fn main() -> Result<()> {
         Cmd::Build {
             sources,
             overrides,
+            translations,
             out,
             cache,
             only,
@@ -674,6 +705,7 @@ fn main() -> Result<()> {
             build_catalog(
                 &sources,
                 overrides.as_deref(),
+                translations.as_deref(),
                 &out,
                 &cache,
                 only.as_deref(),

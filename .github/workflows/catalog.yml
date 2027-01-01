@@ -43,6 +43,7 @@ jobs:
           cargo run -q -p ocsm-indexer -- build \
             --sources catalog/sources.json \
             --overrides catalog/overrides.json \
+            --translations catalog/translations.json \
             --out catalog-dist \
             --cache .catalog-cache \
             --version "$VERSION"
@@ -50,12 +51,18 @@ jobs:
             --file catalog-dist/catalog.json \
             --key "$CATALOG_SIGNING_KEY" \
             --out catalog-dist/catalog.json.sig
+      - name: Build Russian skill list files
+        run: |
+          python3 scripts/build_skills_docs.py \
+            --catalog catalog-dist/catalog.json \
+            --md OPENCODE_SKILLS.md \
+            --json-out catalog-dist/opencode-skills.json
       - name: Commit catalog changes
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog-dist
+          git add catalog-dist OPENCODE_SKILLS.md
           if git diff --cached --quiet; then
             echo "Catalog is up to date"
           else

@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "version": "2027.01.01.1",
- "generated_at": "2027-01-01T11:40:25Z",
+ "generated_at": "2027-01-01T12:28:41Z",
  "min_app_version": "0.1.0",
  "stats": {
   "entries": 1678,
@@ -246,6 +246,7 @@
    "id": "ce-code-review",
    "display_name": "ce-code-review",
    "description": "Review a named diff or PR for bugs, regressions, tests, and standards. Use when asked to review code or when a shipping skill needs a review receipt. Use when asked to apply this review's findings locally. Use ce-resolve-pr-feedback for feedback already left on a PR.",
+   "summary_ru": "Просмотрите именованные различия или PR на наличие ошибок, регрессий, тестов и стандартов. Используйте, когда вас просят проверить код или когда специалисту по доставке требуется квитанция о проверке. Используйте, когда вас попросят применить результаты этого обзора на местном уровне. Используйте ce-resolve-pr-feedback для обратной связи, уже оставленной по запросу.",
    "category": "dev",
    "tags": [
     "engineering",
@@ -1025,6 +1026,7 @@
    "id": "webapp-testing",
    "display_name": "webapp-testing",
    "description": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
+   "summary_ru": "Набор инструментов для взаимодействия и тестирования локальных веб-приложений с использованием Playwright. Поддерживает проверку функциональности внешнего интерфейса, отладку поведения пользовательского интерфейса, создание снимков экрана браузера и просмотр журналов браузера.",
    "category": "dev",
    "tags": [
     "opencode",
@@ -2187,6 +2189,7 @@
    "id": "react-native",
    "display_name": "zoom-video-sdk-react-native",
    "description": "Zoom Video SDK for React Native. Use when building custom mobile video session experiences\nwith @zoom/react-native-videosdk, event listeners, helper-based APIs, and backend JWT token flows.",
+   "summary_ru": "Zoom Video SDK для React Native. Используйте при создании индивидуальных мобильных видеосеансов. с @zoom/react-native-videosdk, прослушивателями событий, вспомогательными API и внутренними потоками токенов JWT.",
    "category": "languages",
    "tags": [
     "anthropic",
@@ -4350,6 +4353,7 @@
    "id": "ce-plan",
    "display_name": "ce-plan",
    "description": "Create structured plans for multi-step work, including software and non-software tasks. Use when asked to plan, break down implementation, plan from requirements, or deepen an existing plan; prefer ce-brainstorm for exploratory framing.",
+   "summary_ru": "Создавайте структурированные планы для многоэтапной работы, включая программные и непрограммные задачи. Используйте, когда вас просят спланировать, разбить реализацию, спланировать на основе требований или углубить существующий план; предпочитайте мозговой штурм для исследовательского построения.",
    "category": "planning",
    "tags": [
     "engineering",
@@ -10703,6 +10707,7 @@
    "id": "web-design-guidelines",
    "display_name": "web-design-guidelines",
    "description": "Review UI code for Web Interface Guidelines compliance. Use when asked to \"review my UI\", \"check accessibility\", \"audit design\", \"review UX\", or \"check my site against best practices\".",
+   "summary_ru": "Проверьте код пользовательского интерфейса на предмет соответствия рекомендациям по веб-интерфейсу. Используйте, когда вас просят «проверить мой пользовательский интерфейс», «проверить доступность», «проверить дизайн», «проверить UX» или «проверить мой сайт на соответствие передовым практикам».",
    "category": "design",
    "tags": [
     "vercel",
@@ -10791,6 +10796,7 @@
    "id": "content-research-writer",
    "display_name": "content-research-writer",
    "description": "Assists in writing high-quality content by conducting research, adding citations, improving hooks, iterating on outlines, and providing real-time feedback on each section. Transforms your writing process from solo effort to collaborative partnership.",
+   "summary_ru": "Помогает в написании высококачественного контента, проводя исследования, добавляя цитаты, улучшая зацепки, повторяя схемы и предоставляя отзывы в реальном времени по каждому разделу. Превращает процесс письма от одиночной работы к совместному партнерству.",
    "category": "writing",
    "tags": [
     "opencode",
@@ -10863,6 +10869,7 @@
    "id": "deep-research",
    "display_name": "deep-research",
    "description": "Use when a request needs a cited research report with bounded quick, standard, or deep investigation and resumable evidence.",
+   "summary_ru": "Используйте, когда запрос требует цитируемого исследовательского отчета с ограниченным быстрым, стандартным или глубоким расследованием и возобновляемыми доказательствами.",
    "category": "research",
    "tags": [
     "opencode",
@@ -13649,6 +13656,7 @@
    "id": "market-researcher",
    "display_name": "market-researcher",
    "description": "Use when a task needs market landscape, positioning, or demand-side research tied to a technical product or category.",
+   "summary_ru": "Используйте, когда задача требует изучения рыночной ситуации, позиционирования или спроса, привязанного к техническому продукту или категории.",
    "category": "research",
    "tags": [
     "opencode",
@@ -13698,6 +13706,7 @@
    "id": "research-analyst",
    "display_name": "research-analyst",
    "description": "Use when a task needs a structured investigation of a technical topic, implementation approach, or design question.",
+   "summary_ru": "Используйте, когда задача требует структурированного исследования технической темы, подхода к реализации или вопроса проектирования.",
    "category": "research",
    "tags": [
     "opencode",
@@ -13746,6 +13755,7 @@
    "id": "product-manager",
    "display_name": "product-manager",
    "description": "Use when a task needs product framing, prioritization, or feature-shaping based on engineering reality and user impact.",
+   "summary_ru": "Используйте, когда задача требует формирования продукта, определения приоритетов или формирования функций на основе инженерных реалий и влияния пользователя.",
    "category": "product",
    "tags": [
     "opencode",
@@ -13793,6 +13803,7 @@
    "id": "github-integration",
    "display_name": "github-integration",
    "description": "Perform GitHub operations across all tracked repositories in orgs/**, including issue/PR management, repository synchronization, and automation workflows",
+   "summary_ru": "Выполнять операции GitHub во всех отслеживаемых репозиториях в orgs/**, включая управление проблемами/PR, синхронизацию репозитория и рабочие процессы автоматизации.",
    "category": "integrations",
    "tags": [
     "opencode",
@@ -14083,6 +14094,7 @@
    "id": "28-community-building",
    "display_name": "28-community-building",
    "description": "Dung khi mot CA NHAN muon xay CONG DONG quanh minh — Zalo Group, Telegram, Facebook Group, Skool, Mighty Networks, Discord: blueprint 3 lop public / member / inner, luong onboarding 7 ngay, nghi thuc tuong tac hang tuan, playbook kiem duyet, chi so kich hoat va cac loi thuong gap o VN. Kich hoat khi user nhac 'xay cong dong', 'Zalo group', 'Facebook group rieng', 'Skool community', 'membership site', 'group im lang khong ai noi', 'gom nguoi theo doi vao mot cho'. Khong dung cho — kiem tien tu cong dong thi dung skill 27-personal-brand-monetize; rai seeding duoi bai dang thi dung skill 38-seeding-plan; giu chan khach da mua cua doanh nghiep thi dung skill 69-giu-chan-khach-hang.",
+   "summary_ru": "Используйте, когда ПРИЧИНА хочет создать сообщество вокруг вас — Zalo Group, Telegram, Facebook Group, Skool, Mighty Networks, Discord: план 3 публичных/участникских/внутренних уровней, 7-дневный график адаптации, еженедельная процедура, план обслуживания, индекс активации и другие типы пробелов в VN. Активируется, когда пользователи используют «смешанные песни», «группу Zalo», «частную группу Facebook», «школьное сообщество», «сайт членства», «тихую группу, где никто не разговаривает», «группу подписчиков в одну группу». Никакой терпимости — зарабатывайте деньги, чтобы практиковаться в использовании навыка 27 «Монетизация личного бренда»; Статья о посеве Rai использует навык 38-план посева; Чтобы помочь клиентам совершать покупки у предприятий, требуется навык 69 «Помощь клиентам-клиентам».",
    "category": "languages",
    "tags": [
     "marketing",
@@ -14130,6 +14142,7 @@
    "id": "28-community-building-global",
    "display_name": "28-community-building-global",
    "description": "Use when a PERSONAL brand needs its OWN community — Skool, Mighty Networks, Discord, Circle, or Slack: a three-layer public, member, and inner-circle blueprint, seven-day onboarding, engagement rituals, a moderation playbook, and activation metrics. Trigger on 'build a community', 'Skool community', 'Mighty Networks setup', 'Discord for my audience', 'paid community', 'my group is dead and nobody posts'. Also use when the user has members and no reason for them to come back. Not for — posting inside communities you do NOT own, see `38-community-seeding-global`; pricing and packaging the membership, see `27-personal-brand-monetize-global`; referral loops, see `18-referral-program-global`.",
+   "summary_ru": "Используйте, когда ЛИЧНОМУ бренду нужно СОБСТВЕННОЕ сообщество — Skool, Mighty Networks, Discord, Circle или Slack: трехуровневая схема для общественности, участников и внутреннего круга, семидневная регистрация, ритуалы взаимодействия, сценарий модерации и показатели активации. Триггер «создать сообщество», «школьное сообщество», «настройка Mighty Networks», «Discord для моей аудитории», «платное сообщество», «моя группа мертва, и никто не публикует сообщения». Также используйте, когда у пользователя есть участники и у них нет причин возвращаться. Не для публикации сообщений внутри сообществ, которыми вы НЕ владеете, см. `38-community-seeding-global`; цены и комплектацию членства см. в `27-personal-brand-monetize-global`; петли рефералов, см. `18-referral-program-global`.",
    "category": "languages",
    "tags": [
     "marketing",
@@ -14180,6 +14193,7 @@
    "id": "azure-infra-engineer",
    "display_name": "azure-infra-engineer",
    "description": "Use when a task needs Azure-specific infrastructure review or implementation across resources, networking, identity, or automation.",
+   "summary_ru": "Используйте, когда задача требует проверки или реализации конкретной инфраструктуры Azure для ресурсов, сетей, удостоверений или автоматизации.",
    "category": "infra",
    "tags": [
     "opencode",
@@ -14229,6 +14243,7 @@
    "id": "azure-messaging-workflows",
    "display_name": "azure-messaging-workflows",
    "description": "Workflow for building scalable messaging systems on Microsoft Azure using queues, event-driven architecture, pub/sub systems, service buses, and cloud-native communication patterns.",
+   "summary_ru": "Рабочий процесс для создания масштабируемых систем обмена сообщениями в Microsoft Azure с использованием очередей, архитектуры, управляемой событиями, систем публикации и подписки, служебных шин и облачных шаблонов связи.",
    "category": "infra",
    "tags": [
     "opencode",
@@ -14294,6 +14309,7 @@
    "id": "azure-observability-workflows",
    "display_name": "azure-observability-workflows",
    "description": "Workflow for implementing observability systems on Microsoft Azure using logging, monitoring, tracing, telemetry, metrics, dashboards, and production-grade cloud diagnostics.",
+   "summary_ru": "Рабочий процесс для внедрения систем наблюдения в Microsoft Azure с использованием ведения журналов, мониторинга, трассировки, телеметрии, метрик, информационных панелей и облачной диагностики производственного уровня.",
    "category": "infra",
    "tags": [
     "opencode",
@@ -14354,6 +14370,7 @@
    "id": "backstage-specialist",
    "display_name": "backstage-specialist",
    "description": "Use when a task needs Backstage architecture, catalog, plugin, template, or adoption guidance for an internal developer platform.",
+   "summary_ru": "Используйте, когда для задачи требуется архитектура Backstage, каталог, плагин, шаблон или руководство по внедрению для внутренней платформы разработчика.",
    "category": "infra",
    "tags": [
     "opencode",
@@ -14401,6 +14418,7 @@
    "id": "39-content-audit",
    "display_name": "39-content-audit",
    "description": "Dung khi cuoi thang can biet bai nao work bai nao khong va TAI SAO — phan loai winner/loser theo phan vi, tim pattern theo pillar, format, hook, gio dang va do dai. Kich hoat khi user nhac 'audit content', 'content nao dang work', 'bai nao hieu qua', 'danh gia noi dung thang', 'tai sao bai nay vieu', 'review content'. Khong dung cho — lap plan ky sau tu ket qua audit thi dung skill 40-next-content-plan; viet bao cao trinh sep thi dung skill 07-bao-cao-marketing.",
+   "summary_ru": "Используйте в конце лестницы, чтобы узнать, какие карты работают, а какие нет и ПОЧЕМУ — сортируйте победителей/проигравших по объему, находите закономерности по принципу, формату, зацепке, продолжительности и длине. Активируется, когда пользователь читает «Аудит контента», «Какой контент работает», «Какая статья эффективна», «Список контента», «Почему написана эта статья», «Просмотр контента». Не разрешать — подготовьте план по результатам аудита, используя навык 40-next-content-plan; Вьет Бао Бао Тринь проведет тестирование по навыку 07-бао-цао-маркетинг.",
    "category": "security",
    "tags": [
     "marketing",
@@ -14447,6 +14465,7 @@
    "id": "39-content-audit-global",
    "display_name": "39-content-audit-global",
    "description": "Use when published content has to be audited — pull channel data, classify winners and losers by percentile across pillar, format, and hook, find the pattern behind performance, and decide what to keep, kill, or scale. Trigger on 'content audit', 'which posts are working', 'content performance review', 'why did that one go viral', 'our reach is dropping', 'evaluate what we posted last month'. Also use when the user only says content does not seem to work anymore. Not for — the plan for next period built on these findings, see `40-next-content-plan-global`; paid ad account review, see `21-ads-audit-global`; the stakeholder report, see `07-marketing-report-global`.",
+   "summary_ru": "Используйте его, когда необходимо провести аудит опубликованного контента: извлеките данные о каналах, классифицируйте победителей и проигравших по процентилям по принципу, формату и крючку, найдите закономерности, определяющие производительность, и решите, что оставить, убрать или масштабировать. Триггер «аудит контента», «какие посты работают», «проверка эффективности контента», «почему этот пост стал вирусным», «наш охват падает», «оцените то, что мы опубликовали в прошлом месяце». Также используйте, когда пользователь говорит, что контент больше не работает. Не для — план на следующий период построен на этих выводах, см. `40-next-content-plan-global`; обзор платного рекламного аккаунта, см. `21-ads-audit-global`; отчет заинтересованных сторон см. `07-marketing-report-global`.",
    "category": "security",
    "tags": [
     "marketing",
@@ -14496,6 +14515,7 @@
    "id": "68-cro-audit-trang",
    "display_name": "68-cro-audit-trang",
    "description": "Chan doan be mat chuyen doi DANG CHAY nhung khong ra don — phan loai 3 truc (loai trang, muc tieu chuyen doi, nguon traffic), chan doan 7 chieu theo dung thu tu tac dong, output 4 nhom sua trong do co ban thay the cho copy, kem che do hoi quy khi sua xong lai kem hon truoc. Kich hoat khi user nhac 'trang khong ra don', 'toi uu chuyen doi', 'CRO', 'landing page khong convert', 'tang ti le chuyen doi', 'sua xong lai kem hon', 'khach vao nhieu ma khong inbox'. Khong dung cho — xay trang moi tu dau thi dung skill 12-brief-landing-page; nghi ngo ads chu khong phai trang thi dung skill 21-audit-ads-performance; muon kiem chung gia thuyet bang so thi dung skill 19-ab-test-setup.",
+   "summary_ru": "3-уровневый контроль конверсии (тип страницы, цель конверсии, источник трафика), 7-уровневый контроль по содержимому часов, вывод 4 групп внутренних коррекций, т. к. приходится заменять копию, консилер выйдет из строя, когда вы закончите редактирование и замените предыдущую. Активируется, когда пользователь читает «страница не отображается», «Я хочу конвертировать», «CRO», «целевая страница не конвертируется», «повышение коэффициента конверсии», «частое исправление», «гости, вводящие слишком много полей, не отправляют входящие сообщения». Никакой терпимости — размещение новых страниц с самого начала с использованием навыка 12-краткая целевая страница; Nghi ngoads — это не страница, на которой можно использовать навык 21-аудит-эффективности рекламы; Если вы хотите проверить цену книги, воспользуйтесь навыком 19-ab-test-setup.",
    "category": "security",
    "tags": [
     "marketing",
@@ -14542,6 +14562,7 @@
    "id": "accessibility-compliance",
    "display_name": "accessibility-compliance",
    "description": "Implement WCAG 2.2 compliant interfaces with mobile accessibility, inclusive design patterns, and assistive technology support. Use when auditing accessibility, implementing ARIA patterns, building for screen readers, or ensuring inclusive user experiences.",
+   "summary_ru": "Внедряйте интерфейсы, соответствующие стандарту WCAG 2.2, с поддержкой мобильных устройств, инклюзивными шаблонами проектирования и поддержкой вспомогательных технологий. Используйте при аудите доступности, реализации шаблонов ARIA, создании программ чтения с экрана или обеспечении инклюзивного взаимодействия с пользователем.",
    "category": "security",
    "tags": [
     "plugins",
@@ -14678,6 +14699,7 @@
    "id": "accessibility-review",
    "display_name": "accessibility-review",
    "description": "Run a WCAG 2.1 AA accessibility audit on a design or page. Trigger with \"audit accessibility\", \"check a11y\", \"is this accessible?\", or when reviewing a design for color contrast, keyboard navigation, touch target size, or screen reader behavior before handoff.",
+   "summary_ru": "Запустите аудит доступности WCAG 2.1 AA для дизайна или страницы. Запускайте с помощью «аудита доступности», «проверьте a11y», «доступно ли это?» или при проверке дизайна на предмет цветового контраста, навигации с помощью клавиатуры, размера сенсорного объекта или поведения средства чтения с экрана перед передачей.",
    "category": "security",
    "tags": [
     "anthropic",
@@ -14726,6 +14748,7 @@
    "id": "accessibility-tester",
    "display_name": "accessibility-tester",
    "description": "Use when a task needs an accessibility audit of UI changes, interaction flows, or component behavior.",
+   "summary_ru": "Используйте, когда задача требует аудита доступности изменений пользовательского интерфейса, потоков взаимодействия или поведения компонентов.",
    "category": "security",
    "tags": [
     "opencode",
@@ -14773,6 +14796,7 @@
    "id": "19-ab-test-setup",
    "display_name": "19-ab-test-setup",
    "description": "Dung khi can test co ky luat de biet phuong an nao thang that — chon dung mot bien de test, viet gia thuyet, tinh sample size, setup tracking, doc y nghia thong ke va ghi test log cho ads, landing page, email hoac gia. Kich hoat khi user nhac 'A/B test', 'split test', 'test creative', 'test copy', 'test landing', 'chay bao lau moi du ket luan', 'ban nao thang', 'test xong khong biet doc ket qua', 'ket qua co dang tin khong'. Khong dung cho — so dang xau va can chan doan nguyen nhan thi dung skill 03-danh-gia-hieu-suat; nhan ngan sach cho creative da thang thi dung skill 55-scaling-ads; ra soat toan bo trang khong ra don thi dung skill 68-cro-audit-trang.",
+   "summary_ru": "Когда вам нужно провести тестирование, существуют правила, позволяющие узнать, какой метод использовать — выберите переменную для тестирования, напишите теорию, рассчитайте размер выборки, настройте отслеживание, прочитайте статистическое значение и напишите журналы тестирования для рекламы, целевых страниц, электронных писем или пользователей. Активируется, когда пользователь читает «A/B-тест», «сплит-тест», «тестирование креатива», «тестовый экземпляр», «тестовый лендинг», «не уверен, как подвести итоги», «когда вы готовы», «после тестирования не знаю результатов», «достоверны ли результаты». Не терпите — плохие цифры и советы по подбору персонала с использованием навыка 03-name-gia-hieu-suat; Получить книгу для творческого скина, используя навык 55-масштабирование-реклама; Если вы не можете выполнить аудит страницы, используйте навык 68-cro-audit-page.",
    "category": "data-ai",
    "tags": [
     "marketing",
@@ -14833,6 +14857,7 @@
    "id": "19-ab-test-setup-global",
    "display_name": "19-ab-test-setup-global",
    "description": "Use when the user wants a VALID experiment instead of a guess — hypothesis, one variable, sample size and runtime math, statistical significance, primary versus secondary metrics, multi-arm designs, and a results template, across Optimizely, VWO, and native Meta and Google tests. Trigger on 'A/B test', 'split test', 'how long should I run the test', 'is this result significant', 'test two versions', 'which creative is actually better'. Also use when a winner was declared after two days on tiny numbers. Not for — scaling the proven winner, see `55-scaling-ads-global`; analyzing data already collected, see `13-data-analysis-global`; auditing the account, see `21-ads-audit-global`.",
+   "summary_ru": "Используйте, когда пользователю нужен ДЕЙСТВИТЕЛЬНЫЙ эксперимент вместо предположения — гипотеза, одна переменная, размер выборки и математические вычисления во время выполнения, статистическая значимость, первичные и вторичные метрики, многоплановые планы и шаблон результатов в Optimizely, VWO и собственных мета-тестах и ​​тестах Google. Триггер по «A/B-тесту», «сплит-тесту», «как долго мне следует проводить тест», «значителен ли этот результат», «проверить две версии», «какой креатив на самом деле лучше». Также используйте, когда победитель был объявлен через два дня при небольших числах. Не для — масштабирование проверенного победителя, см. `55-scaling-ads-global`; анализ уже собранных данных, см. `13-data-analysis-global`; аудит учетной записи, см. `21-ads-audit-global`.",
    "category": "data-ai",
    "tags": [
     "marketing",
@@ -14885,6 +14910,7 @@
    "id": "ab-test-analysis",
    "display_name": "ab-test-analysis",
    "description": "Analyze A/B test results with statistical significance, sample size validation, confidence intervals, and ship/extend/stop recommendations. Use when evaluating experiment results, checking if a test reached significance, interpreting split test data, or deciding whether to ship a variant.",
+   "summary_ru": "Анализируйте результаты A/B-тестов со статистической значимостью, проверкой размера выборки, доверительными интервалами и рекомендациями по отправке/продлению/остановке. Используйте при оценке результатов эксперимента, проверке того, достиг ли тест значимости, интерпретации данных сплит-теста или принятии решения о выпуске варианта.",
    "category": "data-ai",
    "tags": [
     "product",
@@ -14961,6 +14987,7 @@
    "id": "ai-debt-detector",
    "display_name": "ai-debt-detector",
    "description": "Use after generating code, after accepting AI suggestions, or when reviewing AI-written modules. Also use when code works but feels brittle, when error handling seems thin, when orphaned resources or missing cleanup are suspected, or when the agent claims done but hidden debt may exist. Catches the specific failure patterns AI agents produce that humans would not.",
+   "summary_ru": "Используйте после создания кода, принятия предложений ИИ или при проверке модулей, написанных ИИ. Также используйте, когда код работает, но кажется хрупким, когда обработка ошибок кажется недостаточной, когда есть подозрения на потерянные ресурсы или отсутствие очистки или когда агент утверждает, что все выполнено, но может существовать скрытая задолженность. Улавливает конкретные шаблоны ошибок, которые создают агенты ИИ, которые люди не могут.",
    "category": "data-ai",
    "tags": [
     "plugins",
@@ -15007,6 +15034,7 @@
    "id": "38-seeding-plan",
    "display_name": "38-seeding-plan",
    "description": "Dung khi can hien dien trong group va cong dong cua nguoi khac mot cach minh bach — chon group, danh sach nguoi tham gia that (trang thuong hieu, nhan vien cong bo la nhan vien, KOC tra phi cong bo la quang cao, khach that duoc moi khong kich ban), bai viet va comment, lich dang, va gioi han de khong bi ban. Kich hoat khi user nhac 'seeding', 'dang bai vao group', 'lan toa cong dong', 'ke hoach seeding', 'marketing cong dong', 'vao group ban hang'. Khong dung cho — caption tren trang cua minh thi dung skill 37-caption-social; chon, tham dinh, bao gia KOC thi dung skill 75-hop-tac-koc-affiliate; brief quay video cho creator da chot thi dung skill 06-brief-ugc-egc; xay cong dong cua rieng minh thi dung skill 28-community-building.",
+   "summary_ru": "Используйте при общении в группе и чужое мнение в понятной форме — выберите группу, список участников (страница знакома, сотрудник — участник, КОК доски высокий, гостям разрешена отписка), посты и комментарии, расписание и сроки, чтобы избежать бана. Активируется, когда пользователь «раздает», «публикует в группе», «распространяет сообщество», «план раздачи», «маркетинговое сообщество», «присоединяется к группе». Никакой терпимости к — подписям на моей странице с использованием навыка 37-caption-social; выбирать, консультироваться и оценивать КОК, используя навык 75-hop-tac-koc-affiliate; Краткая видеозапись для создателя для проверки навыков содержания 06-brief-ugc-egc; Создайте свой собственный контракт, используя навык 28 «Создание сообщества».",
    "category": "planning",
    "tags": [
     "marketing",
@@ -15053,6 +15081,7 @@
    "id": "40-next-content-plan",
    "display_name": "40-next-content-plan",
    "description": "Dung khi da co ket qua audit va can lap plan content ky sau TU DATA chu khong doan — ty le 70 giu winner, 20 toi uu bien the, 10 thu nghiem moi, toi da 2 gia thuyet moi mot ky. Kich hoat khi user nhac 'next content plan', 'plan thang toi', 'content ky sau lam gi', 'dua vao data lap ke hoach', 'thang sau viet gi'. Khong dung cho — audit de biet cai gi work thi chay skill 39-content-audit truoc; xep lich dang theo ngay thi dung skill 01-lich-noi-dung.",
+   "summary_ru": "Используйте, когда есть результаты аудита и можно создать контент-план в следующий раз. ТУ ДАТА не предсказуема — 70 миллионов победителей, 20 голосов, 10 новых комментариев, 2 комментария в месяц. Активируется, когда пользователь вводит «следующий контент-план», «следующий контент-план», «какой следующий контент», «ввод данных для планирования», «что дальше». Не разрешать — сначала проведите аудит, чтобы узнать, какая работа выполняется, навык 39-аудит контента; Создайте расписание, которому нужно немедленно следовать, и используйте навык 01-schedule-noi-dung.",
    "category": "planning",
    "tags": [
     "marketing",
@@ -15099,6 +15128,7 @@
    "id": "40-next-content-plan-global",
    "display_name": "40-next-content-plan-global",
    "description": "Use when the next period content plan must be built from last period DATA — keep and replicate winners, cut losers, at most two new hypotheses, a 70/20/10 mix, a four-week overview, and an owner per slot. Trigger on 'next content plan', 'content plan for next month', 'plan from the audit', 'what should we post next quarter', 'scale what worked', 'plan content using the numbers'. Also use when a report just landed and the user asks what to do with it. Not for — auditing the past period first, see `39-content-audit-global`; turning the plan into a dated calendar, see `01-content-calendar-global`; the next period ADS plan, see `57-next-ads-plan-global`.",
+   "summary_ru": "Используйте, когда контент-план на следующий период должен быть построен на основе ДАННЫХ за прошлый период — сохраняйте и воспроизводите победителей, вырезайте проигравших, не более двух новых гипотез, микс 70/20/10, четырехнедельный обзор и владельца на каждый слот. Запускайте «следующий контент-план», «контент-план на следующий месяц», «план на основе аудита», «что нам опубликовать в следующем квартале», «масштабируйте то, что сработало», «планируйте контент, используя цифры». Также используйте, когда отчет только что получен и пользователь спрашивает, что с ним делать. Не для — сначала проверим прошедший период, см. `39-content-audit-global`; преобразование плана в датированный календарь, см. `01-content-calendar-global`; план ADS на следующий период см. `57-next-ads-plan-global`.",
    "category": "planning",
    "tags": [
     "marketing",
@@ -15148,6 +15178,7 @@
    "id": "doc-coauthoring",
    "display_name": "doc-coauthoring",
    "description": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow helps users efficiently transfer context, refine content through iteration, and verify the doc works for readers. Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks.",
+   "summary_ru": "Направляйте пользователей через структурированный рабочий процесс для совместного редактирования документации. Используйте, когда пользователь хочет написать документацию, предложения, технические спецификации, документы для принятия решений или аналогичный структурированный контент. Этот рабочий процесс помогает пользователям эффективно передавать контекст, уточнять контент посредством итерации и проверять, работает ли документ для читателей. Активируется, когда пользователь упоминает написание документации, создание предложений, составление спецификаций или аналогичные задачи по документированию.",
    "category": "office",
    "tags": [
     "anthropic",
@@ -15205,6 +15236,7 @@
    "id": "invoice-chase",
    "display_name": "invoice-chase",
    "description": "Drafts overdue-invoice reminder emails from the ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books) plus PayPal, Stripe, and Airwallex data, matched to each customer's payment history and tone (gentle for good customers, firm for repeat late payers). Sends via PayPal with owner approval; everything else queues as a mail draft, with the Airwallex hosted pay link included where one exists. Use when the user asks \"who owes me money,\" mentions overdue invoices, or wants to follow up on unpaid invoices.",
+   "summary_ru": "Составляет черновики электронных писем с напоминанием о просроченных счетах из реестра (MYOB, NetSuite, QuickBooks, Xero или Zoho Books), а также данные PayPal, Stripe и Airwallex, соответствующие истории и тону платежей каждого клиента (мягко для хороших клиентов, жестко для повторных просроченных плательщиков). Отправляет через PayPal с одобрения владельца; все остальное помещается в очередь в виде черновика письма, включая размещенную на Airwallex ссылку для оплаты, если она существует. Используйте, когда пользователь спрашивает «кто мне должен денег», упоминает просроченные счета или хочет отслеживать неоплаченные счета.",
    "category": "office",
    "tags": [
     "anthropic",
@@ -15279,6 +15311,7 @@
    "id": "04-script-video",
    "display_name": "04-script-video",
    "description": "Dung khi can viet kich ban video ngan — TikTok, Reels, Shorts — voi hook 3 thanh phan, cau truc theo giay va 2 bien the A/B de test. Co Mode A cho san pham va Mode B cho personal brand. Kich hoat khi user nhac 'viet script video', 'kich ban TikTok', 'script Reels', 'noi dung video ngan', 'hook video', 'quay video gi'. Khong dung cho — huong dan dung phim cho editor thi dung skill 44-brief-video-editor; copy quang cao tra tien thi dung skill 05-copy-quang-cao; brief cho creator quay ho thi dung skill 06-brief-ugc-egc.",
+   "summary_ru": "Используйте его для создания коротких видеороликов — TikTok, Reels, Shorts — с трехчастными зацепками, структурой видео и двумя переменными A/B для тестирования. Существует режим А для товаров и режим Б для личных брендов. Активируется, когда пользователи «пишут видеосценарий», «запрещают TikTok», «скриптовые ролики», «опрашивают видеоконтент», «подключают видео», «записывают видео». Никакой терпимости — инструкции по редактированию видео для редакторов, использующих навык 44-краткий-видеоредактор; скопируйте оптический максимум, чтобы получить денежный тест, используя навык 05-copy-quang-cao; Краткое описание для создателя съемок, который использует навык 06-brief-ugc-egc.",
    "category": "design",
    "tags": [
     "marketing",
@@ -15326,6 +15359,7 @@
    "id": "04-script-video-global",
    "display_name": "04-script-video-global",
    "description": "Use when the user needs a spoken script for short-form video — TikTok, Reels, or YouTube Shorts — with a 3-part hook, second-by-second beats, two A/B variants, shoot notes, and a viral score. Switches between product mode and personal brand mode from the context file. Trigger on 'video script', 'TikTok script', 'Reels script', 'Shorts script', 'what should I say in the video', 'write me a hook for a video'. Also use when the user has a video idea and knows only the topic. Not for — cut and edit instructions for an editor, see `44-video-editor-brief-global`; paid ad copy, see `05-ad-copy-global`; briefing an outside creator to film it, see `06-ugc-egc-brief-global`.",
+   "summary_ru": "Используйте, когда пользователю нужен устный сценарий для короткого видео — TikTok, Reels или YouTube Shorts — с трехчастным сюжетом, посекундными ритмами, двумя вариантами A/B, примечаниями к съемкам и вирусной оценкой. Переключение между режимом продукта и режимом личного бренда из контекстного файла. Триггер по «сценарию видео», «скрипту TikTok», «скрипту Reels», «скрипту короткометражных видео», «что мне сказать в видео», «напишите мне зацепку для видео». Также используйте, когда у пользователя есть идея видео и он знает только тему. Не для — инструкции по вырезанию и редактированию в редакторе см. `44-video-editor-brief-global`; платная копия объявления, см. `05-ad-copy-global`; поручив стороннему создателю снять это, см. `06-ugc-egc-brief-global`.",
    "category": "design",
    "tags": [
     "marketing",
@@ -15377,6 +15411,7 @@
    "id": "01-content-calendar-global",
    "display_name": "01-content-calendar-global",
    "description": "Use when the user needs a monthly or weekly content calendar — posting schedule per channel, funnel ratio, content pillars, repurposing matrix, and an owner per slot. Trigger on 'content calendar', 'posting schedule', 'what should we post this month', 'editorial calendar', 'social media plan', 'we post randomly with no plan'. Also use when the user only says the team keeps running out of things to post. Not for — the brief for one specific post, see `36-content-brief-global`; the caption text itself, see `37-social-caption-global`; deciding next period content from last period data, see `40-next-content-plan-global`; a paid campaign timeline, see `02-campaign-brief-global`.",
+   "summary_ru": "Используйте, когда пользователю нужен ежемесячный или еженедельный календарь контента — график публикаций для каждого канала, соотношение воронки, основные элементы контента, матрица перепрофилирования и владелец для каждого слота. Запуск по «календарю контента», «графику публикаций», «что мы должны публиковать в этом месяце», «редакционному календарю», «плану социальных сетей», «мы публикуем случайным образом, без плана». Также используйте, когда пользователь говорит, что у команды все время не хватает материалов для публикации. Не для — бриф на один конкретный пост см. `36-content-brief-global`; сам текст подписи см. `37-social-caption-global`; определение содержания следующего периода на основе данных последнего периода, см. `40-next-content-plan-global`; график платной кампании см. в `02-campaign-brief-global`.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15427,6 +15462,7 @@
    "id": "26-thought-leadership-content",
    "display_name": "26-thought-leadership-content",
    "description": "Dung khi mot CA NHAN can viet BAI DAI de xay uy tin, khong phai copy ban hang — 3 cau truc chuan cho thi truong VN gom PAS-Insight cho founder, Story-Lesson-CTA cho coach, Hook-List-Reveal cho creator; 6 cong thuc hook long-form; ky thuat nhip cau; do dai theo nen tang LinkedIn, Facebook, newsletter; ma tran tai su dung 1:5. Kich hoat khi user nhac 'viet bai LinkedIn', 'thought leadership', 'long form post', 'newsletter ca nhan', 'viet bai chuyen sau', 'khong biet viet gi tren trang ca nhan', 'muon duoc coi la chuyen gia'. Khong dung cho — copy quang cao tra tien thi dung skill 05-copy-quang-cao; caption ngan cho fanpage doanh nghiep thi dung skill 37-caption-social; kich ban video ngan thi dung skill 04-script-video.",
+   "summary_ru": "Когда сотрудник может написать документ DAI, чтобы завоевать доверие, не копируйте оригинал — 3 стандарта для вьетнамского рынка: PAS-Insight для основателя, Story-Lesson-CTA для тренера, Hook-List-Reveal для создателя; 6 длинных крючков; Архитектура Кау; следить за LinkedIn, Facebook, новостной рассылкой; Ма Тран Тай использует соотношение 1:5. Активируется, когда пользователи пишут «публикация в LinkedIn», «мысленное лидерство», «полная публикация», «личный информационный бюллетень», «написать статью позже», «не знаю, что написать на личной странице», «хотят считаться экспертом». Никакой терпимости к — высококачественному оптическому копированию для экзамена на деньги с использованием навыка 05-copy-optical-high; крутые подписи для бизнес-фан-страниц с использованием навыка 37-caption-social; запретить видео экзаменов с использованием навыка 04-script-video.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15479,6 +15515,7 @@
    "id": "26-thought-leadership-content-global",
    "display_name": "26-thought-leadership-content-global",
    "description": "Use when a PERSONAL brand needs long-form WRITTEN content that builds authority rather than sells — LinkedIn posts, X threads, Substack and Medium essays, using PAS-Insight for founders, Story-Lesson-CTA for coaches, and Hook-List-Reveal for creators, with six hook formulas and a 1-to-5 repurpose. Trigger on 'LinkedIn post', 'thought leadership', 'write a Twitter thread', 'newsletter essay', 'Substack post', 'I want to be known for this topic'. Also use when the user has an opinion and wants it turned into a post. Not for — company brand captions, see `37-social-caption-global`; paid ad copy, see `05-ad-copy-global`; short video scripts, see `04-script-video-global`.",
+   "summary_ru": "Используйте, когда ЛИЧНОМУ бренду нужен развернутый ПИСЬМЕННЫЙ контент, который укрепляет авторитет, а не продает — публикации в LinkedIn, X-темы, Substack и эссе на Medium, использование PAS-Insight для основателей, Story-Lesson-CTA для тренеров и Hook-List-Reveal для авторов с шестью формулами привязки и перепрофилированием от 1 до 5. Триггер на «публикацию в LinkedIn», «мысленное лидерство», «написать ветку в Твиттере», «эссе для информационного бюллетеня», «сообщение в подгруппе», «Я хочу, чтобы меня знали по этой теме». Также используйте, когда у пользователя есть мнение и он хочет, чтобы оно превратилось в публикацию. Не для — подписи брендов компании, см. `37-social-caption-global`; платная копия объявления, см. `05-ad-copy-global`; короткие видеоскрипты см. `04-script-video-global`.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15531,6 +15568,7 @@
    "id": "36-content-brief",
    "display_name": "36-content-brief",
    "description": "Dung khi da co lich content va can brief tung bai truoc khi viet — goc tiep can, insight goc, key message, CTA, format va tieu chuan nghiem thu. Kich hoat khi user nhac 'brief bai content', 'brief tung bai', 'goc cho bai nay', 'viet gi cho bai thu 3', 'content brief', 'huong dan viet bai'. Khong dung cho — lap lich ca thang thi dung skill 01-lich-noi-dung; viet caption thanh pham thi dung skill 37-caption-social; brief hinh anh thi dung skill 42-brief-hinh-anh.",
+   "summary_ru": "Используйте его, когда у вас есть расписание контента и вы можете резюмировать статью перед ее написанием — содержание, суть, ключевое сообщение, призыв к действию, формат и критерии принятия. Активируется, когда пользователь пишет «краткое содержание статьи», «запуск краткой статьи», «годен для этой статьи», «что написать для статьи 3», «краткое содержание», «инструкции по написанию статьи». Недопустимо — экзамен по лестнице с использованием навыка 01-lich-noi-dung; вьетнамский экзамен по панели субтитров с использованием навыка 37-caption-social; краткое изображение использования навыка 42-краткое-изображение-ан.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15577,6 +15615,7 @@
    "id": "36-content-brief-global",
    "display_name": "36-content-brief-global",
    "description": "Use when ONE specific piece of content needs a brief before anyone writes — placement, angle plus the source insight behind it, key message, three hook options, CTA, format, brand voice reference, visual direction, and distribution. Trigger on 'content brief', 'brief for this post', 'brief a writer', 'what angle should this take', 'brief for the LinkedIn post', 'give the freelancer something to work from'. Also use when the user has a topic and no idea what to actually say about it. Not for — the month schedule of what posts when, see `01-content-calendar-global`; the finished caption text, see `37-social-caption-global`; a spoken video script, see `04-script-video-global`; the image spec, see `42-image-brief-global`.",
+   "summary_ru": "Используйте, когда ОДИН конкретный фрагмент контента требует краткого описания, прежде чем кто-либо напишет — размещение, ракурс плюс лежащее в его основе понимание источника, ключевое сообщение, три варианта зацепки, призыв к действию, формат, речевой речевой бренд, визуальное направление и распространение. Запустите «краткое содержание», «краткое описание этой публикации», «краткое описание для писателя», «под каким углом это должно быть», «краткое описание для публикации в LinkedIn», «дайте фрилансеру что-то для работы». Также используйте, когда у пользователя есть тема, и он не знает, что на самом деле сказать о ней. Не для — расписание на месяц, что и когда публиковать, см. `01-content-calendar-global`; готовый текст подписи см. `37-social-caption-global`; устный видеоскрипт, см. `04-script-video-global`; спецификацию изображения см. в `42-image-brief-global`.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15628,6 +15667,7 @@
    "id": "44-brief-video-editor",
    "display_name": "44-brief-video-editor",
    "description": "Dung khi da co y tuong va can huong dan NGUOI QUAY hoac NGUOI DUNG PHIM — storyboard tung beat, footage phai quay, chu chay tren man hinh, nhac, nhip cat, end-frame CTA va spec xuat theo kenh. Khac script video: script la loi thoai, day la huong dan dung. Kich hoat khi user nhac 'brief video', 'brief editor', 'storyboard', 'brief dung phim', 'huong dan cat video', 'brief videographer', 'editor cat khong dung y', 'video dai qua can cat lai'. Khong dung cho — viet loi thoai va hook noi truoc camera thi dung skill 04-script-video; nho khach hoac nhan vien tu quay thi dung skill 06-brief-ugc-egc; thue production house tron goi thi dung skill 67-agency-vendor-brief.",
+   "summary_ru": "Используйте схожие состояния кожи и влияйте на КАМЕРУ или РЕСУРСЫ ФИЛЬМА — ритм раскадровки, необходимость съемки отснятого материала, воспроизведение экрана, музыку, ритм, призыв к действию в конце кадра и характеристики вывода канала. Отличие от видеоскриптов: сценарий — это телефон, это руководство по контенту. Активируется, когда пользователь вводит «короткое видео», «краткий редактор», «раскадровку», «краткое содержание фильма», «видеогид», «краткое видеооператора», «кот в редакторе запрещен», «длинное видео можно переустановить». Не разрешать — писать телефонные звонки и перехваты перед камерой с использованием навыка 04-скрипт-видео; гости или съемочная группа используют навык 06-brief-ugc-egc; Аренда производственного помещения с пакетом проверки навыков 67-агентство-поставщик-бриф.",
    "category": "writing",
    "tags": [
     "marketing",
@@ -15675,6 +15715,7 @@
    "id": "51-audience-research",
    "display_name": "51-audience-research",
    "description": "Dung khi can nghien cuu tep truoc khi chay ads — interest va behavior mapping, do rong tep, phan tang cold/warm/hot, va gia thuyet targeting de test. Kich hoat khi user nhac 'nghien cuu audience', 'tep target', 'nham ai', 'interest targeting', 'chon tep chay ads', 'lookalike tu dau'. Khong dung cho — hieu tam ly va ngon ngu khach hang thi dung skill 09-insight-khach-hang; phan bo ngan sach cho tung tep thi dung skill 54-media-plan.",
+   "summary_ru": "Используйте фоновое тестирование перед запуском рекламы — картирование интересов и поведения, целевой диапазон, холодный/теплый/горячий анализ и теорию таргетинга для проверки. Активируется, когда пользователи «думают об аудитории», «целевая цель», «целевая аудитория», «таргетинг по интересам», «выбирают рекламу для показа», «начало похожего». Не терпеть — неправильно понимать и обманывать клиентов, используя навык 09-insight-customer; Анализ книги для запуска теста по навыку 54-медиа-план.",
    "category": "research",
    "tags": [
     "marketing",
@@ -15722,6 +15763,7 @@
    "id": "51-audience-research-global",
    "display_name": "51-audience-research-global",
    "description": "Use when paid ad AUDIENCES must be researched and defined before launch — target profile, interest and behavior mapping per platform, audience sizing, cold, warm, and hot tiering, lookalike seeds, exclusions, and ranked targeting hypotheses to test. Trigger on 'audience research', 'who should I target', 'interest targeting', 'Meta audience for this product', 'TikTok targeting ideas', 'my targeting is too broad'. Also use when launch is imminent and the ad set targeting is still empty. Not for — persona and JTBD depth for content, see `09-customer-insight-global`; warm retargeting tiers, see `56-retargeting-plan-global`; where the budget goes, see `54-media-plan-global`; the campaign hierarchy, see `52-account-structure-global`.",
+   "summary_ru": "Используйте, когда перед запуском необходимо изучить и определить АУДИТОРИИ платной рекламы — целевой профиль, отображение интересов и поведения для каждой платформы, размер аудитории, холодное, теплое и горячее распределение по уровням, похожие исходные данные, исключения и гипотезы ранжированного таргетинга для проверки. Триггер «исследование аудитории», «на кого мне следует ориентироваться», «таргетинг по интересам», «мета-аудитория для этого продукта», «идеи таргетинга TikTok», «мой таргетинг слишком широк». Также используйте, когда запуск неизбежен, а таргетинг группы объявлений еще пуст. Не для — личность и глубина контента, подлежащего уточнению, см. `09-customer-insight-global`; уровни теплого ретаргетинга, см. `56-retargeting-plan-global`; куда идет бюджет, см. `54-media-plan-global`; иерархию кампании см. в `52-account-structure-global`.",
    "category": "research",
    "tags": [
     "marketing",
@@ -15772,6 +15814,7 @@
    "id": "account-research",
    "display_name": "account-research",
    "description": "Research a target company and optionally a specific contact - company overview, recent news, likely priorities, and fit against your ICP. Cross-references existing CRM records. Use when the user asks to \"research [company]\", \"look into [company]\", \"prospect research on [company]\", \"look up [person]\", \"intel on [prospect]\", \"who is [person] at [company]\", or \"tell me about [company]\" when the company is a prospect rather than an existing account.",
+   "summary_ru": "Изучите целевую компанию и, при необходимости, конкретное контактное лицо — обзор компании, последние новости, вероятные приоритеты и соответствие вашему ICP. Перекрестные ссылки на существующие записи CRM. Используйте, когда пользователь просит «изучить [компанию]», «изучить [компанию]», «потенциальное исследование [компании]», «найти [человека]», «информацию о [потенциальном клиенте]», «кто [человек] в [компании]» или «рассказать мне о [компании]», когда компания является потенциальным клиентом, а не существующей учетной записью.",
    "category": "research",
    "tags": [
     "anthropic",
@@ -15822,6 +15865,7 @@
    "id": "00-ke-hoach-mkt",
    "display_name": "00-ke-hoach-mkt",
    "description": "Dung khi can ke hoach marketing tong the cho mot ky — muc tieu, phan khuc, kenh, ngan sach, timeline, KPI va ma tran rui ro. Co ca che do ban day du va che do ke hoach 1 trang cho chu doanh nghiep nho. Kich hoat khi user nhac 'lap ke hoach marketing', 'ke hoach MKT', 'marketing plan', 'chien luoc marketing nam', 'plan quy toi', 'ke hoach 1 trang'. Khong dung cho — tinh nguoc ngan sach tu doanh thu thi dung skill 10-tinh-kpi-nguoc; phan bo ngan sach chi tiet theo kenh thi dung skill 61-budget-planning; brief mot chien dich cu the thi dung skill 02-brief-chien-dich.",
+   "summary_ru": "Используйте его для создания комплексного маркетингового плана на определенный период — целей, сегментов, каналов, бюджетов, сроков, ключевых показателей эффективности и карт рисков. Есть обложка для путешествий и обложка для планирования на 1 страницу для малого бизнеса. Активируется, когда пользователь пишет «составить маркетинговый план», «маркетинговый план», «маркетинговый план», «мужской маркетинговый план», «обычный план», «1-страничный план». Никакой терпимости к навыкам 10-звездочного kpi-nguoc; Детальное планирование бюджета по каналам с использованием навыка 61-бюджетное планирование; обобщить стратегию перевода, которую можно использовать, используя навык 02-brief-chien-dich.",
    "category": "product",
    "tags": [
     "marketing",
@@ -15869,6 +15913,7 @@
    "id": "00-marketing-plan-global",
    "display_name": "00-marketing-plan-global",
    "description": "Use when the user needs an overall marketing plan for a period — objectives, segments, positioning, channel mix, content direction, budget, timeline, KPIs, and a risk matrix, adapted to US, EU, SEA, or LATAM. Trigger on 'marketing plan', 'marketing strategy for next year', 'go-to-market roadmap', 'plan for Q3', 'we have no marketing plan', 'where should we spend next quarter'. Also use when a founder only says the business needs to grow and has no idea which channel to start with. Not for — one specific campaign, see `02-campaign-brief-global`; working backward from a revenue goal to spend, see `10-reverse-kpi-global`; splitting a budget across channels and months, see `61-budget-planning-global`; taking a brand new product to market, see `59-go-to-market-global`.",
+   "summary_ru": "Используйте, когда пользователю нужен общий маркетинговый план на определенный период — цели, сегменты, позиционирование, сочетание каналов, направление контента, бюджет, сроки, ключевые показатели эффективности и матрица рисков, адаптированные к США, ЕС, ЮВА или Латинской Америке. Триггер «маркетинговый план», «маркетинговая стратегия на следующий год», «дорожная карта выхода на рынок», «план на третий квартал», «у нас нет маркетингового плана», «на что мы должны потратить следующий квартал». Также используйте, когда основатель только говорит, что бизнесу необходимо расти, и не знает, с какого канала начать. Не для — одна конкретная кампания, см. `02-campaign-brief-global`; переходя от цели по доходам к расходам, см. `10-reverse-kpi-global`; разделение бюджета по каналам и месяцам, см. `61-budget-planning-global`; вывод на рынок совершенно нового продукта, см. `59-go-to-market-global`.",
    "category": "product",
    "tags": [
     "marketing",
@@ -15920,6 +15965,7 @@
    "id": "01-lich-noi-dung",
    "display_name": "01-lich-noi-dung",
    "description": "Dung khi can lich dang bai cho ca thang — chot content pillar va ti le, xep bai theo ngay va khung gio, ma tran tai su dung noi dung, va gan muc tieu cho tung tru cot. Kich hoat khi user nhac 'lich noi dung', 'content calendar', 'thang nay dang gi', 'len lich dang bai', 'ke hoach content thang', 'phan bo noi dung'. Khong dung cho — brief tung bai truoc khi viet thi dung skill 36-content-brief; viet caption thanh pham thi dung skill 37-caption-social; lap plan ky sau tu data thi dung skill 40-next-content-plan.",
+   "summary_ru": "Используйте расписание публикаций для лестницы — выберите столбец и масштаб контента, следите за датой и временными рамками публикации, используйте страницу контента и выберите цель для запуска. Активируется, когда пользователь вводит «календарь контента», «календарь контента», «что происходит в этом месяце», «календарь публикаций», «календарь контента на месяц», «раздел контента». Не разрешать — краткая статья перед написанием теста с использованием навыка 36-content-brief; вьетнамский экзамен по панели субтитров с использованием навыка 37-caption-social; Создайте план после сбора данных, используя навык 40-next-content-plan.",
    "category": "product",
    "tags": [
     "marketing",
@@ -15965,6 +16011,7 @@
    "id": "02-brief-chien-dich",
    "display_name": "02-brief-chien-dich",
    "description": "Dung khi can brief mot chien dich cu the cho ca team thuc thi — muc tieu, thong diep, deliverable, timeline phan cong theo tuan, gate duyet va ma tran rui ro. Kich hoat khi user nhac 'brief chien dich', 'ke hoach campaign', 'len brief cho team', 'chien dich thang toi', 'phan cong campaign', 'timeline chien dich'. Khong dung cho — ke hoach marketing ca ky thi dung skill 00-ke-hoach-mkt; danh sach asset can thiet ke thi dung skill 41-campaign-asset-list; giao viec cho tung nguoi thi dung skill 64-team-brief.",
+   "summary_ru": "Используйте, когда вам нужно кратко изложить окончательную стратегию для команды исполнения — цели, задачи, результаты, еженедельные сроки выполнения, сроки утверждения и управление рисками. Активируется, когда пользователь пишет «краткая кампания», «план кампании», «краткая команда», «обновить кампанию», «частичная кампания», «кампания по графику». Недопустимо — маркетинговый план тестового аккаунта с использованием навыка 00-ke-hoach-mkt; список активов, которые можно использовать для проверки навыка 41-campaign-asset-list; Раздавайте задания участникам, используя навык 64-командное задание.",
    "category": "product",
    "tags": [
     "marketing",
@@ -16011,6 +16058,7 @@
    "id": "02-campaign-brief-global",
    "display_name": "02-campaign-brief-global",
    "description": "Use when a specific campaign needs a brief the whole team can execute from — context, objective, audience, core message, creative direction, channels, deliverables, week-by-week timeline, approval gates, and risks. Trigger on 'campaign brief', 'creative brief', 'launch brief', 'brief the team on this campaign', 'we are running a promo next month', 'what is the plan for this campaign'. Also use when the user describes a promotion out loud and asks for something the team can actually run. Not for — the whole period plan, see `00-marketing-plan-global`; the list of design files needed, see `41-campaign-asset-list-global`; assigning work to one person, see `64-team-brief-global`; a new product launch sequence, see `59-go-to-market-global`.",
+   "summary_ru": "Используйте, когда для конкретной кампании требуется краткое описание, которое может выполнить вся команда, — контекст, цель, аудитория, основное сообщение, творческое направление, каналы, результаты, еженедельный график, сроки утверждения и риски. Запустите «краткое описание кампании», «краткое творческое описание», «краткое описание запуска», «проинформируйте команду об этой кампании», «в следующем месяце мы проводим промо», «каков план этой кампании». Также используйте, когда пользователь вслух описывает рекламную акцию и спрашивает, что команда действительно может провести. Не на — весь план периода, см. `00-marketing-plan-global`; список необходимых файлов дизайна см. в `41-campaign-asset-list-global`; поручить работу одному человеку, см. `64-team-brief-global`; последовательность запуска нового продукта см. `59-go-to-market-global`.",
    "category": "product",
    "tags": [
     "marketing",
@@ -16062,6 +16110,7 @@
    "id": "03-danh-gia-hieu-suat",
    "display_name": "03-danh-gia-hieu-suat",
    "description": "Dung khi so lieu marketing dang xau va can biet TAI SAO — chan doan theo 5 lop tu tracking, delivery, creative, landing den chat luong audience, roi ra action plan 48h. Kich hoat khi user nhac 'so dang xau', 'CPMess cao qua', 'ROAS thap', 'chan doan root cause', 'tai sao khong ra don', 'ads dot tien'. Khong dung cho — audit cau hinh tai khoan day du (cau truc, tracking, creative, Health Score day du theo checklist nen tang) thi dung skill 21-audit-ads-performance; viet bao cao cho nguoi khac doc thi dung skill 07-bao-cao-marketing; chan doan rieng mot trang thi dung skill 68-cro-audit-trang.",
+   "summary_ru": "Используйте при сравнении текущих маркетинговых данных и узнайте ПОЧЕМУ — выполните 5 шагов от отслеживания, доставки, креатива, лендинга до общения с аудиторией, создайте 48-часовой план действий. Активируется, когда музыка пользователя находится «так далеко», «CPMess слишком высока», «ROAS низкая», «проверяет основную причину», «почему это не работает», «реклама не приносит денег». Не допускать — аудит текущей финансовой ситуации (структура, отслеживание, креатив, Health Score по чек-листу для увеличения) с использованием навыка 21-аудит-реклама-производительность; писать презервативы, чтобы другие могли их прочитать, используя навык 07-бао-маркетинг; Отредактируйте отдельную страницу теста навыков 68-cro-audit-page.",
    "category": "product",
    "tags": [
     "marketing",
@@ -16130,6 +16179,7 @@
    "id": "agent-ops-logging",
    "display_name": "agent-ops-logging",
    "description": "为任意后端服务接入或完善 agent 可读的运维日志：自动识别语言与技术栈，用 request_id 串联入站 API、业务日志、审计和出站外部 API 调用（记录完整 URL、参数、响应），定义结构化字段契约、局部脱敏（保留前后片段 + ******）、日志落盘轮转与验收测试。当用户要求给服务加日志、完善后端日志、让 agent 能查请求全链路、加 request_id、记录外部 API 调用、日志可观测或运维日志改造时使用本技能。",
+   "summary_ru": "Доступ или улучшение читаемых агентом журналов операций и обслуживания для любой серверной службы: автоматическое определение языков и стеков технологий, использование request_id для подключения входящих API, бизнес-журналов, аудитов и исходящих вызовов внешних API (запись полных URL-адресов, параметров, ответов), определение контрактов структурированных полей, частичная десенсибилизация (сохранение фрагментов до и после + ******), ротация журналов и приемочное тестирование. Этот навык используется, когда пользователям требуется добавить журналы в службу, улучшить внутренние журналы, позволить агенту проверить всю ссылку запроса, добавить request_id, записать внешние вызовы API, сделать журналы наблюдаемыми или изменить журналы эксплуатации и обслуживания.",
    "category": "integrations",
    "tags": [
     "opencode",
@@ -16271,6 +16321,7 @@
    "id": "atlassian-mcp",
    "display_name": "atlassian-mcp",
    "description": "Integrates with Atlassian products to manage project tracking and documentation via MCP protocol. Use when querying Jira issues with JQL filters, creating and updating tickets with custom fields, searching or editing Confluence pages with CQL, managing sprints and backlogs, setting up MCP server authentication, syncing documentation, or debugging Atlassian API integrations.",
+   "summary_ru": "Интегрируется с продуктами Atlassian для управления отслеживанием проектов и документацией через протокол MCP. Используйте при запросе проблем Jira с помощью фильтров JQL, создании и обновлении заявок с настраиваемыми полями, поиске или редактировании страниц Confluence с помощью CQL, управлении спринтами и невыполненными заданиями, настройке аутентификации сервера MCP, синхронизации документации или отладке интеграции API Atlassian.",
    "category": "integrations",
    "tags": [
     "opencode",
@@ -16542,6 +16593,7 @@
    "id": "billing-automation",
    "display_name": "billing-automation",
    "description": "Build automated billing systems for recurring payments, invoicing, subscription lifecycle, and dunning management. Use when implementing subscription billing, automating invoicing, or managing recurring payment systems.",
+   "summary_ru": "Создавайте автоматизированные системы выставления счетов для регулярных платежей, выставления счетов, жизненного цикла подписки и управления напоминаниями. Используйте при внедрении выставления счетов по подписке, автоматизации выставления счетов или управлении системами регулярных платежей.",
    "category": "integrations",
    "tags": [
     "plugins",
@@ -16606,6 +16658,7 @@
    "id": "browser-automation",
    "display_name": "browser-automation",
    "description": "统一自动化入口。覆盖浏览器自动化（Playwright）和 Windows 桌面应用自动化（OpenReverse）。\n浏览器场景：打开网页、点击、填表、爬取、截图、自动化登录、渗透页面交互。\n桌面场景：操作 IDA/x64dbg 等 GUI 工具、Windows UI Automation、视觉驱动交互、桌面应用网络抓包。\n触发关键词：浏览器自动化、桌面自动化、打开网页、填表、爬取、截图、自动化登录、Playwright、agent-browser、headless、OpenReverse、UIA、CUA、桌面操作、Windows 自动化。",
+   "summary_ru": "Единый портал автоматизации. Охватывает автоматизацию браузера (Playwright) и автоматизацию настольных приложений Windows (OpenReverse). Сценарии браузера: открывайте веб-страницы, щелкайте, заполняйте формы, сканируйте, делайте снимки экрана, автоматический вход в систему и взаимодействуйте со страницами. Сценарий рабочего стола: используйте инструменты графического пользовательского интерфейса, такие как IDA/x64dbg, автоматизация пользовательского интерфейса Windows, визуальное взаимодействие и захват сетевых пакетов настольных приложений. Ключевые слова-триггеры: автоматизация браузера, автоматизация рабочего стола, открытие веб-страниц, заполнение форм, сканирование, снимки экрана, автоматический вход в систему, драматург, агент-браузер, безголовый, OpenReverse, UIA, CUA, операции на рабочем столе, автоматизация Windows.",
    "category": "integrations",
    "tags": [
     "security",
@@ -16753,6 +16806,7 @@
    "id": "build-connector",
    "display_name": "build-connector",
    "description": "Gets Claude talking to a tool nobody built an official connector for. Works out what the system is, checks the Claude connector directory for an existing connector first, and when there isn't one connects the tool through Zapier — never by hand-building against a raw API — with credentials handled safely and approval gates on anything that writes. This is what turns \"my ERP isn't supported\" into an afternoon. Use this whenever the owner names a tool that isn't connected — including phrasings like \"can you connect to my,\" \"make my tools talk to each other,\" \"there's no API for this,\" \"pull data out of my field service software,\" \"I use ServiceTrade and it's not on the list,\" or \"is there any way to get at this data.\" Reach for it whenever an unsupported system is blocking something else.",
+   "summary_ru": "Позволяет Клоду поговорить с инструментом, для которого никто не создал официальный коннектор. Определяет, что представляет собой система, сначала проверяет каталог коннектора Claude на наличие существующего коннектора, а когда его нет, подключает инструмент через Zapier — никогда не создавая его вручную с помощью необработанного API — с безопасной обработкой учетных данных и шлюзами утверждения для всего, что пишет. Вот что превращает фразу «моя ERP не поддерживается» в полдень. Используйте это всякий раз, когда владелец называет инструмент, который не подключен, включая такие фразы, как «вы можете подключиться к моему», «заставить мои инструменты взаимодействовать друг с другом», «для этого нет API», «вытащить данные из моего программного обеспечения для выездного обслуживания», «Я использую ServiceTrade, и его нет в списке» или «есть ли какой-либо способ получить эти данные». Используйте его всякий раз, когда неподдерживаемая система блокирует что-то еще.",
    "category": "integrations",
    "tags": [
     "anthropic",
@@ -16832,6 +16886,7 @@
    "id": "canva-creator",
    "display_name": "canva-creator",
    "description": "Takes an approved content brief and executes a campaign end-to-end: builds the posting calendar, generates Canva designs for social posts, drafts caption and email copy, and stages social sends in HubSpot. Canva is used for social posts only (Instagram, Facebook, X, LinkedIn) — email content is drafted as plain text and surfaced inline for the owner to send from their own tool. Every step requires explicit owner approval. This is the one-shot campaign executor: a finished brief goes in, a complete campaign comes out. Use when the owner hands off an approved brief or points at one — \"run this brief,\" \"execute the campaign,\" \"turn this brief into posts,\" \"build the campaign from the plan we approved.\" For day-to-day posting with no brief — \"I need to post more,\" \"what should we post\" — use social-content-engine instead; it owns the standing calendar.",
+   "summary_ru": "Берет утвержденный краткий обзор контента и выполняет комплексную кампанию: создает календарь публикаций, создает дизайн Canva для публикаций в социальных сетях, создает черновики подписей и копий электронных писем, а также осуществляет рассылку социальных сетей в HubSpot. Canva используется только для публикаций в социальных сетях (Instagram, Facebook, X, LinkedIn) — контент электронной почты создается в виде обычного текста и отображается в режиме онлайн, чтобы владелец мог отправить его с помощью своего собственного инструмента. Каждый шаг требует явного одобрения владельца. Это исполнитель разовой кампании: приходит готовый бриф, выходит полная кампания. Используйте, когда владелец передает утвержденный бриф или указывает на него: «запустите этот бриф», «выполните кампанию», «превратите этот бриф в публикации», «постройте кампанию на основе утвержденного нами плана». Для ежедневных публикаций без брифа — «Мне нужно опубликовать больше», «Что нам опубликовать» — вместо этого используйте Social-content-engine; ему принадлежит постоянный календарь.",
    "category": "integrations",
    "tags": [
     "anthropic",
@@ -16981,6 +17036,7 @@
    "id": "attack-tree-construction",
    "display_name": "attack-tree-construction",
    "description": "Build comprehensive attack trees to visualize threat paths. Use when mapping attack scenarios, identifying defense gaps, or communicating security risks to stakeholders.",
+   "summary_ru": "Создавайте комплексные деревья атак для визуализации путей угроз. Используйте при отображении сценариев атак, выявлении брешей в защите или информировании заинтересованных сторон о рисках безопасности.",
    "category": "specialized",
    "tags": [
     "plugins",
@@ -17040,6 +17096,7 @@
    "id": "blockchain-developer",
    "display_name": "blockchain-developer",
    "description": "Use when a task needs blockchain or Web3 implementation and review across smart-contract integration, wallet flows, or transaction lifecycle handling.",
+   "summary_ru": "Используйте, когда задача требует реализации блокчейна или Web3 и проверки интеграции смарт-контрактов, потоков кошелька или обработки жизненного цикла транзакций.",
    "category": "specialized",
    "tags": [
     "opencode",
@@ -17088,6 +17145,7 @@
    "id": "ce-code-review",
    "display_name": "ce-code-review",
    "description": "Review a named diff or PR for bugs, regressions, tests, and standards. Use when asked to review code or when a shipping skill needs a review receipt. Use when asked to apply this review's findings locally. Use ce-resolve-pr-feedback for feedback already left on a PR.",
+   "summary_ru": "Просмотрите именованные различия или PR на наличие ошибок, регрессий, тестов и стандартов. Используйте, когда вас просят проверить код или когда специалисту по доставке требуется квитанция о проверке. Используйте, когда вас попросят применить результаты этого обзора на местном уровне. Используйте ce-resolve-pr-feedback для обратной связи, уже оставленной по запросу.",
    "category": "dev",
    "tags": [
     "opencode",
@@ -17654,6 +17712,7 @@
    "id": "webapp-testing",
    "display_name": "webapp-testing",
    "description": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs.",
+   "summary_ru": "Набор инструментов для взаимодействия и тестирования локальных веб-приложений с использованием Playwright. Поддерживает проверку функциональности внешнего интерфейса, отладку поведения пользовательского интерфейса, создание снимков экрана браузера и просмотр журналов браузера.",
    "category": "dev",
    "tags": [
     "anthropic",
@@ -18204,6 +18263,7 @@
    "id": "react-native",
    "display_name": "react-native",
    "description": "React Native patterns for mobile app development with Expo and bare workflow. Trigger: When building mobile apps, working with React Native components, using Expo, React Navigation, or NativeWind.",
+   "summary_ru": "Zoom Video SDK для React Native. Используйте при создании индивидуальных мобильных видеосеансов. с @zoom/react-native-videosdk, прослушивателями событий, вспомогательными API и внутренними потоками токенов JWT.",
    "category": "languages",
    "tags": [
     "frameworks",

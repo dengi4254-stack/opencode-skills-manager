@@ -1,7 +1,7 @@
 export type TrustLevel = "verified" | "scanned" | "community";
 export type ScanStatus = "clean" | "warn" | "blocked";
 export type Severity = "info" | "warning" | "critical";
-export type ViewId = "catalog" | "installed" | "updates" | "profiles" | "sources" | "activity" | "settings";
+export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "activity" | "settings";
 
 export interface FileEntry {
   path: string;

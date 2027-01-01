@@ -2,7 +2,7 @@
 
 Настольное приложение для Windows 10/11, которое помогает находить, безопасно устанавливать и обновлять навыки (Agent Skills) для [OpenCode](https://opencode.ai).
 
-![version](https://img.shields.io/badge/version-0.1.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
+![version](https://img.shields.io/badge/version-0.2.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
 
 ![OpenCode Skills Manager](docs/screenshot.png)
 
@@ -11,13 +11,15 @@
 Скачайте установщик из раздела [Releases](https://github.com/dengi4254-stack/opencode-skills-manager/releases/latest):
 
 ```text
-OpenCode.Skills.Manager_0.1.0_x64-setup.exe
+OpenCode.Skills.Manager_0.2.0_x64-setup.exe
 ```
 
 Установщик NSIS не требует прав администратора и ставит приложение в профиль пользователя. После установки запустите **OpenCode Skills Manager** из меню «Пуск».
 
 ## Возможности
 
+- **Все описания на русском** — для каждого из 1 501 уникального навыка сгенерировано русское описание (`catalog/translations.json`, поле `summary_ru` в каталоге). Оригинальное описание сохраняется рядом в карточке навыка.
+- **Список навыков для OpenCode** — вкладка «Список» с поиском, фильтрами и выбором нужных навыков: установка выбранных одной кнопкой или сохранение файла `OPENCODE_SKILLS.md` для передачи новому OpenCode. Готовый файл также лежит в корне репозитория и в `catalog-dist/`.
 - **Широкий каталог** — 36 публичных GitHub-источников, 1 678 записей / 1 501 уникальный навык, 14 категорий. Каталог собирается по закреплённым коммитам и подписывается Ed25519.
 - **Уровни доверия** — «Проверен», «Просканирован», «Сообщество». По умолчанию показываются все, фильтр доступен в каталоге.
 - **Безопасная установка** — SHA-256 каждого файла, повторное сканирование перед установкой, атомарная замена, резервная копия и откат при ошибке. Скрипты навыков никогда не запускаются.
@@ -38,11 +40,12 @@ OpenCode.Skills.Manager_0.1.0_x64-setup.exe
 ```text
 crates/core/       Rust-ядро: парсер SKILL.md, манифест, сканер, установщик, состояние, генератор промпта
 crates/indexer/    Индексор каталога и локальная индексация пользовательских источников
-catalog/           sources.json, overrides.json, signing-key.local (не коммитится)
-catalog-dist/      Собранный и подписанный каталог (catalog.json, latest.json, catalog.json.sig)
+catalog/           sources.json, overrides.json, translations.json, signing-key.local (не коммитится)
+catalog-dist/      Собранный и подписанный каталог + OPENCODE_SKILLS.md + opencode-skills.json
+OPENCODE_SKILLS.md Полный русский список навыков для передачи новому OpenCode
 apps/desktop/      Tauri 2 + React + TypeScript интерфейс
 .github/workflows  CI, пересборка каталога, релиз Windows
-scripts/           Вспомогательные скрипты (анализ каталога, мок-каталог)
+scripts/           translate_catalog.py, build_skills_docs.py, анализ каталога, мок-каталог
 designs/           Три исходных дизайн-макета
 ```
 
@@ -91,12 +94,27 @@ npm run tauri build
 cargo run -p ocsm-indexer -- build `
   --sources catalog/sources.json `
   --overrides catalog/overrides.json `
+  --translations catalog/translations.json `
   --out catalog-dist `
   --cache .catalog-cache
 
 $env:CATALOG_SIGNING_KEY = (Get-Content catalog/signing-key.local | Where-Object { $_ -like 'PRIVATE_KEY=*' }) -replace '^PRIVATE_KEY=',''
 cargo run -p ocsm-indexer -- sign --file catalog-dist/catalog.json --out catalog-dist/catalog.json.sig
+
+# русские списки навыков
+python scripts/build_skills_docs.py --catalog catalog-dist/catalog.json --md OPENCODE_SKILLS.md --json-out catalog-dist/opencode-skills.json
 ```
+
+### Переводы описаний
+
+`catalog/translations.json` содержит русские описания для всех уникальных ID. Скрипт `scripts/translate_catalog.py` переводит только отсутствующие описания (можно запускать повторно после обновления источников):
+
+```powershell
+python scripts/translate_catalog.py
+python scripts/build_skills_docs.py --catalog catalog-dist/catalog.json --md OPENCODE_SKILLS.md --json-out catalog-dist/opencode-skills.json
+```
+
+Indexer применяет переводы при сборке (`--translations catalog/translations.json`); `catalog/overrides.json` может переопределить отдельные описания и категории вручную.
 
 Ключ подписи в репозиторий не коммитится (`catalog/signing-key.local`, `*.local` в `.gitignore`). В GitHub Actions он хранится в секрете `CATALOG_SIGNING_KEY`. Публичный ключ зашит в приложение (`apps/desktop/src-tauri/src/lib.rs`, `CATALOG_PUBLIC_KEY_B64`).
 
