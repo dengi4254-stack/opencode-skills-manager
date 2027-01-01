@@ -1,0 +1,27 @@
+# Rust / Node
+target/
+node_modules/
+dist/
+.vite/
+*.log
+
+# Local catalog build cache and secrets
+.catalog-cache/
+catalog/cache/
+catalog/signing-key.local
+*.local
+.env
+.env.*
+
+# Tauri
+apps/desktop/src-tauri/gen/
+apps/desktop/src-tauri/target/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test temp
+tmp/

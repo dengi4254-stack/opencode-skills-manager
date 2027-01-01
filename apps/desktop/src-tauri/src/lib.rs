@@ -1,0 +1,1465 @@
+use base64::Engine;
+use ed25519_dalek::{Signature, VerifyingKey};
+use ocsm_core::installer::state_key;
+use ocsm_core::model::{
+    Catalog, CatalogSource, CatalogStats, ScanFinding, Severity, SkillEntry, TrustLevel,
+};
+use ocsm_core::paths::{
+    global_skill_roots, global_skills_dir, opencode_cli_candidates, project_skill_roots,
+    resolve_global_config_dir,
+};
+use ocsm_core::prompt::{build_prompt_bundle, PromptBundle};
+use ocsm_core::{
+    check_installed_modifications, find_conflicts, install_skill as core_install, load_state,
+    uninstall_skill, InstallOptions, InstalledSkill, ModificationReport,
+};
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::State;
+
+const BUNDLED_CATALOG: &str = include_str!("../../../../catalog-dist/catalog.json");
+const BUNDLED_SIGNATURE: &str = include_str!("../../../../catalog-dist/catalog.json.sig");
+const CATALOG_PUBLIC_KEY_B64: &str = "8I3rtKn7M9DpyV3jzVrlwpxS91RB1C+HnkqY75F+Gmk=";
+
+// Filled after the public GitHub repository is created.
+const DEFAULT_CATALOG_BASE_URL: &str = "";
+const DEFAULT_REPO: &str = "";
+
+const MAX_FILE_DOWNLOAD: u64 = 12 * 1024 * 1024;
+const MAX_FILES_DOWNLOAD: usize = 350;
+
+#[derive(Clone)]
+struct Backend {
+    data_dir: PathBuf,
+    agent: ureq::Agent,
+}
+
+// ---------------------------------------------------------------------------
+// Serialized DTOs
+// ---------------------------------------------------------------------------
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct Settings {
+    #[serde(default)]
+    catalog_base_url: String,
+    #[serde(default)]
+    repo: String,
+    #[serde(default = "default_true")]
+    auto_refresh_catalog: bool,
+    #[serde(default = "default_true")]
+    show_community: bool,
+    #[serde(default)]
+    last_catalog_check: Option<String>,
+}
+
+fn default_true() -> bool {
+    true
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Settings {
+            catalog_base_url: DEFAULT_CATALOG_BASE_URL.to_string(),
+            repo: DEFAULT_REPO.to_string(),
+            auto_refresh_catalog: true,
+            show_community: true,
+            last_catalog_check: None,
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+#[serde(rename_all = "camelCase")]
+struct CustomState {
+    #[serde(default)]
+    sources: Vec<CustomSourceRecord>,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct CustomSourceRecord {
+    repo: String,
+    git_ref: String,
+    commit: String,
+    license: String,
+    updated_at: String,
+    skills: Vec<SkillEntry>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct CustomSourceMeta {
+    repo: String,
+    git_ref: String,
+    commit: String,
+    license: String,
+    updated_at: String,
+    skill_count: usize,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct CatalogPayload {
+    catalog: Catalog,
+    custom_sources: Vec<CustomSourceMeta>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct OpenCodeInfo {
+    detected: bool,
+    version: Option<String>,
+    cli_path: Option<String>,
+    config_dir: String,
+    skills_dir: String,
+    config_exists: bool,
+    skills_dir_exists: bool,
+    source: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct PathsInfo {
+    data_dir: String,
+    global_config_dir: String,
+    global_skills_dir: String,
+    backup_dir: String,
+    cache_dir: String,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct AppInfo {
+    version: String,
+    data_dir: String,
+    opencode: OpenCodeInfo,
+    paths: PathsInfo,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct InstalledView {
+    installed: InstalledSkill,
+    exists: bool,
+    modified: bool,
+    modification: ModificationReport,
+    update_available: bool,
+    primary_hash: Option<String>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct InstallPlan {
+    id: String,
+    display_name: String,
+    source_id: String,
+    commit: String,
+    scope: String,
+    target_dir: String,
+    target_exists: bool,
+    owned: bool,
+    modified: bool,
+    modification: ModificationReport,
+    conflicts: Vec<String>,
+    warnings: Vec<ScanFinding>,
+    requires_confirmation: bool,
+    trust: TrustLevel,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct InstallOutcome {
+    installed: InstalledSkill,
+    backup_dir: Option<String>,
+    target_dir: String,
+    warnings_accepted: bool,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct RemoveOutcome {
+    removed: bool,
+    backup_dir: Option<String>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct RefreshOutcome {
+    version: String,
+    entries: usize,
+    unique_ids: usize,
+    verified: usize,
+    scanned: usize,
+    community: usize,
+    signature_verified: bool,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct CustomSourceOutcome {
+    repo: String,
+    commit: String,
+    added: usize,
+    rejected: usize,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct ActivityEntry {
+    time: String,
+    kind: String,
+    message: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    skill_id: Option<String>,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct AppUpdateInfo {
+    available: bool,
+    current: String,
+    latest: Option<String>,
+    url: Option<String>,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+struct LatestFile {
+    version: String,
+    sha256: String,
+    size: u64,
+    catalog: String,
+    signature: String,
+}
+
+// ---------------------------------------------------------------------------
+// Low-level helpers
+// ---------------------------------------------------------------------------
+
+fn home_dir() -> PathBuf {
+    std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("C:/Users/Default"))
+}
+
+fn resolve_data_dir() -> PathBuf {
+    if let Some(v) = std::env::var_os("OCSM_DATA_DIR") {
+        if !v.is_empty() {
+            return PathBuf::from(v);
+        }
+    }
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        return PathBuf::from(local).join("OpenCodeSkillsManager");
+    }
+    home_dir().join(".local").join("share").join("OpenCodeSkillsManager")
+}
+
+fn now_iso() -> String {
+    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+}
+
+fn unix_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn sha256_hex(data: &[u8]) -> String {
+    let mut h = Sha256::new();
+    h.update(data);
+    hex::encode(h.finalize())
+}
+
+fn verify_signature(data: &[u8], signature_b64: &str, public_key_b64: &str) -> Result<(), String> {
+    let pk_bytes = base64::engine::general_purpose::STANDARD
+        .decode(public_key_b64.trim())
+        .map_err(|e| format!("некорректный публичный ключ каталога: {e}"))?;
+    let pk: [u8; 32] = pk_bytes
+        .try_into()
+        .map_err(|_| "публичный ключ каталога должен быть 32 байта".to_string())?;
+    let vk = VerifyingKey::from_bytes(&pk).map_err(|e| format!("ошибка публичного ключа: {e}"))?;
+    let sig_bytes = base64::engine::general_purpose::STANDARD
+        .decode(signature_b64.trim())
+        .map_err(|e| format!("некорректная подпись каталога: {e}"))?;
+    let sig_arr: [u8; 64] = sig_bytes
+        .try_into()
+        .map_err(|_| "подпись каталога должна быть 64 байта".to_string())?;
+    let sig = Signature::from_bytes(&sig_arr);
+    vk.verify_strict(data, &sig)
+        .map_err(|_| "подпись каталога недействительна".to_string())
+}
+
+fn fetch_bytes(agent: &ureq::Agent, url: &str, max_bytes: u64) -> Result<Vec<u8>, String> {
+    let resp = agent
+        .get(url)
+        .set("User-Agent", "ocsm-manager/0.1")
+        .call()
+        .map_err(|e| format!("не удалось скачать {url}: {e}"))?;
+    let mut buf = Vec::new();
+    resp.into_reader()
+        .take(max_bytes + 1)
+        .read_to_end(&mut buf)
+        .map_err(|e| format!("ошибка чтения {url}: {e}"))?;
+    if buf.len() as u64 > max_bytes {
+        return Err(format!("файл по адресу {url} превышает лимит {} МБ", max_bytes / 1024 / 1024));
+    }
+    Ok(buf)
+}
+
+fn fetch_text(agent: &ureq::Agent, url: &str, max_bytes: u64) -> Result<String, String> {
+    let bytes = fetch_bytes(agent, url, max_bytes)?;
+    String::from_utf8(bytes).map_err(|_| format!("файл {url} не является UTF-8"))
+}
+
+use std::io::Read;
+
+impl Backend {
+    fn new() -> Result<Self, String> {
+        verify_signature(
+            BUNDLED_CATALOG.as_bytes(),
+            BUNDLED_SIGNATURE,
+            CATALOG_PUBLIC_KEY_B64,
+        )
+        .map_err(|e| format!("встроенный каталог повреждён: {e}"))?;
+        let data_dir = resolve_data_dir();
+        fs::create_dir_all(&data_dir).map_err(|e| format!("не удалось создать {}: {e}", data_dir.display()))?;
+        fs::create_dir_all(data_dir.join("cache")).map_err(|e| e.to_string())?;
+        fs::create_dir_all(data_dir.join("backups")).map_err(|e| e.to_string())?;
+        fs::create_dir_all(data_dir.join("staging")).map_err(|e| e.to_string())?;
+        let cache_catalog = data_dir.join("cache").join("catalog.json");
+        if !cache_catalog.exists() {
+            fs::write(&cache_catalog, BUNDLED_CATALOG).map_err(|e| e.to_string())?;
+        }
+        let agent = ureq::AgentBuilder::new()
+            .timeout_read(std::time::Duration::from_secs(90))
+            .timeout_connect(std::time::Duration::from_secs(20))
+            .build();
+        Ok(Backend { data_dir, agent })
+    }
+
+    fn settings_path(&self) -> PathBuf {
+        self.data_dir.join("settings.json")
+    }
+
+    fn load_settings(&self) -> Settings {
+        let mut s: Settings = fs::read_to_string(self.settings_path())
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default();
+        if s.catalog_base_url.trim().is_empty() && !DEFAULT_CATALOG_BASE_URL.is_empty() {
+            s.catalog_base_url = DEFAULT_CATALOG_BASE_URL.to_string();
+        }
+        if s.repo.trim().is_empty() && !DEFAULT_REPO.is_empty() {
+            s.repo = DEFAULT_REPO.to_string();
+        }
+        s
+    }
+
+    fn save_settings_file(&self, s: &Settings) -> Result<(), String> {
+        let data = serde_json::to_vec_pretty(s).map_err(|e| e.to_string())?;
+        fs::write(self.settings_path(), data).map_err(|e| format!("не удалось сохранить настройки: {e}"))
+    }
+
+    fn load_main_catalog(&self) -> Result<Catalog, String> {
+        let cache = self.data_dir.join("cache").join("catalog.json");
+        let raw = fs::read_to_string(&cache).unwrap_or_else(|_| BUNDLED_CATALOG.to_string());
+        let cat: Catalog = serde_json::from_str(&raw)
+            .map_err(|e| format!("не удалось прочитать каталог: {e}"))?;
+        cat.validate_basic()?;
+        Ok(cat)
+    }
+
+    fn custom_state_path(&self) -> PathBuf {
+        self.data_dir.join("custom_sources.json")
+    }
+
+    fn load_custom(&self) -> CustomState {
+        fs::read_to_string(self.custom_state_path())
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default()
+    }
+
+    fn save_custom(&self, state: &CustomState) -> Result<(), String> {
+        let data = serde_json::to_vec_pretty(state).map_err(|e| e.to_string())?;
+        fs::write(self.custom_state_path(), data).map_err(|e| format!("не удалось сохранить источники: {e}"))
+    }
+
+    fn merged_catalog(&self) -> Result<(Catalog, Vec<CustomSourceMeta>), String> {
+        let mut cat = self.load_main_catalog()?;
+        let custom = self.load_custom();
+        let mut metas = Vec::new();
+        for rec in &custom.sources {
+            for s in &rec.skills {
+                let mut copy = s.clone();
+                copy.source.source_id = format!("custom:{}", rec.repo);
+                copy.trust = TrustLevel::Community;
+                copy.source.trust = TrustLevel::Community;
+                copy.primary = false;
+                cat.skills.push(copy);
+            }
+            cat.sources.push(CatalogSource {
+                id: format!("custom:{}", rec.repo),
+                repo: rec.repo.clone(),
+                commit: rec.commit.clone(),
+                license: rec.license.clone(),
+                trust: TrustLevel::Community,
+                url: format!("https://github.com/{}", rec.repo),
+                skill_count: rec.skills.len(),
+            });
+            metas.push(CustomSourceMeta {
+                repo: rec.repo.clone(),
+                git_ref: rec.git_ref.clone(),
+                commit: rec.commit.clone(),
+                license: rec.license.clone(),
+                updated_at: rec.updated_at.clone(),
+                skill_count: rec.skills.len(),
+            });
+        }
+        // Guarantee exactly one primary variant per ID after merging custom sources.
+        let mut by_id: BTreeMap<String, Vec<usize>> = BTreeMap::new();
+        for (idx, s) in cat.skills.iter().enumerate() {
+            by_id.entry(s.id.clone()).or_default().push(idx);
+        }
+        for (_id, idxs) in by_id {
+            let primary_idx = idxs
+                .iter()
+                .copied()
+                .filter(|&i| cat.skills[i].primary)
+                .min_by_key(|&i| (cat.skills[i].trust.rank(), i))
+                .or_else(|| idxs.iter().copied().min_by_key(|&i| (cat.skills[i].trust.rank(), i)));
+            for i in idxs {
+                cat.skills[i].primary = Some(i) == primary_idx;
+            }
+        }
+        cat.skills.sort_by(|a, b| {
+            let ra = ocsm_core::categories()
+                .iter()
+                .position(|c| c.id == a.category)
+                .unwrap_or(usize::MAX);
+            let rb = ocsm_core::categories()
+                .iter()
+                .position(|c| c.id == b.category)
+                .unwrap_or(usize::MAX);
+            ra.cmp(&rb)
+                .then(a.id.cmp(&b.id))
+                .then((!a.primary).cmp(&(!b.primary)))
+                .then(a.trust.rank().cmp(&b.trust.rank()))
+        });
+        cat.stats = recompute_stats(&cat);
+        Ok((cat, metas))
+    }
+
+    fn find_entry(&self, id: &str, source_id: &str, commit: &str) -> Result<SkillEntry, String> {
+        let (cat, _) = self.merged_catalog()?;
+        cat.skills
+            .into_iter()
+            .find(|s| s.id == id && s.source.source_id == source_id && s.source.commit == commit)
+            .ok_or_else(|| "навык не найден в актуальном каталоге (обновите каталог)".to_string())
+    }
+
+    fn target_info(&self, scope: &str, project_path: Option<&str>) -> Result<(PathBuf, Option<PathBuf>, Vec<PathBuf>), String> {
+        let home = home_dir();
+        let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+        let occ = std::env::var("OPENCODE_CONFIG_DIR").ok();
+        let config_dir = resolve_global_config_dir(&home, xdg.as_deref(), occ.as_deref());
+        let global_root = global_skills_dir(&config_dir);
+        let global_roots = global_skill_roots(&home, &config_dir);
+        if scope == "project" {
+            let pp = project_path
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or_else(|| "не выбрана папка проекта".to_string())?;
+            let project = PathBuf::from(pp);
+            if !project.is_dir() {
+                return Err(format!("папка проекта не найдена: {}", project.display()));
+            }
+            let proots = project_skill_roots(&project);
+            let target = proots[0].clone();
+            let mut conflict_roots: Vec<PathBuf> = proots.into_iter().skip(1).collect();
+            conflict_roots.extend(global_roots);
+            Ok((target, Some(project), conflict_roots))
+        } else {
+            let mut conflict_roots = global_roots;
+            if !conflict_roots.is_empty() {
+                conflict_roots.remove(0);
+            }
+            Ok((global_root, None, conflict_roots))
+        }
+    }
+
+    fn backup_dir(&self) -> PathBuf {
+        self.data_dir.join("backups")
+    }
+
+    fn state_path(&self) -> PathBuf {
+        self.data_dir.join("state.json")
+    }
+
+    fn load_activity(&self) -> Vec<ActivityEntry> {
+        fs::read_to_string(self.data_dir.join("activity.json"))
+            .ok()
+            .and_then(|raw| serde_json::from_str(&raw).ok())
+            .unwrap_or_default()
+    }
+
+    fn add_activity(&self, kind: &str, message: &str, skill_id: Option<&str>) {
+        let mut list = self.load_activity();
+        list.push(ActivityEntry {
+            time: now_iso(),
+            kind: kind.to_string(),
+            message: message.to_string(),
+            skill_id: skill_id.map(|s| s.to_string()),
+        });
+        let len = list.len();
+        if len > 200 {
+            list.drain(0..len - 200);
+        }
+        if let Ok(data) = serde_json::to_vec_pretty(&list) {
+            let _ = fs::write(self.data_dir.join("activity.json"), data);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // Commands implementation (sync)
+    // -----------------------------------------------------------------------
+
+    fn app_info(&self) -> AppInfo {
+        let opencode = detect_opencode_info();
+        let config_dir = PathBuf::from(&opencode.config_dir);
+        let skills_dir = PathBuf::from(&opencode.skills_dir);
+        AppInfo {
+            version: env!("CARGO_PKG_VERSION").to_string(),
+            data_dir: self.data_dir.to_string_lossy().to_string(),
+            opencode,
+            paths: PathsInfo {
+                data_dir: self.data_dir.to_string_lossy().to_string(),
+                global_config_dir: config_dir.to_string_lossy().to_string(),
+                global_skills_dir: skills_dir.to_string_lossy().to_string(),
+                backup_dir: self.backup_dir().to_string_lossy().to_string(),
+                cache_dir: self.data_dir.join("cache").to_string_lossy().to_string(),
+            },
+        }
+    }
+
+    fn catalog_payload(&self) -> Result<CatalogPayload, String> {
+        let (catalog, custom_sources) = self.merged_catalog()?;
+        Ok(CatalogPayload {
+            catalog,
+            custom_sources,
+        })
+    }
+
+    fn installed_views(&self) -> Result<Vec<InstalledView>, String> {
+        let state = load_state(&self.state_path()).map_err(|e| e.to_string())?;
+        let (cat, _) = self.merged_catalog()?;
+        let mut out = Vec::new();
+        for inst in state.installs.values() {
+            let target = PathBuf::from(&inst.target_dir);
+            let report = check_installed_modifications(&target, inst);
+            let primary = cat.primary_for(&inst.id);
+            let update_available = primary
+                .map(|p| p.manifest_hash != inst.manifest_hash)
+                .unwrap_or(false);
+            out.push(InstalledView {
+                installed: inst.clone(),
+                exists: target.exists(),
+                modified: report.modified,
+                modification: report,
+                update_available,
+                primary_hash: primary.map(|p| p.manifest_hash.clone()),
+            });
+        }
+        out.sort_by(|a, b| a.installed.id.cmp(&b.installed.id));
+        Ok(out)
+    }
+
+    fn plan_install_sync(
+        &self,
+        id: &str,
+        source_id: &str,
+        commit: &str,
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<InstallPlan, String> {
+        let entry = self.find_entry(id, source_id, commit)?;
+        let (root, _project, conflict_roots) = self.target_info(scope, project_path)?;
+        let target = root.join(&entry.id);
+        let state = load_state(&self.state_path()).map_err(|e| e.to_string())?;
+        let key = state_key(&target);
+        let owned = state.installs.contains_key(&key);
+        let target_exists = target.exists();
+        let modification = if let Some(inst) = state.installs.get(&key) {
+            if target_exists {
+                check_installed_modifications(&target, inst)
+            } else {
+                ModificationReport::default()
+            }
+        } else {
+            ModificationReport::default()
+        };
+        let mut conflicts: Vec<String> = find_conflicts(&entry.id, &conflict_roots)
+            .into_iter()
+            .map(|p| p.to_string_lossy().to_string())
+            .collect();
+        for c in &conflict_roots {
+            let p = c.join(&entry.id);
+            if p.exists() && !conflicts.contains(&p.to_string_lossy().to_string()) {
+                conflicts.push(p.to_string_lossy().to_string());
+            }
+        }
+        let warnings: Vec<ScanFinding> = entry
+            .scan
+            .findings
+            .iter()
+            .filter(|f| f.severity == Severity::Warning)
+            .cloned()
+            .collect();
+        let requires_confirmation = target_exists
+            || !conflicts.is_empty()
+            || !warnings.is_empty()
+            || entry.trust == TrustLevel::Community
+            || modification.modified;
+        Ok(InstallPlan {
+            id: entry.id.clone(),
+            display_name: entry.display_name.clone(),
+            source_id: entry.source.source_id.clone(),
+            commit: entry.source.commit.clone(),
+            scope: scope.to_string(),
+            target_dir: target.to_string_lossy().to_string(),
+            target_exists,
+            owned,
+            modified: modification.modified,
+            modification,
+            conflicts,
+            warnings,
+            requires_confirmation,
+            trust: entry.trust,
+        })
+    }
+
+    fn install_skill_sync(
+        &self,
+        id: &str,
+        source_id: &str,
+        commit: &str,
+        scope: &str,
+        project_path: Option<&str>,
+        accept_warnings: bool,
+        allow_external: bool,
+        allow_modified: bool,
+    ) -> Result<InstallOutcome, String> {
+        let entry = self.find_entry(id, source_id, commit)?;
+        if entry.files.len() > MAX_FILES_DOWNLOAD {
+            return Err(format!("слишком много файлов в навыке: {}", entry.files.len()));
+        }
+        let (root, project, conflict_roots) = self.target_info(scope, project_path)?;
+        let conflicts: Vec<String> = find_conflicts(&entry.id, &conflict_roots)
+            .into_iter()
+            .map(|p| p.to_string_lossy().to_string())
+            .collect();
+        if !conflicts.is_empty() && !allow_external {
+            return Err(format!(
+                "КОНФЛИКТ_ID: навык '{}' уже существует в другом месте: {}",
+                entry.id,
+                conflicts.join("; ")
+            ));
+        }
+
+        let staging = self
+            .data_dir
+            .join("staging")
+            .join(format!("{}-{}", entry.id, unix_nanos()));
+        fs::create_dir_all(&staging).map_err(|e| e.to_string())?;
+
+        let download_result = (|| -> Result<(), String> {
+            for f in &entry.files {
+                let url = ocsm_core::prompt::raw_file_url(&entry, &f.path);
+                let bytes = fetch_bytes(&self.agent, &url, MAX_FILE_DOWNLOAD)?;
+                if bytes.len() as u64 != f.size {
+                    return Err(format!(
+                        "размер файла {} не совпадает: ожидалось {}, получено {}",
+                        f.path,
+                        f.size,
+                        bytes.len()
+                    ));
+                }
+                if !sha256_hex(&bytes).eq_ignore_ascii_case(&f.sha256) {
+                    return Err(format!("SHA-256 файла {} не совпадает", f.path));
+                }
+                let dst = ocsm_core::util::safe_join(&staging, &f.path)?;
+                if let Some(parent) = dst.parent() {
+                    fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+                }
+                fs::write(&dst, bytes).map_err(|e| e.to_string())?;
+            }
+            Ok(())
+        })();
+
+        if let Err(e) = download_result {
+            let _ = fs::remove_dir_all(&staging);
+            return Err(e);
+        }
+
+        let options = InstallOptions {
+            accept_warnings,
+            allow_external,
+            allow_modified,
+            backup_dir: self.backup_dir(),
+            scope: scope.to_string(),
+            project_path: project.clone(),
+            now: now_iso(),
+        };
+        let result = core_install(
+            &entry,
+            &staging,
+            &root,
+            &self.state_path(),
+            &options,
+        );
+        let _ = fs::remove_dir_all(&staging);
+        match result {
+            Ok(res) => {
+                self.add_activity(
+                    "install",
+                    &format!(
+                        "Установлен навык {} ({})",
+                        entry.id,
+                        if scope == "project" { "проект" } else { "глобально" }
+                    ),
+                    Some(&entry.id),
+                );
+                Ok(InstallOutcome {
+                    installed: res.installed,
+                    backup_dir: res.backup_dir.map(|p| p.to_string_lossy().to_string()),
+                    target_dir: res.target_dir.to_string_lossy().to_string(),
+                    warnings_accepted: accept_warnings,
+                })
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    fn uninstall_skill_sync(
+        &self,
+        id: &str,
+        scope: &str,
+        project_path: Option<&str>,
+        force: bool,
+    ) -> Result<RemoveOutcome, String> {
+        let (root, _project, _conflicts) = self.target_info(scope, project_path)?;
+        match uninstall_skill(&root, id, &self.state_path(), force, &self.backup_dir()) {
+            Ok(res) => {
+                if res.removed {
+                    self.add_activity("uninstall", &format!("Удалён навык {id} (резервная копия сохранена)"), Some(id));
+                }
+                Ok(RemoveOutcome {
+                    removed: res.removed,
+                    backup_dir: res.backup_dir.map(|p| p.to_string_lossy().to_string()),
+                })
+            }
+            Err(e) => Err(e.to_string()),
+        }
+    }
+
+    fn refresh_catalog_sync(&self) -> Result<RefreshOutcome, String> {
+        let mut settings = self.load_settings();
+        let base = settings.catalog_base_url.trim().trim_end_matches('/').to_string();
+        if base.is_empty() {
+            return Err("URL каталога не настроен. Укажите его в настройках приложения.".to_string());
+        }
+        let ts = unix_secs();
+        let latest_url = format!("{base}/latest.json?ts={ts}");
+        let latest_text = fetch_text(&self.agent, &latest_url, 1024 * 1024)?;
+        let latest: LatestFile = serde_json::from_str(&latest_text)
+            .map_err(|e| format!("некорректный latest.json: {e}"))?;
+        if latest.catalog.contains("..") || latest.catalog.contains('/') || latest.signature.contains("..") || latest.signature.contains('/') {
+            return Err("некорректные имена файлов в latest.json".to_string());
+        }
+        let catalog_url = format!("{base}/{}?ts={ts}", latest.catalog);
+        let catalog_bytes = fetch_bytes(&self.agent, &catalog_url, 64 * 1024 * 1024)?;
+        if catalog_bytes.len() as u64 != latest.size {
+            return Err(format!(
+                "размер каталога не совпадает: ожидалось {}, получено {}",
+                latest.size,
+                catalog_bytes.len()
+            ));
+        }
+        let actual_sha = sha256_hex(&catalog_bytes);
+        if !actual_sha.eq_ignore_ascii_case(&latest.sha256) {
+            return Err("SHA-256 каталога не совпадает с latest.json".to_string());
+        }
+        let sig_url = format!("{base}/{}?ts={ts}", latest.signature);
+        let sig_text = fetch_text(&self.agent, &sig_url, 4096)?;
+        verify_signature(&catalog_bytes, &sig_text, CATALOG_PUBLIC_KEY_B64)?;
+        let catalog: Catalog = serde_json::from_slice(&catalog_bytes)
+            .map_err(|e| format!("некорректный JSON каталога: {e}"))?;
+        catalog.validate_basic()?;
+        if catalog.version.trim().is_empty() {
+            return Err("каталог без версии".to_string());
+        }
+        if catalog.version != latest.version {
+            return Err(format!(
+                "версия каталога ({}) не совпадает с latest.json ({})",
+                catalog.version, latest.version
+            ));
+        }
+        let cache = self.data_dir.join("cache");
+        fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+        let tmp = cache.join(format!("catalog.json.tmp-{}", unix_nanos()));
+        fs::write(&tmp, &catalog_bytes).map_err(|e| e.to_string())?;
+        let dest = cache.join("catalog.json");
+        if dest.exists() {
+            let _ = fs::remove_file(&dest);
+        }
+        fs::rename(&tmp, &dest).map_err(|e| format!("не удалось сохранить каталог: {e}"))?;
+        fs::write(cache.join("catalog.json.sig"), sig_text.trim()).map_err(|e| e.to_string())?;
+        settings.last_catalog_check = Some(now_iso());
+        self.save_settings_file(&settings)?;
+        self.add_activity(
+            "catalog",
+            &format!(
+                "Каталог обновлён до версии {}: {} навыков",
+                catalog.version, catalog.stats.entries
+            ),
+            None,
+        );
+        Ok(RefreshOutcome {
+            version: catalog.version,
+            entries: catalog.stats.entries,
+            unique_ids: catalog.stats.unique_ids,
+            verified: catalog.stats.verified,
+            scanned: catalog.stats.scanned,
+            community: catalog.stats.community,
+            signature_verified: true,
+        })
+    }
+
+    fn add_custom_source_sync(&self, repo: &str, git_ref: &str) -> Result<CustomSourceOutcome, String> {
+        let repo_norm = ocsm_indexer::normalize_repo(repo).map_err(|e| e.to_string())?;
+        let git_ref_clean = if git_ref.trim().is_empty() { "HEAD" } else { git_ref.trim() };
+        let cache_dir = self.data_dir.join("custom-cache");
+        fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
+        let res = ocsm_indexer::index_github_source(&repo_norm, git_ref_clean, &cache_dir)
+            .map_err(|e| format!("{e:#}"))?;
+        let mut state = self.load_custom();
+        let record = CustomSourceRecord {
+            repo: res.repo.clone(),
+            git_ref: git_ref_clean.to_string(),
+            commit: res.commit.clone(),
+            license: res.license.clone(),
+            updated_at: now_iso(),
+            skills: res.skills.clone(),
+        };
+        if let Some(pos) = state.sources.iter().position(|s| s.repo == res.repo) {
+            state.sources[pos] = record;
+        } else {
+            state.sources.push(record);
+        }
+        self.save_custom(&state)?;
+        self.add_activity(
+            "source",
+            &format!("Добавлен источник {}: {} навыков", res.repo, res.skills.len()),
+            None,
+        );
+        Ok(CustomSourceOutcome {
+            repo: res.repo,
+            commit: res.commit,
+            added: res.skills.len(),
+            rejected: res.rejected,
+        })
+    }
+
+    fn remove_custom_source_sync(&self, repo: &str) -> Result<(), String> {
+        let repo_norm = ocsm_indexer::normalize_repo(repo).map_err(|e| e.to_string())?;
+        let mut state = self.load_custom();
+        let before = state.sources.len();
+        state.sources.retain(|s| s.repo != repo_norm);
+        if state.sources.len() == before {
+            return Err(format!("источник {repo_norm} не найден"));
+        }
+        self.save_custom(&state)?;
+        self.add_activity("source", &format!("Удалён источник {repo_norm}"), None);
+        Ok(())
+    }
+
+    fn refresh_custom_sources_sync(&self) -> Result<Vec<CustomSourceOutcome>, String> {
+        let mut state = self.load_custom();
+        let cache_dir = self.data_dir.join("custom-cache");
+        fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
+        let mut outcomes = Vec::new();
+        for rec in &mut state.sources {
+            let res = ocsm_indexer::index_github_source(&rec.repo, &rec.git_ref, &cache_dir)
+                .map_err(|e| format!("{}: {e:#}", rec.repo))?;
+            rec.commit = res.commit.clone();
+            rec.license = res.license.clone();
+            rec.updated_at = now_iso();
+            rec.skills = res.skills.clone();
+            outcomes.push(CustomSourceOutcome {
+                repo: res.repo,
+                commit: res.commit,
+                added: res.skills.len(),
+                rejected: res.rejected,
+            });
+        }
+        self.save_custom(&state)?;
+        Ok(outcomes)
+    }
+
+    fn export_prompt_sync(
+        &self,
+        ids: &[String],
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<PromptBundle, String> {
+        if ids.is_empty() {
+            return Err("не выбрано ни одного навыка".to_string());
+        }
+        let (cat, _) = self.merged_catalog()?;
+        let mut entries = Vec::new();
+        let mut missing = Vec::new();
+        for id in ids {
+            match cat.primary_for(id) {
+                Some(e) => entries.push(e.clone()),
+                None => missing.push(id.clone()),
+            }
+        }
+        if !missing.is_empty() {
+            return Err(format!("навыки не найдены в каталоге: {}", missing.join(", ")));
+        }
+        Ok(build_prompt_bundle(&entries, scope, project_path, &now_iso()))
+    }
+
+    fn check_app_update_sync(&self) -> Result<AppUpdateInfo, String> {
+        let settings = self.load_settings();
+        let repo = settings.repo.trim().trim_end_matches('/').to_string();
+        if repo.is_empty() {
+            return Ok(AppUpdateInfo {
+                available: false,
+                current: env!("CARGO_PKG_VERSION").to_string(),
+                latest: None,
+                url: None,
+            });
+        }
+        let url = format!("https://api.github.com/repos/{repo}/releases/latest");
+        let resp = self
+            .agent
+            .get(&url)
+            .set("User-Agent", "ocsm-manager/0.1")
+            .set("Accept", "application/vnd.github+json")
+            .call();
+        let resp = match resp {
+            Ok(r) => r,
+            Err(ureq::Error::Status(404, _)) => {
+                return Ok(AppUpdateInfo {
+                    available: false,
+                    current: env!("CARGO_PKG_VERSION").to_string(),
+                    latest: None,
+                    url: None,
+                })
+            }
+            Err(e) => return Err(format!("не удалось проверить обновления: {e}")),
+        };
+        let mut text = String::new();
+        resp.into_reader()
+            .take(1024 * 1024)
+            .read_to_string(&mut text)
+            .map_err(|e| e.to_string())?;
+        let v: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+        let latest = v
+            .get("tag_name")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .trim_start_matches('v')
+            .to_string();
+        let html = v.get("html_url").and_then(|x| x.as_str()).map(|s| s.to_string());
+        let current = env!("CARGO_PKG_VERSION").to_string();
+        let available = !latest.is_empty() && semver_greater(&latest, &current);
+        Ok(AppUpdateInfo {
+            available,
+            current,
+            latest: if latest.is_empty() { None } else { Some(latest) },
+            url: html,
+        })
+    }
+}
+
+fn recompute_stats(cat: &Catalog) -> CatalogStats {
+    let unique = cat
+        .skills
+        .iter()
+        .map(|s| s.id.as_str())
+        .collect::<BTreeSet<_>>()
+        .len();
+    CatalogStats {
+        entries: cat.skills.len(),
+        unique_ids: unique,
+        verified: cat.skills.iter().filter(|s| s.trust == TrustLevel::Verified).count(),
+        scanned: cat.skills.iter().filter(|s| s.trust == TrustLevel::Scanned).count(),
+        community: cat.skills.iter().filter(|s| s.trust == TrustLevel::Community).count(),
+        ..cat.stats.clone()
+    }
+}
+
+fn semver_greater(candidate: &str, current: &str) -> bool {
+    let parse = |s: &str| -> Vec<u64> {
+        s.split(|c: char| !c.is_ascii_digit())
+            .filter(|p| !p.is_empty())
+            .take(3)
+            .filter_map(|p| p.parse::<u64>().ok())
+            .collect()
+    };
+    let a = parse(candidate);
+    let b = parse(current);
+    for i in 0..3 {
+        let x = *a.get(i).unwrap_or(&0);
+        let y = *b.get(i).unwrap_or(&0);
+        if x != y {
+            return x > y;
+        }
+    }
+    false
+}
+
+fn probe_opencode_version(path: &Path) -> Option<String> {
+    let file_name = path.file_name()?.to_string_lossy().to_ascii_lowercase();
+    let output = if cfg!(windows) && (file_name.ends_with(".cmd") || file_name.ends_with(".bat")) {
+        Command::new("cmd")
+            .args(["/C", &format!("\"{}\" --version", path.display())])
+            .output()
+            .ok()?
+    } else {
+        Command::new(path).arg("--version").output().ok()?
+    };
+    if !output.status.success() {
+        // Desktop distribution ships opencode-cli.version next to the binary.
+        if let Some(parent) = path.parent() {
+            if let Ok(v) = fs::read_to_string(parent.join("opencode-cli.version")) {
+                let v = v.trim();
+                if !v.is_empty() {
+                    return Some(format!("opencode v{v}"));
+                }
+            }
+        }
+        return None;
+    }
+    let text = String::from_utf8_lossy(&output.stdout);
+    text.lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .map(|l| l.to_string())
+}
+
+fn detect_opencode_info() -> OpenCodeInfo {
+    let home = home_dir();
+    let xdg = std::env::var("XDG_CONFIG_HOME").ok();
+    let occ = std::env::var("OPENCODE_CONFIG_DIR").ok();
+    let config_dir = resolve_global_config_dir(&home, xdg.as_deref(), occ.as_deref());
+    let skills_dir = global_skills_dir(&config_dir);
+
+    let mut cli_path: Option<PathBuf> = None;
+    let mut source = "none".to_string();
+    let where_out = if cfg!(windows) {
+        Command::new("where").arg("opencode").output()
+    } else {
+        Command::new("which").arg("opencode").output()
+    };
+    if let Ok(out) = where_out {
+        if out.status.success() {
+            if let Some(line) = String::from_utf8_lossy(&out.stdout).lines().next() {
+                let p = PathBuf::from(line.trim());
+                if p.exists() {
+                    cli_path = Some(p);
+                    source = "path".into();
+                }
+            }
+        }
+    }
+    if cli_path.is_none() {
+        let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from);
+        for cand in opencode_cli_candidates(&home, local.as_deref()) {
+            if cand.exists() {
+                source = "desktop".into();
+                cli_path = Some(cand);
+                break;
+            }
+        }
+    }
+    let version = cli_path.as_ref().and_then(|p| probe_opencode_version(p));
+    let config_exists = config_dir.join("opencode.json").exists()
+        || config_dir.join("opencode.jsonc").exists();
+    OpenCodeInfo {
+        detected: cli_path.is_some() || config_dir.exists(),
+        version,
+        cli_path: cli_path.map(|p| p.to_string_lossy().to_string()),
+        config_dir: config_dir.to_string_lossy().to_string(),
+        skills_dir: skills_dir.to_string_lossy().to_string(),
+        config_exists,
+        skills_dir_exists: skills_dir.exists(),
+        source,
+    }
+}
+
+fn unix_nanos() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0)
+}
+
+// ---------------------------------------------------------------------------
+// Tauri commands
+// ---------------------------------------------------------------------------
+
+#[tauri::command]
+fn get_app_info(backend: State<'_, Backend>) -> Result<AppInfo, String> {
+    Ok(backend.app_info())
+}
+
+#[tauri::command]
+fn get_catalog(backend: State<'_, Backend>) -> Result<CatalogPayload, String> {
+    backend.catalog_payload()
+}
+
+#[tauri::command]
+fn get_installed(backend: State<'_, Backend>) -> Result<Vec<InstalledView>, String> {
+    backend.installed_views()
+}
+
+#[tauri::command]
+fn get_settings(backend: State<'_, Backend>) -> Result<Settings, String> {
+    Ok(backend.load_settings())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn save_settings(backend: State<'_, Backend>, settings: Settings) -> Result<Settings, String> {
+    let mut current = backend.load_settings();
+    current.catalog_base_url = settings.catalog_base_url.trim().to_string();
+    current.repo = settings.repo.trim().to_string();
+    current.auto_refresh_catalog = settings.auto_refresh_catalog;
+    current.show_community = settings.show_community;
+    backend.save_settings_file(&current)?;
+    Ok(current)
+}
+
+#[tauri::command]
+fn get_activity(backend: State<'_, Backend>) -> Result<Vec<ActivityEntry>, String> {
+    Ok(backend.load_activity())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn plan_install(
+    backend: State<'_, Backend>,
+    id: String,
+    source_id: String,
+    commit: String,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<InstallPlan, String> {
+    backend.plan_install_sync(&id, &source_id, &commit, &scope, project_path.as_deref())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn install_skill(
+    backend: State<'_, Backend>,
+    id: String,
+    source_id: String,
+    commit: String,
+    scope: String,
+    project_path: Option<String>,
+    accept_warnings: bool,
+    allow_external: bool,
+    allow_modified: bool,
+) -> Result<InstallOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.install_skill_sync(
+            &id,
+            &source_id,
+            &commit,
+            &scope,
+            project_path.as_deref(),
+            accept_warnings,
+            allow_external,
+            allow_modified,
+        )
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка установки: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn uninstall_skill_cmd(
+    backend: State<'_, Backend>,
+    id: String,
+    scope: String,
+    project_path: Option<String>,
+    force: bool,
+) -> Result<RemoveOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.uninstall_skill_sync(&id, &scope, project_path.as_deref(), force)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка удаления: {e}"))?
+}
+
+#[tauri::command]
+async fn refresh_catalog(backend: State<'_, Backend>) -> Result<RefreshOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.refresh_catalog_sync())
+        .await
+        .map_err(|e| format!("внутренняя ошибка обновления каталога: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn add_custom_source(
+    backend: State<'_, Backend>,
+    repo: String,
+    git_ref: Option<String>,
+) -> Result<CustomSourceOutcome, String> {
+    let b = backend.inner().clone();
+    let git_ref = git_ref.unwrap_or_else(|| "HEAD".into());
+    tauri::async_runtime::spawn_blocking(move || b.add_custom_source_sync(&repo, &git_ref))
+        .await
+        .map_err(|e| format!("внутренняя ошибка индексации: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn remove_custom_source(backend: State<'_, Backend>, repo: String) -> Result<(), String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.remove_custom_source_sync(&repo))
+        .await
+        .map_err(|e| format!("внутренняя ошибка: {e}"))?
+}
+
+#[tauri::command]
+async fn refresh_custom_sources(backend: State<'_, Backend>) -> Result<Vec<CustomSourceOutcome>, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.refresh_custom_sources_sync())
+        .await
+        .map_err(|e| format!("внутренняя ошибка: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn build_prompt(
+    backend: State<'_, Backend>,
+    ids: Vec<String>,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<PromptBundle, String> {
+    backend.export_prompt_sync(&ids, &scope, project_path.as_deref())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn write_text_file(path: String, content: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    if let Some(parent) = p.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("не удалось создать папку: {e}"))?;
+    }
+    fs::write(&p, content).map_err(|e| format!("не удалось записать {}: {e}", p.display()))
+}
+
+#[tauri::command]
+async fn check_app_update(backend: State<'_, Backend>) -> Result<AppUpdateInfo, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.check_app_update_sync())
+        .await
+        .map_err(|e| format!("внутренняя ошибка: {e}"))?
+}
+
+#[tauri::command]
+fn open_folder(path: String) -> Result<(), String> {
+    let p = PathBuf::from(&path);
+    if !p.exists() {
+        return Err(format!("папка не найдена: {}", p.display()));
+    }
+    #[cfg(windows)]
+    {
+        Command::new("explorer")
+            .arg(&p)
+            .spawn()
+            .map_err(|e| format!("не удалось открыть проводник: {e}"))?;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        Command::new("open").arg(&p).spawn().map_err(|e| e.to_string())?;
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        Command::new("xdg-open").arg(&p).spawn().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// App entry
+// ---------------------------------------------------------------------------
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let backend = Backend::new().expect("не удалось инициализировать хранилище приложения");
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(backend)
+        .invoke_handler(tauri::generate_handler![
+            get_app_info,
+            get_catalog,
+            get_installed,
+            get_settings,
+            save_settings,
+            get_activity,
+            plan_install,
+            install_skill,
+            uninstall_skill_cmd,
+            refresh_catalog,
+            add_custom_source,
+            remove_custom_source,
+            refresh_custom_sources,
+            build_prompt,
+            write_text_file,
+            check_app_update,
+            open_folder
+        ])
+        .run(tauri::generate_context!())
+        .expect("ошибка запуска OpenCode Skills Manager");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bundled_catalog_signature_is_valid() {
+        verify_signature(
+            BUNDLED_CATALOG.as_bytes(),
+            BUNDLED_SIGNATURE,
+            CATALOG_PUBLIC_KEY_B64,
+        )
+        .expect("bundled catalog signature must verify");
+    }
+
+    #[test]
+    fn tampered_catalog_is_rejected() {
+        let mut data = BUNDLED_CATALOG.as_bytes().to_vec();
+        data.push(b' ');
+        assert!(verify_signature(&data, BUNDLED_SIGNATURE, CATALOG_PUBLIC_KEY_B64).is_err());
+    }
+
+    #[test]
+    fn semver_compare() {
+        assert!(semver_greater("0.2.0", "0.1.0"));
+        assert!(semver_greater("1.0.0", "0.9.9"));
+        assert!(!semver_greater("0.1.0", "0.1.0"));
+        assert!(!semver_greater("0.1.0", "0.2.0"));
+    }
+
+    /// Real network smoke test: downloads a small skill from the bundled catalog,
+    /// installs it into an isolated OpenCode config, verifies files and removes it.
+    /// Run with: cargo test --lib e2e_real_install -- --ignored --test-threads=1
+    #[test]
+    #[ignore = "network access required"]
+    fn e2e_real_install() {
+        use tempfile::tempdir;
+        let tmp = tempdir().unwrap();
+        let data = tmp.path().join("data");
+        let cfg = tmp.path().join("opencode-config");
+        let home = tmp.path().join("home");
+        fs::create_dir_all(&data).unwrap();
+        fs::create_dir_all(&cfg).unwrap();
+        fs::create_dir_all(&home).unwrap();
+
+        let keys = [
+            "OCSM_DATA_DIR",
+            "OPENCODE_CONFIG_DIR",
+            "USERPROFILE",
+            "HOME",
+            "XDG_CONFIG_HOME",
+        ];
+        let old: Vec<(&str, Option<std::ffi::OsString>)> =
+            keys.iter().map(|k| (*k, std::env::var_os(k))).collect();
+        std::env::set_var("OCSM_DATA_DIR", &data);
+        std::env::set_var("OPENCODE_CONFIG_DIR", &cfg);
+        std::env::set_var("USERPROFILE", &home);
+        std::env::set_var("HOME", &home);
+        std::env::remove_var("XDG_CONFIG_HOME");
+
+        let result = (|| -> Result<(), String> {
+            let backend = Backend::new()?;
+            let (cat, _) = backend.merged_catalog()?;
+            let entry = cat
+                .primary_for("brainstorming")
+                .cloned()
+                .ok_or_else(|| "brainstorming not found in bundled catalog".to_string())?;
+            let plan = backend.plan_install_sync(
+                &entry.id,
+                &entry.source.source_id,
+                &entry.source.commit,
+                "global",
+                None,
+            )?;
+            if plan.source_id.is_empty() || !plan.target_dir.ends_with("brainstorming") {
+                return Err(format!("unexpected plan: {:?}", plan.target_dir));
+            }
+            let out = backend.install_skill_sync(
+                &entry.id,
+                &entry.source.source_id,
+                &entry.source.commit,
+                "global",
+                None,
+                true,
+                false,
+                false,
+            )?;
+            let target = PathBuf::from(&out.target_dir);
+            if !target.join("SKILL.md").exists() {
+                return Err("SKILL.md was not installed".into());
+            }
+            for f in &out.installed.files {
+                if !target.join(&f.path).exists() {
+                    return Err(format!("missing installed file {}", f.path));
+                }
+            }
+            let views = backend.installed_views()?;
+            if views.len() != 1 || views[0].modified {
+                return Err(format!("unexpected installed views: {}", views.len()));
+            }
+            let plan2 = backend.plan_install_sync(
+                &entry.id,
+                &entry.source.source_id,
+                &entry.source.commit,
+                "global",
+                None,
+            )?;
+            if !(plan2.target_exists && plan2.owned) {
+                return Err("second plan should detect an owned installed skill".into());
+            }
+            let rem = backend.uninstall_skill_sync("brainstorming", "global", None, false)?;
+            if !rem.removed || target.exists() {
+                return Err("uninstall did not remove the skill".into());
+            }
+            let activity = backend.load_activity();
+            if activity.len() < 2 {
+                return Err("activity log was not written".into());
+            }
+            Ok(())
+        })();
+
+        for (k, v) in old {
+            match v {
+                Some(val) => std::env::set_var(k, val),
+                None => std::env::remove_var(k),
+            }
+        }
+        result.unwrap();
+    }
+}

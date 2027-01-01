@@ -1,0 +1,13 @@
+{
+  "version": "2027.01.01.1",
+  "generatedAt": "2027-01-01T11:40:25Z",
+  "sha256": "1cb8c7e3cc55a769877e1a8e90232fe8f153256b757fc5062c44a9485ae9fd2e",
+  "size": 3651402,
+  "entries": 1678,
+  "uniqueIds": 1501,
+  "verified": 494,
+  "scanned": 885,
+  "community": 299,
+  "catalog": "catalog.json",
+  "signature": "catalog.json.sig"
+}

@@ -1,0 +1,2552 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BadgeCheck,
+  Boxes,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Copy,
+  Download,
+  ExternalLink,
+  FileDown,
+  FileText,
+  FolderOpen,
+  Globe,
+  History,
+  Info,
+  Layers,
+  LoaderCircle,
+  Package,
+  Plus,
+  RefreshCw,
+  RotateCcw,
+  Save,
+  Search,
+  Settings as SettingsIcon,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  Trash2,
+  X,
+} from "lucide-react";
+import { api, copyText, isTauriApp, openExternal, pickDirectory, saveTextFile } from "./api";
+import { CategoryIcon } from "./icons";
+import { PROFILES, type ProfileDef } from "./profiles";
+import {
+  CATEGORIES,
+  categoryById,
+  entryKey,
+  formatBytes,
+  formatDate,
+  formatNumber,
+  formatShortDate,
+  trustLabel,
+  type ActivityEntry,
+  type AppInfo,
+  type AppUpdateInfo,
+  type Catalog,
+  type CatalogPayload,
+  type CustomSourceMeta,
+  type InstallPlan,
+  type InstalledSkill,
+  type InstalledView,
+  type PromptBundle,
+  type ScanFinding,
+  type Settings,
+  type SkillEntry,
+  type TrustLevel,
+  type ViewId,
+} from "./types";
+
+type ToastKind = "success" | "error" | "info";
+interface Toast {
+  id: number;
+  kind: ToastKind;
+  message: string;
+}
+
+interface InstallTarget {
+  id: string;
+  sourceId: string;
+  commit: string;
+  updateOf?: InstalledView;
+}
+
+interface ConfirmState {
+  title: string;
+  body: ReactNode;
+  confirmLabel: string;
+  danger?: boolean;
+  action: () => Promise<void>;
+}
+
+const PAGE_HINTS: Record<ViewId, string> = {
+  catalog: "Каталог навыков",
+  installed: "Установленные навыки",
+  updates: "Обновления",
+  profiles: "Наборы",
+  sources: "Источники",
+  activity: "Журнал",
+  settings: "Настройки",
+};
+
+function trustClass(t: TrustLevel): string {
+  return t;
+}
+
+function TrustBadge({ trust, small = false }: { trust: TrustLevel; small?: boolean }) {
+  const Icon = trust === "verified" ? ShieldCheck : Check;
+  return (
+    <span className={`badge ${trustClass(trust)}${small ? " small" : ""}`}>
+      <Icon size={small ? 10 : 11} strokeWidth={2.4} />
+      {trustLabel(trust)}
+    </span>
+  );
+}
+
+function trustRank(t: TrustLevel): number {
+  return t === "verified" ? 0 : t === "scanned" ? 1 : 2;
+}
+
+function Modal({
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  width = 640,
+  busy = false,
+}: {
+  title: string;
+  subtitle?: string;
+  onClose: () => void;
+  children: ReactNode;
+  footer?: ReactNode;
+  width?: number;
+  busy?: boolean;
+}) {
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [onClose, busy]);
+
+  return (
+    <div
+      className="modal-overlay"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !busy) onClose();
+      }}
+    >
+      <div className="modal" style={{ maxWidth: width }} role="dialog" aria-modal="true">
+        <div className="modal-head">
+          <div>
+            <h3>{title}</h3>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
+          <button className="icon-plain" onClick={onClose} disabled={busy} aria-label="Закрыть">
+            <X size={18} />
+          </button>
+        </div>
+        <div className="modal-body">{children}</div>
+        {footer && <div className="modal-foot">{footer}</div>}
+      </div>
+    </div>
+  );
+}
+
+function Toggle({
+  checked,
+  onChange,
+  label,
+  hint,
+}: {
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  label: string;
+  hint?: string;
+}) {
+  return (
+    <label className="toggle-row">
+      <span>
+        <b>{label}</b>
+        {hint && <small>{hint}</small>}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        className={`switch${checked ? " on" : ""}`}
+        onClick={() => onChange(!checked)}
+      >
+        <i />
+      </button>
+    </label>
+  );
+}
+
+function TrustMark({ trust }: { trust: TrustLevel }) {
+  const Icon = trust === "verified" ? ShieldCheck : trust === "scanned" ? Check : Info;
+  return (
+    <span className={`trust-mark ${trust}`}>
+      <Icon size={13} />
+      {trustLabel(trust)}
+    </span>
+  );
+}
+
+function EmptyState({
+  icon,
+  title,
+  text,
+  action,
+}: {
+  icon: ReactNode;
+  title: string;
+  text: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="empty-state">
+      <div className="empty-icon">{icon}</div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {action}
+    </div>
+  );
+}
+
+function riskNeeded(plan: InstallPlan | null): boolean {
+  if (!plan) return false;
+  return (
+    plan.warnings.length > 0 ||
+    plan.conflicts.length > 0 ||
+    plan.modified ||
+    (plan.targetExists && !plan.owned) ||
+    plan.trust === "community"
+  );
+}
+
+export default function App() {
+  const [appInfo, setAppInfo] = useState<AppInfo | null>(null);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [customSources, setCustomSources] = useState<CustomSourceMeta[]>([]);
+  const [installed, setInstalled] = useState<InstalledView[]>([]);
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [settings, setSettings] = useState<Settings | null>(null);
+  const [view, setView] = useState<ViewId>("catalog");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const toastSeq = useRef(0);
+  const pushToast = useCallback((kind: ToastKind, message: string) => {
+    const id = ++toastSeq.current;
+    setToasts((prev) => [...prev.slice(-3), { id, kind, message }]);
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, kind === "error" ? 7000 : 4500);
+  }, []);
+  const dismissToast = (id: number) => setToasts((prev) => prev.filter((t) => t.id !== id));
+
+  // Catalog browser controls
+  const [category, setCategory] = useState("all");
+  const [query, setQuery] = useState("");
+  const [trustFilter, setTrustFilter] = useState<"all" | TrustLevel>("all");
+  const [sortBy, setSortBy] = useState<"trust" | "name" | "size">("trust");
+  const [visibleCount, setVisibleCount] = useState(48);
+
+  // Drawer
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [drawerKey, setDrawerKey] = useState<string | null>(null);
+
+  // Install flow
+  const [installTarget, setInstallTarget] = useState<InstallTarget | null>(null);
+  const [installScope, setInstallScope] = useState<"global" | "project">("global");
+  const [installProject, setInstallProject] = useState("");
+  const [installPlan, setInstallPlan] = useState<InstallPlan | null>(null);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [planError, setPlanError] = useState<string | null>(null);
+  const [installBusy, setInstallBusy] = useState(false);
+  const [installError, setInstallError] = useState<string | null>(null);
+  const [confirmRisk, setConfirmRisk] = useState(false);
+
+  // Uninstall flow
+  const [uninstallTarget, setUninstallTarget] = useState<InstalledView | null>(null);
+  const [uninstallForce, setUninstallForce] = useState(false);
+  const [uninstallBusy, setUninstallBusy] = useState(false);
+
+  // Confirm dialog for batch actions
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+
+  // Prompt export
+  const [promptIds, setPromptIds] = useState<string[]>([]);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportScope, setExportScope] = useState<"global" | "project">("global");
+  const [exportProject, setExportProject] = useState("");
+  const [exportBundle, setExportBundle] = useState<PromptBundle | null>(null);
+  const [exportLoading, setExportLoading] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportTab, setExportTab] = useState<"prompt" | "manifest" | "powershell">("prompt");
+  const [copiedTab, setCopiedTab] = useState<string | null>(null);
+
+  // Sources
+  const [customRepo, setCustomRepo] = useState("");
+  const [customRef, setCustomRef] = useState("");
+  const [sourceBusy, setSourceBusy] = useState<string | null>(null);
+
+  // Operation flags
+  const [refreshing, setRefreshing] = useState(false);
+  const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const autoTried = useRef(false);
+
+  const reloadAfterChange = useCallback(async () => {
+    const [payload, inst, act, info, s] = await Promise.all([
+      api.getCatalog(),
+      api.getInstalled(),
+      api.getActivity(),
+      api.getAppInfo(),
+      api.getSettings(),
+    ]);
+    setCatalog(payload.catalog);
+    setCustomSources(payload.customSources);
+    setInstalled(inst);
+    setActivity(act);
+    setAppInfo(info);
+    setSettings(s);
+  }, []);
+
+  const loadAll = useCallback(async () => {
+    setLoading(true);
+    try {
+      const [info, payload, inst, act, s] = await Promise.all([
+        api.getAppInfo(),
+        api.getCatalog(),
+        api.getInstalled(),
+        api.getActivity(),
+        api.getSettings(),
+      ]);
+      setAppInfo(info);
+      setCatalog(payload.catalog);
+      setCustomSources(payload.customSources);
+      setInstalled(inst);
+      setActivity(act);
+      setSettings(s);
+      setLoadError(null);
+    } catch (e) {
+      setLoadError(String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  // ---- Derived catalog data -------------------------------------------------
+  const allSkills = catalog?.skills ?? [];
+  const groups = useMemo(() => {
+    const map = new Map<string, SkillEntry[]>();
+    for (const s of allSkills) {
+      const list = map.get(s.id) ?? [];
+      list.push(s);
+      map.set(s.id, list);
+    }
+    for (const list of map.values()) {
+      list.sort((a, b) => Number(b.primary) - Number(a.primary) || trustRank(a.trust) - trustRank(b.trust));
+    }
+    return map;
+  }, [allSkills]);
+
+  const uniqueById = useMemo(() => {
+    const map = new Map<string, SkillEntry>();
+    for (const [id, list] of groups) {
+      if (list.length) map.set(id, list.find((x) => x.primary) ?? list[0]);
+    }
+    return map;
+  }, [groups]);
+
+  const showCommunity = settings?.showCommunity ?? true;
+  const baseEntries = useMemo(() => {
+    const list = Array.from(uniqueById.values());
+    return showCommunity ? list : list.filter((e) => e.trust !== "community");
+  }, [uniqueById, showCommunity]);
+
+  const installedById = useMemo(() => {
+    const map = new Map<string, InstalledView>();
+    for (const v of installed) map.set(v.installed.id, v);
+    return map;
+  }, [installed]);
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: baseEntries.length };
+    for (const e of baseEntries) counts[e.category] = (counts[e.category] ?? 0) + 1;
+    return counts;
+  }, [baseEntries]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    let list = baseEntries.filter((e) => {
+      if (category !== "all" && e.category !== category) return false;
+      if (trustFilter !== "all" && e.trust !== trustFilter) return false;
+      if (!q) return true;
+      const haystack = [e.id, e.display_name, e.description, e.summary_ru ?? "", e.source.repo, ...e.tags]
+        .join(" ")
+        .toLowerCase();
+      return q.split(/\s+/).every((part) => haystack.includes(part));
+    });
+    list = [...list].sort((a, b) => {
+      if (sortBy === "name") return a.display_name.localeCompare(b.display_name, "ru");
+      if (sortBy === "size") return a.total_size - b.total_size;
+      return trustRank(a.trust) - trustRank(b.trust) || a.id.localeCompare(b.id);
+    });
+    return list;
+  }, [baseEntries, category, query, trustFilter, sortBy]);
+
+  useEffect(() => {
+    setVisibleCount(48);
+  }, [category, query, trustFilter, sortBy, showCommunity]);
+
+  const showFeatured = view === "catalog" && category === "all" && !query.trim() && trustFilter === "all";
+  const featured = showFeatured ? filtered.find((e) => e.id === "security-audit") : undefined;
+  const cardList = featured ? filtered.filter((e) => e.id !== featured.id) : filtered;
+  const visibleCards = cardList.slice(0, visibleCount);
+  const visibleFeatured = featured;
+  const shownCount = visibleCards.length + (visibleFeatured ? 1 : 0);
+
+  const updates = useMemo(() => installed.filter((v) => v.updateAvailable), [installed]);
+  const builtInSources = useMemo(
+    () => (catalog?.sources ?? []).filter((s) => !s.id.startsWith("custom:")),
+    [catalog],
+  );
+
+  const drawerList = selectedId ? groups.get(selectedId) ?? [] : [];
+  const drawerEntry =
+    drawerList.find((e) => entryKey(e) === drawerKey) ?? drawerList.find((e) => e.primary) ?? drawerList[0];
+
+  const openDrawer = (entry: SkillEntry) => {
+    setSelectedId(entry.id);
+    setDrawerKey(entryKey(entry));
+  };
+
+  const closeDrawer = () => {
+    setSelectedId(null);
+    setDrawerKey(null);
+  };
+
+  const togglePrompt = (id: string) => {
+    setPromptIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  };
+
+  // ---- Refresh catalog ------------------------------------------------------
+  const refreshCatalog = useCallback(
+    async (silent = false) => {
+      if (!silent) setRefreshing(true);
+      try {
+        const res = await api.refreshCatalog();
+        if (!silent) {
+          pushToast(
+            "success",
+            `Каталог обновлён: версия ${res.version}, ${formatNumber(res.entries)} навыков, подпись подтверждена`,
+          );
+        }
+        await reloadAfterChange();
+      } catch (e) {
+        if (!silent) pushToast("error", `Не удалось обновить каталог: ${String(e)}`);
+      } finally {
+        if (!silent) setRefreshing(false);
+      }
+    },
+    [pushToast, reloadAfterChange],
+  );
+
+  useEffect(() => {
+    if (!isTauriApp || autoTried.current || loading) return;
+    if (settings?.autoRefreshCatalog && settings.catalogBaseUrl.trim()) {
+      autoTried.current = true;
+      void refreshCatalog(true);
+    }
+  }, [loading, settings, refreshCatalog]);
+
+  // ---- Install flow ---------------------------------------------------------
+  const openInstall = (
+    id: string,
+    sourceId: string,
+    commit: string,
+    opts?: { updateOf?: InstalledView; scope?: "global" | "project"; projectPath?: string },
+  ) => {
+    setInstallTarget({ id, sourceId, commit, updateOf: opts?.updateOf });
+    setInstallScope(opts?.scope ?? "global");
+    setInstallProject(opts?.projectPath ?? "");
+    setInstallPlan(null);
+    setPlanError(null);
+    setInstallError(null);
+    setConfirmRisk(false);
+  };
+
+  useEffect(() => {
+    if (!installTarget) return;
+    if (installScope === "project" && !installProject.trim()) {
+      setInstallPlan(null);
+      setPlanError(null);
+      setPlanLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setPlanLoading(true);
+    setPlanError(null);
+    setInstallError(null);
+    setInstallPlan(null);
+    setConfirmRisk(false);
+    api
+      .planInstall({
+        id: installTarget.id,
+        source_id: installTarget.sourceId,
+        commit: installTarget.commit,
+        scope: installScope,
+        project_path: installScope === "project" ? installProject.trim() : null,
+      })
+      .then((plan) => {
+        if (!cancelled) setInstallPlan(plan);
+      })
+      .catch((e) => {
+        if (!cancelled) setPlanError(String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setPlanLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [installTarget, installScope, installProject]);
+
+  const pickInstallProject = async () => {
+    const dir = await pickDirectory("Выберите папку проекта");
+    if (dir) setInstallProject(dir);
+  };
+
+  const doInstall = async () => {
+    if (!installTarget || !installPlan) return;
+    if (riskNeeded(installPlan) && !confirmRisk) return;
+    setInstallBusy(true);
+    setInstallError(null);
+    try {
+      const allowExternal = installPlan.conflicts.length > 0 || (installPlan.targetExists && !installPlan.owned);
+      const outcome = await api.installSkill({
+        id: installTarget.id,
+        source_id: installTarget.sourceId,
+        commit: installTarget.commit,
+        scope: installScope,
+        project_path: installScope === "project" ? installProject.trim() : null,
+        accept_warnings: true,
+        allow_external: allowExternal,
+        allow_modified: installPlan.modified,
+      });
+      pushToast(
+        "success",
+        `${installTarget.updateOf ? "Обновлён" : "Установлен"} навык ${outcome.installed.id}${
+          outcome.backupDir ? " · резервная копия создана" : ""
+        }`,
+      );
+      setInstallTarget(null);
+      await reloadAfterChange();
+    } catch (e) {
+      setInstallError(String(e));
+    } finally {
+      setInstallBusy(false);
+    }
+  };
+
+  // ---- Uninstall & updates --------------------------------------------------
+  const requestUninstall = (v: InstalledView) => {
+    setUninstallTarget(v);
+    setUninstallForce(false);
+  };
+
+  const doUninstall = async () => {
+    if (!uninstallTarget) return;
+    if (uninstallTarget.modified && !uninstallForce) return;
+    setUninstallBusy(true);
+    try {
+      await api.uninstallSkill({
+        id: uninstallTarget.installed.id,
+        scope: uninstallTarget.installed.scope,
+        project_path: uninstallTarget.installed.project_path ?? null,
+        force: uninstallForce || uninstallTarget.modified,
+      });
+      pushToast("success", `Навык ${uninstallTarget.installed.id} удалён · резервная копия сохранена`);
+      setUninstallTarget(null);
+      await reloadAfterChange();
+    } catch (e) {
+      pushToast("error", `Не удалось удалить навык: ${String(e)}`);
+    } finally {
+      setUninstallBusy(false);
+    }
+  };
+
+  const startUpdate = (v: InstalledView) => {
+    const target = uniqueById.get(v.installed.id);
+    if (!target) {
+      pushToast("error", "Навык не найден в актуальном каталоге");
+      return;
+    }
+    openInstall(target.id, target.source.source_id, target.source.commit, {
+      updateOf: v,
+      scope: v.installed.scope === "project" ? "project" : "global",
+      projectPath: v.installed.project_path ?? "",
+    });
+  };
+
+  const updateAll = () => {
+    const targets = updates
+      .map((v) => ({ v, e: uniqueById.get(v.installed.id) }))
+      .filter((x): x is { v: InstalledView; e: SkillEntry } => !!x.e);
+    if (!targets.length) return;
+    const modifiedCount = targets.filter((x) => x.v.modified).length;
+    setConfirmState({
+      title: "Обновить все навыки?",
+      confirmLabel: `Обновить ${targets.length}`,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Будут обновлены: {targets.map((x) => x.e.id).join(", ")}. Перед заменой каждого навыка создаётся
+            резервная копия.
+          </p>
+          {modifiedCount > 0 && (
+            <div className="notice warning">
+              <AlertTriangle size={16} />
+              <span>
+                У {modifiedCount} навык(ов) изменены файлы. Автоматическое обновление остановится на них — обновите
+                вручную после подтверждения.
+              </span>
+            </div>
+          )}
+        </div>
+      ),
+      action: async () => {
+        let ok = 0;
+        const failed: string[] = [];
+        for (const { v, e } of targets) {
+          try {
+            await api.installSkill({
+              id: e.id,
+              source_id: e.source.source_id,
+              commit: e.source.commit,
+              scope: v.installed.scope === "project" ? "project" : "global",
+              project_path: v.installed.scope === "project" ? v.installed.project_path ?? null : null,
+              accept_warnings: true,
+              allow_external: false,
+              allow_modified: false,
+            });
+            ok += 1;
+          } catch (err) {
+            failed.push(`${e.id}: ${String(err)}`);
+          }
+        }
+        await reloadAfterChange();
+        pushToast(failed.length ? "info" : "success", `Обновлено ${ok} из ${targets.length}`);
+        if (failed.length) pushToast("error", failed.slice(0, 2).join(" · "));
+      },
+    });
+  };
+
+  // ---- Profiles -------------------------------------------------------------
+  const profileEntries = (p: ProfileDef): SkillEntry[] =>
+    p.skillIds.map((id) => uniqueById.get(id)).filter((e): e is SkillEntry => !!e);
+
+  const installProfile = (p: ProfileDef) => {
+    const entries = profileEntries(p);
+    if (!entries.length) {
+      pushToast("error", "Ни один навык набора не найден в каталоге");
+      return;
+    }
+    const warnings = entries.reduce((n, e) => n + e.scan.findings.filter((f) => f.severity === "warning").length, 0);
+    setConfirmState({
+      title: `Установить набор «${p.title}»?`,
+      confirmLabel: `Установить ${entries.length}`,
+      body: (
+        <div className="confirm-body">
+          <p>Навыки будут установлены глобально в OpenCode. Перед установкой каждого создаётся резервная копия.</p>
+          <div className="chip-list">
+            {entries.map((e) => (
+              <span className="tag" key={e.id}>
+                {e.id}
+              </span>
+            ))}
+          </div>
+          {warnings > 0 && (
+            <div className="notice warning">
+              <AlertTriangle size={16} />
+              <span>
+                В наборе {warnings} предупреждени(й) сканера. Навыки с предупреждениями будут установлены после
+                вашего подтверждения.
+              </span>
+            </div>
+          )}
+        </div>
+      ),
+      action: async () => {
+        let ok = 0;
+        const failed: string[] = [];
+        for (const e of entries) {
+          try {
+            await api.installSkill({
+              id: e.id,
+              source_id: e.source.source_id,
+              commit: e.source.commit,
+              scope: "global",
+              project_path: null,
+              accept_warnings: true,
+              allow_external: false,
+              allow_modified: false,
+            });
+            ok += 1;
+          } catch (err) {
+            failed.push(`${e.id}: ${String(err)}`);
+          }
+        }
+        await reloadAfterChange();
+        pushToast(failed.length ? "info" : "success", `Установлено ${ok} из ${entries.length}`);
+        if (failed.length) pushToast("error", failed.slice(0, 2).join(" · "));
+      },
+    });
+  };
+
+  // ---- Custom sources -------------------------------------------------------
+  const addCustomSource = async () => {
+    const repo = customRepo.trim();
+    if (!repo) {
+      pushToast("info", "Укажите репозиторий в формате owner/repo или ссылку GitHub");
+      return;
+    }
+    setSourceBusy("Индексируем репозиторий и сканируем навыки…");
+    try {
+      const res = await api.addCustomSource(repo, customRef.trim() || undefined);
+      pushToast("success", `Источник ${res.repo}: добавлено ${res.added} навыков (отклонено ${res.rejected})`);
+      setCustomRepo("");
+      setCustomRef("");
+      await reloadAfterChange();
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setSourceBusy(null);
+    }
+  };
+
+  const removeCustomSource = (repo: string) => {
+    setConfirmState({
+      title: "Удалить пользовательский источник?",
+      confirmLabel: "Удалить источник",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Навыки из <b>{repo}</b> исчезнут из каталога. Уже установленные навыки останутся в OpenCode.
+          </p>
+        </div>
+      ),
+      action: async () => {
+        await api.removeCustomSource(repo);
+        await reloadAfterChange();
+        pushToast("success", `Источник ${repo} удалён`);
+      },
+    });
+  };
+
+  const refreshCustom = async () => {
+    if (!customSources.length) {
+      pushToast("info", "Пользовательских источников пока нет");
+      return;
+    }
+    setSourceBusy("Обновляем пользовательские источники…");
+    try {
+      const res = await api.refreshCustomSources();
+      pushToast("success", `Обновлено источников: ${res.length}`);
+      await reloadAfterChange();
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setSourceBusy(null);
+    }
+  };
+
+  // ---- Export prompt --------------------------------------------------------
+  const openExport = () => {
+    if (!promptIds.length) {
+      pushToast("info", "Отметьте навыки значком «+» на карточках или в деталях навыка");
+      return;
+    }
+    setExportError(null);
+    setExportBundle(null);
+    setExportOpen(true);
+    setExportTab("prompt");
+  };
+
+  useEffect(() => {
+    if (!exportOpen) return;
+    if (!promptIds.length) {
+      setExportBundle(null);
+      return;
+    }
+    if (exportScope === "project" && !exportProject.trim()) {
+      setExportBundle(null);
+      setExportError(null);
+      return;
+    }
+    let cancelled = false;
+    setExportLoading(true);
+    setExportError(null);
+    api
+      .buildPrompt(promptIds, exportScope, exportScope === "project" ? exportProject.trim() : null)
+      .then((b) => {
+        if (!cancelled) setExportBundle(b);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setExportBundle(null);
+          setExportError(String(e));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setExportLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [exportOpen, promptIds, exportScope, exportProject]);
+
+  const exportContent = (): { text: string; filename: string } => {
+    if (!exportBundle) return { text: "", filename: "" };
+    if (exportTab === "manifest") return { text: exportBundle.manifest_json, filename: "manifest.json" };
+    if (exportTab === "powershell") return { text: exportBundle.powershell, filename: "install.ps1" };
+    return { text: exportBundle.prompt, filename: "open-code-install-prompt.md" };
+  };
+
+  const copyExport = async () => {
+    const { text } = exportContent();
+    if (!text) return;
+    const ok = await copyText(text);
+    if (ok) {
+      setCopiedTab(exportTab);
+      window.setTimeout(() => setCopiedTab(null), 1600);
+    } else {
+      pushToast("error", "Не удалось скопировать в буфер обмена");
+    }
+  };
+
+  const saveExport = async () => {
+    const { text, filename } = exportContent();
+    if (!text) return;
+    if (!isTauriApp) {
+      pushToast("info", "Сохранение файлов доступно в настольном приложении. В предпросмотре используйте копирование.");
+      return;
+    }
+    try {
+      const ok = await saveTextFile(filename, text);
+      if (ok) pushToast("success", `Файл сохранён: ${filename}`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const pickExportProject = async () => {
+    const dir = await pickDirectory("Выберите папку проекта");
+    if (dir) setExportProject(dir);
+  };
+
+  // ---- Settings & updates ---------------------------------------------------
+  const patchSettings = (patch: Partial<Settings>) => {
+    setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
+  };
+
+  const saveSettingsNow = async () => {
+    if (!settings) return;
+    try {
+      const saved = await api.saveSettings(settings);
+      setSettings(saved);
+      pushToast("success", "Настройки сохранены");
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const checkAppUpdate = async () => {
+    setUpdateBusy(true);
+    try {
+      const info = await api.checkAppUpdate();
+      setAppUpdate(info);
+      if (info.available) pushToast("info", `Доступна новая версия ${info.latest}`);
+      else pushToast("info", "У вас последняя версия приложения");
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setUpdateBusy(false);
+    }
+  };
+
+  const runConfirm = async () => {
+    if (!confirmState) return;
+    setConfirmBusy(true);
+    try {
+      await confirmState.action();
+      setConfirmState(null);
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setConfirmBusy(false);
+    }
+  };
+
+  // Lock body scroll while any modal/drawer is open
+  useEffect(() => {
+    const anyOpen = !!(selectedId || installTarget || uninstallTarget || exportOpen || confirmState);
+    document.body.style.overflow = anyOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [selectedId, installTarget, uninstallTarget, exportOpen, confirmState]);
+
+  if (loading && !catalog) {
+    return (
+      <div className="splash">
+        <div className="splash-mark">OC</div>
+        <LoaderCircle className="spin" size={22} />
+        <p>Загружаем каталог навыков…</p>
+      </div>
+    );
+  }
+
+  if (!catalog || !appInfo || !settings) {
+    return (
+      <div className="splash">
+        <div className="splash-mark">OC</div>
+        <h2>Не удалось запустить приложение</h2>
+        <p className="splash-error">{loadError ?? "Неизвестная ошибка"}</p>
+        <button className="btn dark" onClick={() => void loadAll()}>
+          <RotateCcw size={15} /> Повторить
+        </button>
+      </div>
+    );
+  }
+
+  const ocVersion = (appInfo.opencode.version ?? "не найден").replace(/^opencode\s+/i, "");
+  const totalUnique = baseEntries.length;
+  const selectedVariantKeys = drawerEntry ? entryKey(drawerEntry) : "";
+  const drawerInstalled = drawerEntry ? installedById.get(drawerEntry.id) : undefined;
+  const drawerIsCurrent = !!drawerInstalled && drawerEntry && drawerInstalled.installed.manifest_hash === drawerEntry.manifest_hash;
+  const anyBusy = refreshing || !!sourceBusy || installBusy || uninstallBusy || confirmBusy;
+
+  return (
+    <div className="app-shell">
+      {anyBusy && <div className="progress-line" />}
+      <header className="topbar">
+        <button className="brand" onClick={() => setView("catalog")}>
+          <div className="mark">OC</div>
+          <div>
+            <b>Skills Manager</b>
+            <small>OpenCode · каталог навыков</small>
+          </div>
+        </button>
+        <nav className="main">
+          <button className={view === "catalog" ? "active" : ""} onClick={() => setView("catalog")}>
+            Каталог <span className="n">{formatNumber(totalUnique)}</span>
+          </button>
+          <button className={view === "installed" ? "active" : ""} onClick={() => setView("installed")}>
+            Установленные <span className="n">{installed.length}</span>
+          </button>
+          <button className={view === "updates" ? "active" : ""} onClick={() => setView("updates")}>
+            Обновления {updates.length > 0 && <span className="n alert">{updates.length}</span>}
+          </button>
+          <button className={view === "profiles" ? "active" : ""} onClick={() => setView("profiles")}>
+            Наборы
+          </button>
+          <button className={view === "sources" ? "active" : ""} onClick={() => setView("sources")}>
+            Источники <span className="n">{builtInSources.length}</span>
+          </button>
+        </nav>
+        <div className="top-right">
+          <div className={`status${appInfo.opencode.detected ? "" : " off"}`} title={appInfo.opencode.skillsDir}>
+            <i />
+            {appInfo.opencode.detected ? `OpenCode ${ocVersion}` : "OpenCode не найден"} · глобально
+          </div>
+          <button
+            className={`icon-btn${view === "activity" ? " on" : ""}`}
+            title="Журнал действий"
+            onClick={() => setView("activity")}
+          >
+            <History size={16} />
+          </button>
+          <button
+            className={`icon-btn${view === "settings" ? " on" : ""}`}
+            title="Настройки"
+            onClick={() => setView("settings")}
+          >
+            <SettingsIcon size={16} />
+          </button>
+        </div>
+      </header>
+
+      {!appInfo.opencode.detected && (
+        <div className="banner warning">
+          <AlertTriangle size={15} />
+          <span>
+            OpenCode не обнаружен в PATH и стандартных местах установки. Установка навыков всё равно доступна — путь
+            можно проверить в настройках.
+          </span>
+        </div>
+      )}
+
+      <div className="wrap">
+        {view === "catalog" && (
+          <>
+            <section className="hero">
+              <div>
+                <div className="kicker">
+                  Каталог <span>· версия {catalog.version}</span>
+                </div>
+                <h1>
+                  Хорошие навыки.
+                  <br />
+                  <em>Без лишнего шума.</em>
+                </h1>
+                <p className="lead">
+                  Курируемая библиотека Agent Skills для OpenCode: проверяем структуру и безопасность, показываем
+                  источник и лицензию, устанавливаем с резервной копией.
+                </p>
+              </div>
+              <div className="hero-side">
+                <div className="hero-actions">
+                  <button className="btn dark" onClick={() => void refreshCatalog()} disabled={refreshing}>
+                    <RefreshCw size={15} className={refreshing ? "spin" : ""} />
+                    {refreshing ? "Обновляем…" : "Обновить каталог"}
+                  </button>
+                  <button className="btn accent" onClick={openExport}>
+                    <Sparkles size={15} />
+                    Экспорт промпта{promptIds.length > 0 ? ` · ${promptIds.length}` : ""}
+                  </button>
+                </div>
+                <div className="numbers">
+                  <div className="num">
+                    <b>{formatNumber(catalog.stats.entries)}</b>
+                    <span>навыков</span>
+                  </div>
+                  <div className="num">
+                    <b>{formatNumber(catalog.stats.verified)}</b>
+                    <span>проверено</span>
+                  </div>
+                  <div className="num">
+                    <b>{formatNumber(catalog.stats.unique_ids)}</b>
+                    <span>уникальных ID</span>
+                  </div>
+                  <div className="num">
+                    <b>{formatNumber(builtInSources.length)}</b>
+                    <span>источников</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div className="layout">
+              <aside className="cats">
+                <h4>Категории</h4>
+                <button className={category === "all" ? "active" : ""} onClick={() => setCategory("all")}>
+                  <i />
+                  Все навыки <span className="n">{formatNumber(categoryCounts.all ?? 0)}</span>
+                </button>
+                {CATEGORIES.filter((c) => c.id !== "all").map((c) => (
+                  <button key={c.id} className={category === c.id ? "active" : ""} onClick={() => setCategory(c.id)}>
+                    <i />
+                    {c.title} <span className="n">{formatNumber(categoryCounts[c.id] ?? 0)}</span>
+                  </button>
+                ))}
+                <div className="side-note">
+                  <b>Совет.</b> Для старта достаточно 4–6 навыков. Начните с набора «Уверенный старт» — остальные
+                  добавляйте по мере задач.
+                </div>
+              </aside>
+
+              <main className="catalog-main">
+                <div className="content-head">
+                  <div className="search">
+                    <Search size={15} />
+                    <input
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Найти навык, например «code review» или «презентации»…"
+                      aria-label="Поиск навыков"
+                    />
+                    {query && (
+                      <button className="clear-input" onClick={() => setQuery("")} aria-label="Очистить поиск">
+                        <X size={14} />
+                      </button>
+                    )}
+                  </div>
+                  <div className="filters">
+                    {(
+                      [
+                        ["all", "Все"],
+                        ["verified", "Проверенные"],
+                        ["scanned", "Скачанные"],
+                        ["community", "Сообщество"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        className={trustFilter === id ? "on" : ""}
+                        onClick={() => setTrustFilter(id)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="sort-wrap">
+                    <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Сортировка">
+                      <option value="trust">По доверию</option>
+                      <option value="name">По названию</option>
+                      <option value="size">По размеру</option>
+                    </select>
+                  </div>
+                </div>
+
+                {visibleFeatured && (
+                  <FeaturedCard
+                    entry={visibleFeatured}
+                    installed={installedById.get(visibleFeatured.id)}
+                    onOpen={() => openDrawer(visibleFeatured)}
+                    onInstall={() =>
+                      openInstall(visibleFeatured.id, visibleFeatured.source.source_id, visibleFeatured.source.commit)
+                    }
+                    promptSelected={promptIds.includes(visibleFeatured.id)}
+                    onTogglePrompt={() => togglePrompt(visibleFeatured.id)}
+                  />
+                )}
+
+                <div className="result-line">
+                  Найдено: <b>{formatNumber(filtered.length)}</b>
+                  {cardList.length > 0 && (
+                    <>
+                      {" "}
+                      · показано {formatNumber(shownCount)}
+                    </>
+                  )}
+                </div>
+
+                {visibleCards.length === 0 && !visibleFeatured ? (
+                  <EmptyState
+                    icon={<Search size={26} />}
+                    title="Ничего не найдено"
+                    text="Попробуйте изменить запрос, выбрать другую категорию или снять фильтр доверия."
+                    action={
+                      <button
+                        className="btn"
+                        onClick={() => {
+                          setQuery("");
+                          setCategory("all");
+                          setTrustFilter("all");
+                        }}
+                      >
+                        Сбросить фильтры
+                      </button>
+                    }
+                  />
+                ) : (
+                  <div className="cards">
+                    {visibleCards.map((entry) => (
+                      <SkillCard
+                        key={entryKey(entry)}
+                        entry={entry}
+                        installed={installedById.get(entry.id)}
+                        selected={selectedId === entry.id}
+                        promptSelected={promptIds.includes(entry.id)}
+                        onOpen={() => openDrawer(entry)}
+                        onInstall={() => openInstall(entry.id, entry.source.source_id, entry.source.commit)}
+                        onTogglePrompt={() => togglePrompt(entry.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {visibleCount < cardList.length && (
+                  <div className="more-row">
+                    <button className="more-btn" onClick={() => setVisibleCount((n) => n + 48)}>
+                      Показать ещё {formatNumber(cardList.length - visibleCount)} навыков
+                    </button>
+                  </div>
+                )}
+              </main>
+            </div>
+          </>
+        )}
+
+        {view === "installed" && (
+          <section>
+            <PageHead
+              kicker="Установленные"
+              title="В вашем OpenCode"
+              lead="Навыки, установленные через Skills Manager. Для каждого хранится источник, коммит и хэши файлов — поэтому обновление и удаление безопасны."
+              actions={
+                <button className="btn" onClick={() => void reloadAfterChange()}>
+                  <RefreshCw size={15} /> Проверить обновления
+                </button>
+              }
+            />
+            {installed.length === 0 ? (
+              <EmptyState
+                icon={<Package size={28} />}
+                title="Пока ничего не установлено"
+                text="Выберите навыки в каталоге или установите готовый набор — они появятся здесь."
+                action={
+                  <button className="btn accent" onClick={() => setView("catalog")}>
+                    Перейти в каталог <ArrowRight size={15} />
+                  </button>
+                }
+              />
+            ) : (
+              <div className="installed-list">
+                {installed.map((v) => (
+                  <InstalledRow
+                    key={`${v.installed.id}:${v.installed.scope}:${v.installed.target_dir}`}
+                    view={v}
+                    primary={uniqueById.get(v.installed.id)}
+                    onUpdate={() => startUpdate(v)}
+                    onUninstall={() => requestUninstall(v)}
+                    onOpenFolder={() => void openFolderSafe(v.installed.target_dir, pushToast)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {view === "updates" && (
+          <section>
+            <PageHead
+              kicker="Обновления"
+              title="Держите навыки актуальными"
+              lead="Мы сравниваем установленные файлы с актуальным каталогом. Обновление всегда создаёт резервную копию, а изменённые вручную файлы не перезаписываются без подтверждения."
+              actions={
+                <button className="btn accent" onClick={updateAll} disabled={!updates.length}>
+                  <Download size={15} /> Обновить всё{updates.length ? ` · ${updates.length}` : ""}
+                </button>
+              }
+            />
+            {updates.length === 0 ? (
+              <EmptyState
+                icon={<CheckCircle2 size={28} />}
+                title="Всё актуально"
+                text="Установленные навыки совпадают с лучшими версиями в каталоге. Загляните позже — каталог обновляется регулярно."
+                action={
+                  <button className="btn dark" onClick={() => void refreshCatalog()} disabled={refreshing}>
+                    <RefreshCw size={15} className={refreshing ? "spin" : ""} /> Обновить каталог
+                  </button>
+                }
+              />
+            ) : (
+              <div className="installed-list">
+                {updates.map((v) => {
+                  const p = uniqueById.get(v.installed.id);
+                  return (
+                    <div className="installed-card update-card" key={`${v.installed.id}:${v.installed.scope}`}>
+                      <div className="c-ico amber">
+                        <RefreshCw size={18} />
+                      </div>
+                      <div className="installed-main">
+                        <div className="installed-title">
+                          <h3>{v.installed.display_name}</h3>
+                          <span className="tag mono">{v.installed.id}</span>
+                          {v.modified && (
+                            <span className="badge warn">
+                              <AlertTriangle size={11} /> Файлы изменены
+                            </span>
+                          )}
+                        </div>
+                        <p>{p?.summary_ru ?? v.installed.description}</p>
+                        <div className="update-meta mono">
+                          <span>{v.installed.source.repo}</span>
+                          <span className="commit-old">{v.installed.source.commit.slice(0, 8)}</span>
+                          <ArrowRight size={12} />
+                          <span className="commit-new">{p?.source.commit.slice(0, 8) ?? "—"}</span>
+                          <span>· {v.installed.scope === "project" ? "проект" : "глобально"}</span>
+                        </div>
+                      </div>
+                      <div className="installed-actions">
+                        <button className="btn accent small" onClick={() => startUpdate(v)}>
+                          <Download size={14} /> Обновить
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {view === "profiles" && (
+          <section>
+            <PageHead
+              kicker="Наборы"
+              title="Готовые стартовые комплекты"
+              lead="Не нужно выбирать по одному: набор объединяет навыки под конкретную роль. Установка идёт по одному навыку с резервной копией, а при конфликте установка этого навыка просто пропускается."
+            />
+            <div className="profiles-grid">
+              {PROFILES.map((p) => {
+                const entries = profileEntries(p);
+                const missing = p.skillIds.filter((id) => !uniqueById.has(id));
+                return (
+                  <article className="profile-card" key={p.id}>
+                    <div className="profile-top">
+                      <div className="c-ico" style={{ background: p.soft, color: p.accent }}>
+                        <CategoryIcon name={p.icon} size={20} />
+                      </div>
+                      <div>
+                        <h3>{p.title}</h3>
+                        <small>
+                          {entries.length} из {p.skillIds.length} навыков доступно в каталоге
+                        </small>
+                      </div>
+                    </div>
+                    <p>{p.description}</p>
+                    <div className="chip-list">
+                      {entries.map((e) => (
+                        <span className="tag" key={e.id}>
+                          {e.id}
+                        </span>
+                      ))}
+                      {missing.map((id) => (
+                        <span className="tag missing" key={id}>
+                          {id} · нет в каталоге
+                        </span>
+                      ))}
+                    </div>
+                    <div className="profile-foot">
+                      <button className="btn accent small" onClick={() => installProfile(p)} disabled={!entries.length}>
+                        <Download size={14} /> Установить набор
+                      </button>
+                      <button
+                        className="btn small"
+                        onClick={() => {
+                          setPromptIds((prev) => Array.from(new Set([...prev, ...entries.map((e) => e.id)])));
+                          pushToast("success", `Навыки набора «${p.title}» добавлены в промпт`);
+                        }}
+                        disabled={!entries.length}
+                      >
+                        <Sparkles size={14} /> В промпт
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {view === "sources" && (
+          <section>
+            <PageHead
+              kicker="Источники"
+              title="Откуда берутся навыки"
+              lead="Каталог собирается из публичных GitHub-репозиториев по закреплённым коммитам. Можно подключить собственный репозиторий — он будет проиндексирован и просканирован локально."
+              actions={
+                <>
+                  <button className="btn" onClick={() => void refreshCustom()} disabled={!!sourceBusy || !customSources.length}>
+                    <RefreshCw size={15} className={sourceBusy ? "spin" : ""} /> Обновить свои
+                  </button>
+                  <button className="btn dark" onClick={() => void refreshCatalog(true)} disabled={refreshing}>
+                    <RefreshCw size={15} className={refreshing ? "spin" : ""} /> Обновить каталог
+                  </button>
+                </>
+              }
+            />
+            <div className="sources-grid">
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Добавить свой GitHub-репозиторий</h3>
+                    <p>Публичный репозиторий с навыками в формате SKILL.md. Ничего не запускается: только чтение, проверка и сканирование.</p>
+                  </div>
+                </div>
+                <div className="form-row">
+                  <label>
+                    Репозиторий
+                    <input
+                      className="input mono"
+                      placeholder="owner/repo или https://github.com/owner/repo"
+                      value={customRepo}
+                      onChange={(e) => setCustomRepo(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") void addCustomSource();
+                      }}
+                    />
+                  </label>
+                  <label className="ref-input">
+                    Ветка / тег
+                    <input
+                      className="input mono"
+                      placeholder="HEAD"
+                      value={customRef}
+                      onChange={(e) => setCustomRef(e.target.value)}
+                    />
+                  </label>
+                  <button className="btn accent" onClick={() => void addCustomSource()} disabled={!!sourceBusy}>
+                    {sourceBusy ? <LoaderCircle size={15} className="spin" /> : <Plus size={15} />}
+                    Добавить
+                  </button>
+                </div>
+                {sourceBusy && <div className="inline-busy"><LoaderCircle size={14} className="spin" /> {sourceBusy}</div>}
+                {customSources.length > 0 && (
+                  <div className="custom-sources">
+                    {customSources.map((s) => (
+                      <div className="custom-source-row" key={s.repo}>
+                        <div>
+                          <b className="mono">{s.repo}</b>
+                          <small>
+                            {s.git_ref} · {s.commit.slice(0, 10)} · {s.skill_count} навыков · {s.license} · обновлён{" "}
+                            {formatDate(s.updated_at)}
+                          </small>
+                        </div>
+                        <div className="row-actions">
+                          <button className="icon-plain" title="Открыть на GitHub" onClick={() => void openExternal(`https://github.com/${s.repo}`)}>
+                            <ExternalLink size={15} />
+                          </button>
+                          <button className="icon-plain danger" title="Удалить источник" onClick={() => removeCustomSource(s.repo)}>
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Встроенные источники</h3>
+                    <p>
+                      {builtInSources.length} репозиториев · версия каталога {catalog.version} ·{" "}
+                      {formatShortDate(catalog.generated_at)}
+                    </p>
+                  </div>
+                </div>
+                <div className="table-scroll">
+                  <table className="sources-table">
+                    <thead>
+                      <tr>
+                        <th>Репозиторий</th>
+                        <th>Навыков</th>
+                        <th>Доверие</th>
+                        <th>Лицензия</th>
+                        <th>Коммит</th>
+                        <th />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {builtInSources.map((s) => (
+                        <tr key={s.id}>
+                          <td className="mono">{s.repo}</td>
+                          <td>{s.skill_count}</td>
+                          <td>
+                            <TrustBadge trust={s.trust} small />
+                          </td>
+                          <td>{s.license}</td>
+                          <td className="mono muted">{s.commit.slice(0, 8)}</td>
+                          <td>
+                            <button className="icon-plain" title="Открыть репозиторий" onClick={() => void openExternal(s.url)}>
+                              <ExternalLink size={14} />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {view === "activity" && (
+          <section>
+            <PageHead
+              kicker="Журнал"
+              title="Что происходило в приложении"
+              lead="История установок, обновлений, удалений и обновлений каталога. Резервные копии перед изменениями сохраняются в папке данных приложения."
+            />
+            {activity.length === 0 ? (
+              <EmptyState
+                icon={<History size={28} />}
+                title="Журнал пока пуст"
+                text="Здесь появятся записи об установке навыков, обновлении каталога и подключении источников."
+              />
+            ) : (
+              <div className="activity-list">
+                {activity.map((a, idx) => (
+                  <div className="activity-row" key={`${a.time}:${idx}`}>
+                    <div className={`activity-ico ${a.kind}`}>
+                      {a.kind === "install" ? (
+                        <Download size={15} />
+                      ) : a.kind === "uninstall" ? (
+                        <Trash2 size={15} />
+                      ) : a.kind === "catalog" ? (
+                        <RefreshCw size={15} />
+                      ) : a.kind === "source" ? (
+                        <Globe size={15} />
+                      ) : (
+                        <History size={15} />
+                      )}
+                    </div>
+                    <div className="activity-main">
+                      <span>{a.message}</span>
+                      <small>{formatDate(a.time)}</small>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
+
+        {view === "settings" && (
+          <section>
+            <PageHead
+              kicker="Настройки"
+              title="Подключение и поведение"
+              lead="Пути определяются автоматически. Здесь можно уточнить адрес каталога, поведение фильтров и проверить обновления приложения."
+              actions={
+                <button className="btn accent" onClick={() => void saveSettingsNow()}>
+                  <Save size={15} /> Сохранить настройки
+                </button>
+              }
+            />
+            <div className="settings-grid">
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>OpenCode</h3>
+                    <p>Обнаружение и пути установки навыков.</p>
+                  </div>
+                  <span className={`badge ${appInfo.opencode.detected ? "verified" : "community"}`}>
+                    {appInfo.opencode.detected ? <Check size={11} /> : <AlertTriangle size={11} />}
+                    {appInfo.opencode.detected ? "Обнаружен" : "Не найден"}
+                  </span>
+                </div>
+                <div className="kv-list">
+                  <div className="kv">
+                    <span>Версия</span>
+                    <b>{appInfo.opencode.version ?? "неизвестно"}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Источник</span>
+                    <b>{appInfo.opencode.source === "path" ? "PATH" : appInfo.opencode.source === "desktop" ? "Desktop-приложение" : "не найден"}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Исполняемый файл</span>
+                    <b className="mono break">{appInfo.opencode.cliPath ?? "—"}</b>
+                  </div>
+                </div>
+                <div className="path-box">
+                  <div>
+                    <small>Глобальные навыки</small>
+                    <code>{appInfo.paths.globalSkillsDir}</code>
+                  </div>
+                  <button
+                    className="icon-plain"
+                    title="Открыть папку"
+                    disabled={!appInfo.opencode.skillsDirExists}
+                    onClick={() => void openFolderSafe(appInfo.paths.globalSkillsDir, pushToast)}
+                  >
+                    <FolderOpen size={15} />
+                  </button>
+                </div>
+                <div className="path-box">
+                  <div>
+                    <small>Конфигурация OpenCode</small>
+                    <code>{appInfo.paths.globalConfigDir}</code>
+                  </div>
+                  <button className="icon-plain" title="Открыть папку" onClick={() => void openFolderSafe(appInfo.paths.globalConfigDir, pushToast)}>
+                    <FolderOpen size={15} />
+                  </button>
+                </div>
+                {!appInfo.opencode.skillsDirExists && (
+                  <p className="hint-line">
+                    Папка <code>skills</code> ещё не создана — она появится автоматически при первой установке.
+                  </p>
+                )}
+              </div>
+
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Каталог и обновления</h3>
+                    <p>Адрес подписанного каталога и параметры отображения.</p>
+                  </div>
+                </div>
+                <label className="field">
+                  URL каталога
+                  <input
+                    className="input mono"
+                    value={settings.catalogBaseUrl}
+                    onChange={(e) => patchSettings({ catalogBaseUrl: e.target.value })}
+                    placeholder="https://raw.githubusercontent.com/owner/repo/main/catalog-dist"
+                  />
+                  <small>Кнопка «Обновить каталог» скачивает latest.json, catalog.json и проверяет подпись Ed25519.</small>
+                </label>
+                <Toggle
+                  checked={settings.autoRefreshCatalog}
+                  onChange={(v) => patchSettings({ autoRefreshCatalog: v })}
+                  label="Автоматически обновлять каталог при запуске"
+                  hint="Тихо проверяет обновления в фоне, если указан URL каталога."
+                />
+                <Toggle
+                  checked={settings.showCommunity}
+                  onChange={(v) => patchSettings({ showCommunity: v })}
+                  label="Показывать навыки уровня «Сообщество»"
+                  hint="Автоматически добавленные и пользовательские источники. Установка требует подтверждения."
+                />
+                <div className="kv-list" style={{ marginTop: 6 }}>
+                  <div className="kv">
+                    <span>Последняя проверка каталога</span>
+                    <b>{settings.lastCatalogCheck ? formatDate(settings.lastCatalogCheck) : "ещё не выполнялась"}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Версия каталога</span>
+                    <b className="mono">{catalog.version}</b>
+                  </div>
+                </div>
+              </div>
+
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Приложение</h3>
+                    <p>Версия, данные и обновления Skills Manager.</p>
+                  </div>
+                </div>
+                <div className="kv-list">
+                  <div className="kv">
+                    <span>Версия</span>
+                    <b>{appInfo.version}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Данные приложения</span>
+                    <b className="mono break">{appInfo.paths.dataDir}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Резервные копии</span>
+                    <b className="mono break">{appInfo.paths.backupDir}</b>
+                  </div>
+                </div>
+                <div className="button-row">
+                  <button className="btn small" onClick={() => void openFolderSafe(appInfo.paths.dataDir, pushToast)}>
+                    <FolderOpen size={14} /> Данные приложения
+                  </button>
+                  <button className="btn small" onClick={() => void openFolderSafe(appInfo.paths.backupDir, pushToast)}>
+                    <FolderOpen size={14} /> Резервные копии
+                  </button>
+                </div>
+                <div className="button-row" style={{ marginTop: 10 }}>
+                  <button className="btn dark small" onClick={() => void checkAppUpdate()} disabled={updateBusy}>
+                    {updateBusy ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />}
+                    Проверить обновления приложения
+                  </button>
+                  {appUpdate?.available && appUpdate.url && (
+                    <button className="btn accent small" onClick={() => void openExternal(appUpdate.url!)}>
+                      <Download size={14} /> Скачать {appUpdate.latest}
+                    </button>
+                  )}
+                </div>
+                {settings.repo && (
+                  <p className="hint-line">
+                    Репозиторий проекта:{" "}
+                    <button className="link-btn mono" onClick={() => void openExternal(`https://github.com/${settings.repo}`)}>
+                      github.com/{settings.repo}
+                    </button>
+                  </p>
+                )}
+              </div>
+
+              <div className="panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Безопасность</h3>
+                    <p>Что приложение делает и чего не делает.</p>
+                  </div>
+                </div>
+                <ul className="check-list">
+                  <li>
+                    <CheckCircle2 size={15} /> Каталог и обновления проверяются по подписи Ed25519 и SHA-256.
+                  </li>
+                  <li>
+                    <CheckCircle2 size={15} /> Никакие скрипты навыков не запускаются при индексации и установке.
+                  </li>
+                  <li>
+                    <CheckCircle2 size={15} /> Перед заменой или удалением создаётся резервная копия.
+                  </li>
+                  <li>
+                    <CheckCircle2 size={15} /> Файлы, изменённые пользователем, не перезаписываются без подтверждения.
+                  </li>
+                  <li>
+                    <Info size={15} /> Навыки — это инструкции для агента. Проверяйте предупреждения сканера перед
+                    использованием.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* ---------------- Skill detail drawer ---------------- */}
+      {selectedId && drawerEntry && (
+        <div className="drawer-overlay" onMouseDown={(e) => e.target === e.currentTarget && closeDrawer()}>
+          <aside className="drawer" role="dialog" aria-modal="true">
+            <div className="drawer-head">
+              <div className="drawer-head-top">
+                <TrustBadge trust={drawerEntry.trust} />
+                <button className="icon-plain" onClick={closeDrawer} aria-label="Закрыть">
+                  <X size={18} />
+                </button>
+              </div>
+              <div className="drawer-title">
+                <div className="c-ico" style={{ background: categoryById(drawerEntry.category).soft, color: categoryById(drawerEntry.category).color }}>
+                  <CategoryIcon name={categoryById(drawerEntry.category).icon} size={20} />
+                </div>
+                <div>
+                  <h2>{drawerEntry.display_name}</h2>
+                  <div className="drawer-sub">
+                    <span className="mono">{drawerEntry.id}</span> · {categoryById(drawerEntry.category).title}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="drawer-body">
+              {drawerList.length > 1 && (
+                <div className="variants">
+                  <div className="section-label">Варианты навыка ({drawerList.length})</div>
+                  {drawerList.map((v, i) => (
+                    <button
+                      key={entryKey(v)}
+                      className={`variant-btn${selectedVariantKeys === entryKey(v) ? " on" : ""}`}
+                      onClick={() => setDrawerKey(entryKey(v))}
+                    >
+                      <span>
+                        <b>{i === 0 ? "Основной" : `Вариант ${i + 1}`}</b>
+                        <small className="mono">
+                          {v.source.repo} · {v.source.commit.slice(0, 8)}
+                        </small>
+                      </span>
+                      <TrustBadge trust={v.trust} small />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <p className="drawer-desc">{drawerEntry.summary_ru ?? drawerEntry.description}</p>
+              {drawerEntry.summary_ru && <p className="drawer-original">{drawerEntry.description}</p>}
+
+              <div className="chip-list">
+                {drawerEntry.tags.slice(0, 8).map((t) => (
+                  <span className="tag" key={t}>
+                    {t}
+                  </span>
+                ))}
+              </div>
+
+              <div className="drawer-actions">
+                {drawerIsCurrent ? (
+                  <button className="btn dark full" disabled>
+                    <Check size={15} /> Установлен
+                  </button>
+                ) : (
+                  <button
+                    className="btn accent full"
+                    onClick={() =>
+                      openInstall(drawerEntry.id, drawerEntry.source.source_id, drawerEntry.source.commit, {
+                        updateOf: drawerInstalled,
+                        scope: drawerInstalled?.installed.scope === "project" ? "project" : "global",
+                        projectPath: drawerInstalled?.installed.project_path ?? "",
+                      })
+                    }
+                  >
+                    <Download size={15} /> {drawerInstalled ? "Обновить навык" : "Установить навык"}
+                  </button>
+                )}
+                <button
+                  className={`btn${promptIds.includes(drawerEntry.id) ? " accent-soft" : ""}`}
+                  onClick={() => togglePrompt(drawerEntry.id)}
+                  title="Добавить в экспорт промпта"
+                >
+                  {promptIds.includes(drawerEntry.id) ? <Check size={15} /> : <Plus size={15} />}
+                  {promptIds.includes(drawerEntry.id) ? "В промпте" : "В промпт"}
+                </button>
+              </div>
+
+              {drawerEntry.trust === "community" && (
+                <div className="notice warning">
+                  <AlertTriangle size={16} />
+                  <span>Уровень «Сообщество»: источник добавлен автоматически. Проверьте содержимое перед использованием.</span>
+                </div>
+              )}
+              {drawerEntry.trust === "scanned" && (
+                <div className="notice info">
+                  <Info size={16} />
+                  <span>Навык просканирован автоматически, но не проходил ручную проверку.</span>
+                </div>
+              )}
+
+              <div className="drawer-section">
+                <h6>Проверка</h6>
+                <ScanList entry={drawerEntry} />
+              </div>
+
+              <div className="drawer-section">
+                <h6>Источник</h6>
+                <div className="kv">
+                  <span>Репозиторий</span>
+                  <b className="mono">{drawerEntry.source.repo}</b>
+                </div>
+                <div className="kv">
+                  <span>Коммит</span>
+                  <b className="mono">{drawerEntry.source.commit.slice(0, 12)}</b>
+                </div>
+                <div className="kv">
+                  <span>Путь</span>
+                  <b className="mono break">{drawerEntry.source.path || "корень репозитория"}</b>
+                </div>
+                <div className="kv">
+                  <span>Лицензия</span>
+                  <b>{drawerEntry.license ?? drawerEntry.source.license}</b>
+                </div>
+                <div className="button-row" style={{ marginTop: 8 }}>
+                  <button className="btn small" onClick={() => void openExternal(drawerEntry.source.url)}>
+                    <ExternalLink size={14} /> Открыть на GitHub
+                  </button>
+                  <button
+                    className="btn small"
+                    onClick={() => void copyText(drawerEntry.source.commit).then((ok) => ok && pushToast("success", "Коммит скопирован"))}
+                  >
+                    <Copy size={14} /> Коммит
+                  </button>
+                </div>
+              </div>
+
+              <div className="drawer-section">
+                <h6>Сведения</h6>
+                <div className="kv">
+                  <span>Файлов</span>
+                  <b>{drawerEntry.files.length}</b>
+                </div>
+                <div className="kv">
+                  <span>Размер</span>
+                  <b>{formatBytes(drawerEntry.total_size)}</b>
+                </div>
+                <div className="kv">
+                  <span>Зависимости</span>
+                  <b>{drawerEntry.deps.runtimes.length ? drawerEntry.deps.runtimes.join(", ") : "не обнаружены"}</b>
+                </div>
+                <div className="kv">
+                  <span>Переменные окружения</span>
+                  <b className="mono break">{drawerEntry.deps.env.length ? drawerEntry.deps.env.join(", ") : "—"}</b>
+                </div>
+                <div className="kv">
+                  <span>ОС</span>
+                  <b>{drawerEntry.deps.os.join(" · ")}</b>
+                </div>
+              </div>
+
+              <div className="drawer-section">
+                <h6>Файлы ({drawerEntry.files.length})</h6>
+                <div className="file-list">
+                  {drawerEntry.files.map((f) => (
+                    <div className="file-row" key={f.path}>
+                      <FileText size={13} />
+                      <span className="mono">{f.path}</span>
+                      <small>{formatBytes(f.size)}</small>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* ---------------- Install modal ---------------- */}
+      {installTarget && (
+        <Modal
+          title={
+            installTarget.updateOf
+              ? `Обновить ${installTarget.id}`
+              : `Установка ${installTarget.id}`
+          }
+          subtitle={
+            installTarget.updateOf
+              ? "Текущая версия будет сохранена в резервной копии перед заменой."
+              : "Проверьте план установки и подтвердите действие."
+          }
+          onClose={() => setInstallTarget(null)}
+          busy={installBusy}
+          width={620}
+          footer={
+            <>
+              <button className="btn" onClick={() => setInstallTarget(null)} disabled={installBusy}>
+                Отмена
+              </button>
+              <button
+                className="btn accent"
+                onClick={() => void doInstall()}
+                disabled={installBusy || planLoading || !installPlan || (riskNeeded(installPlan) && !confirmRisk)}
+              >
+                {installBusy ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />}
+                {installTarget.updateOf ? "Обновить" : "Установить"}
+              </button>
+            </>
+          }
+        >
+          <div className="install-modal">
+            <div className="scope-block">
+              <span className="field-label">Куда установить</span>
+              <div className="scope-row">
+                <div className="filters">
+                  <button
+                    className={installScope === "global" ? "on" : ""}
+                    onClick={() => setInstallScope("global")}
+                    disabled={!!installTarget.updateOf}
+                  >
+                    Глобально
+                  </button>
+                  <button
+                    className={installScope === "project" ? "on" : ""}
+                    onClick={() => setInstallScope("project")}
+                    disabled={!!installTarget.updateOf}
+                  >
+                    В проект
+                  </button>
+                </div>
+                {installScope === "project" && (
+                  <button className="btn small" onClick={() => void pickInstallProject()} disabled={!!installTarget.updateOf}>
+                    <FolderOpen size={14} /> {installProject ? "Сменить папку" : "Выбрать папку проекта"}
+                  </button>
+                )}
+              </div>
+              {installScope === "project" && (
+                <div className="project-path mono">{installProject || "Папка проекта не выбрана"}</div>
+              )}
+            </div>
+
+            {planLoading && (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Строим план установки…
+              </div>
+            )}
+            {planError && (
+              <div className="notice danger">
+                <AlertTriangle size={16} />
+                <span>{planError}</span>
+              </div>
+            )}
+            {installPlan && (
+              <>
+                <div className="plan-box">
+                  <div className="kv">
+                    <span>Источник</span>
+                    <b className="mono">{installPlan.sourceId}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Коммит</span>
+                    <b className="mono">{installPlan.commit.slice(0, 12)}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Цель</span>
+                    <b className="mono break">{installPlan.targetDir}</b>
+                  </div>
+                  <div className="kv">
+                    <span>Доверие</span>
+                    <b>
+                      <TrustBadge trust={installPlan.trust} small />
+                    </b>
+                  </div>
+                </div>
+
+                {installPlan.targetExists && installPlan.owned && !installPlan.modified && (
+                  <div className="notice info">
+                    <RotateCcw size={16} />
+                    <span>Навык уже установлен. Текущая версия будет сохранена в резервной копии и заменена.</span>
+                  </div>
+                )}
+                {installPlan.targetExists && !installPlan.owned && (
+                  <div className="notice warning">
+                    <AlertTriangle size={16} />
+                    <span>
+                      В целевой папке уже есть навык с таким ID, установленный не через приложение. Он будет сохранён в
+                      резервной копии и заменён только после вашего подтверждения.
+                    </span>
+                  </div>
+                )}
+                {installPlan.modified && (
+                  <div className="notice warning">
+                    <AlertTriangle size={16} />
+                    <span>
+                      Файлы установленного навыка изменены вручную. При продолжении изменения будут сохранены в
+                      резервной копии, а навык заменён версией из каталога.
+                    </span>
+                  </div>
+                )}
+                {installPlan.conflicts.length > 0 && (
+                  <div className="notice warning">
+                    <AlertTriangle size={16} />
+                    <span>
+                      Обнаружен тот же ID в другом месте, которое сканирует OpenCode:
+                      <span className="mono block-list">{installPlan.conflicts.join("\n")}</span>
+                      Возможен конфликт приоритетов. Продолжайте, только если понимаете последствия.
+                    </span>
+                  </div>
+                )}
+                {installPlan.warnings.length > 0 && (
+                  <div className="notice warning">
+                    <AlertTriangle size={16} />
+                    <div>
+                      <b>Сканер нашёл {installPlan.warnings.length} предупреждени(й):</b>
+                      <ul className="warning-list">
+                        {installPlan.warnings.slice(0, 6).map((w, i) => (
+                          <li key={i}>
+                            {w.message}
+                            {w.file ? ` — ${w.file}${w.line ? `:${w.line}` : ""}` : ""}
+                          </li>
+                        ))}
+                        {installPlan.warnings.length > 6 && <li>…и ещё {installPlan.warnings.length - 6}</li>}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+                {riskNeeded(installPlan) && (
+                  <label className="check-confirm">
+                    <input type="checkbox" checked={confirmRisk} onChange={(e) => setConfirmRisk(e.target.checked)} />
+                    <span>Я ознакомился с предупреждениями и подтверждаю установку</span>
+                  </label>
+                )}
+                {installError && (
+                  <div className="notice danger">
+                    <AlertTriangle size={16} />
+                    <span>{installError}</span>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Uninstall modal ---------------- */}
+      {uninstallTarget && (
+        <Modal
+          title={`Удалить ${uninstallTarget.installed.id}?`}
+          subtitle="Перед удалением папка навыка будет перемещена в резервные копии."
+          onClose={() => setUninstallTarget(null)}
+          busy={uninstallBusy}
+          width={520}
+          footer={
+            <>
+              <button className="btn" onClick={() => setUninstallTarget(null)} disabled={uninstallBusy}>
+                Отмена
+              </button>
+              <button
+                className="btn danger"
+                onClick={() => void doUninstall()}
+                disabled={uninstallBusy || (uninstallTarget.modified && !uninstallForce)}
+              >
+                {uninstallBusy ? <LoaderCircle size={15} className="spin" /> : <Trash2 size={15} />}
+                Удалить
+              </button>
+            </>
+          }
+        >
+          <div className="confirm-body">
+            <p>
+              Навык <b>{uninstallTarget.installed.id}</b> будет удалён из{" "}
+              {uninstallTarget.installed.scope === "project" ? "проекта" : "глобальной папки навыков"}.
+            </p>
+            <div className="plan-box">
+              <div className="kv">
+                <span>Папка</span>
+                <b className="mono break">{uninstallTarget.installed.target_dir}</b>
+              </div>
+              <div className="kv">
+                <span>Источник</span>
+                <b className="mono">{uninstallTarget.installed.source.repo}</b>
+              </div>
+            </div>
+            {uninstallTarget.modified && (
+              <>
+                <div className="notice warning">
+                  <AlertTriangle size={16} />
+                  <span>Файлы навыка изменены вручную. Подтвердите, что их можно убрать из OpenCode — копия сохранится в резервных копиях.</span>
+                </div>
+                <label className="check-confirm">
+                  <input type="checkbox" checked={uninstallForce} onChange={(e) => setUninstallForce(e.target.checked)} />
+                  <span>Удалить, несмотря на ручные изменения</span>
+                </label>
+              </>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Export prompt modal ---------------- */}
+      {exportOpen && (
+        <Modal
+          title="Экспорт промпта для OpenCode"
+          subtitle={`${promptIds.length} навык(ов) · промпт, манифест и PowerShell-скрипт для самостоятельной установки`}
+          onClose={() => setExportOpen(false)}
+          width={800}
+          footer={
+            <>
+              <button className="btn" onClick={() => setExportOpen(false)}>
+                Закрыть
+              </button>
+              <button className="btn" onClick={() => void copyExport()} disabled={!exportBundle}>
+                {copiedTab === exportTab ? <Check size={15} /> : <Copy size={15} />}
+                {copiedTab === exportTab ? "Скопировано" : "Копировать"}
+              </button>
+              <button className="btn dark" onClick={() => void saveExport()} disabled={!exportBundle}>
+                <Save size={15} /> Сохранить {exportContent().filename}
+              </button>
+            </>
+          }
+        >
+          <div className="export-modal">
+            <div className="scope-row">
+              <div className="filters">
+                <button className={exportScope === "global" ? "on" : ""} onClick={() => setExportScope("global")}>
+                  Глобально
+                </button>
+                <button className={exportScope === "project" ? "on" : ""} onClick={() => setExportScope("project")}>
+                  В проект
+                </button>
+              </div>
+              {exportScope === "project" && (
+                <button className="btn small" onClick={() => void pickExportProject()}>
+                  <FolderOpen size={14} /> {exportProject ? "Сменить папку" : "Выбрать папку проекта"}
+                </button>
+              )}
+              {exportScope === "project" && <span className="mono muted small-path">{exportProject || "папка не выбрана"}</span>}
+            </div>
+            <div className="chips-row">
+              {promptIds.map((id) => (
+                <span className="tag selected-tag" key={id}>
+                  {id}
+                  <button onClick={() => togglePrompt(id)} aria-label={`Убрать ${id}`}>
+                    <X size={11} />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div className="tabs">
+              {(
+                [
+                  ["prompt", "Промпт", "open-code-install-prompt.md"],
+                  ["manifest", "Манифест", "manifest.json"],
+                  ["powershell", "PowerShell", "install.ps1"],
+                ] as const
+              ).map(([id, label]) => (
+                <button key={id} className={exportTab === id ? "on" : ""} onClick={() => setExportTab(id)}>
+                  {label}
+                </button>
+              ))}
+              <span className="tabs-info">
+                {exportBundle ? `${exportBundle.skill_count} навык(ов) · цель: ${exportBundle.target}` : "—"}
+              </span>
+            </div>
+            {exportScope === "project" && !exportProject.trim() ? (
+              <div className="notice info">
+                <Info size={16} />
+                <span>Выберите папку проекта, чтобы сформировать манифест с правильным целевым путём.</span>
+              </div>
+            ) : exportLoading ? (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Формируем манифест…
+              </div>
+            ) : exportError ? (
+              <div className="notice danger">
+                <AlertTriangle size={16} />
+                <span>{exportError}</span>
+              </div>
+            ) : exportBundle ? (
+              <pre className="code-preview">{exportContent().text}</pre>
+            ) : null}
+            <p className="hint-line">
+              Промпт требует сначала показать план, скачивать только файлы из манифеста, проверять SHA-256 и ничего не
+              запускать. PowerShell-скрипт делает то же самое без участия LLM.
+            </p>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Confirm modal ---------------- */}
+      {confirmState && (
+        <Modal
+          title={confirmState.title}
+          onClose={() => setConfirmState(null)}
+          busy={confirmBusy}
+          width={560}
+          footer={
+            <>
+              <button className="btn" onClick={() => setConfirmState(null)} disabled={confirmBusy}>
+                Отмена
+              </button>
+              <button
+                className={`btn ${confirmState.danger ? "danger" : "accent"}`}
+                onClick={() => void runConfirm()}
+                disabled={confirmBusy}
+              >
+                {confirmBusy ? <LoaderCircle size={15} className="spin" /> : <Check size={15} />}
+                {confirmState.confirmLabel}
+              </button>
+            </>
+          }
+        >
+          {confirmState.body}
+        </Modal>
+      )}
+
+      {/* ---------------- Toasts ---------------- */}
+      <div className="toast-stack" aria-live="polite">
+        {toasts.map((t) => (
+          <div className={`toast ${t.kind}`} key={t.id}>
+            {t.kind === "success" ? <CheckCircle2 size={17} /> : t.kind === "error" ? <ShieldAlert size={17} /> : <Info size={17} />}
+            <span>{t.message}</span>
+            <button onClick={() => dismissToast(t.id)} aria-label="Закрыть уведомление">
+              <X size={14} />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Small presentational components
+// ---------------------------------------------------------------------------
+
+async function openFolderSafe(path: string, pushToast: (kind: ToastKind, message: string) => void) {
+  try {
+    await api.openFolder(path);
+  } catch (e) {
+    pushToast("error", String(e));
+  }
+}
+
+function PageHead({
+  kicker,
+  title,
+  lead,
+  actions,
+}: {
+  kicker: string;
+  title: string;
+  lead: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="page-head">
+      <div>
+        <div className="kicker">{kicker}</div>
+        <h1>{title}</h1>
+        <p className="lead">{lead}</p>
+      </div>
+      {actions && <div className="page-actions">{actions}</div>}
+    </div>
+  );
+}
+
+function SkillCard({
+  entry,
+  installed,
+  selected,
+  promptSelected,
+  onOpen,
+  onInstall,
+  onTogglePrompt,
+}: {
+  entry: SkillEntry;
+  installed?: InstalledView;
+  selected: boolean;
+  promptSelected: boolean;
+  onOpen: () => void;
+  onInstall: () => void;
+  onTogglePrompt: () => void;
+}) {
+  const cat = categoryById(entry.category);
+  const isCurrent = !!installed && installed.installed.manifest_hash === entry.manifest_hash;
+  return (
+    <article className={`card${selected ? " selected" : ""}`} onClick={onOpen}>
+      <div className="c-head">
+        <div className="c-ico" style={{ background: cat.soft, color: cat.color }}>
+          <CategoryIcon name={cat.icon} size={18} />
+        </div>
+        <div className="c-title">
+          <h3>{entry.display_name}</h3>
+          <small>{entry.source.repo}</small>
+        </div>
+        <button
+          className={`select-btn${promptSelected ? " on" : ""}`}
+          title={promptSelected ? "Убрать из экспорта промпта" : "Добавить в экспорт промпта"}
+          onClick={(e) => {
+            e.stopPropagation();
+            onTogglePrompt();
+          }}
+        >
+          {promptSelected ? <Check size={13} /> : <Plus size={13} />}
+        </button>
+        <TrustBadge trust={entry.trust} small />
+      </div>
+      <p>{entry.summary_ru ?? entry.description}</p>
+      <div className="c-foot">
+        <div className="tagrow">
+          {entry.tags.slice(0, 3).map((t) => (
+            <span className="tag" key={t}>
+              {t}
+            </span>
+          ))}
+        </div>
+        <span className="meta">
+          {entry.files.length} {entry.files.length === 1 ? "файл" : entry.files.length < 5 ? "файла" : "файлов"} ·{" "}
+          {formatBytes(entry.total_size)}
+        </span>
+        {isCurrent ? (
+          <span className="install done">
+            <Check size={13} /> Установлен
+          </span>
+        ) : (
+          <button
+            className="install"
+            onClick={(e) => {
+              e.stopPropagation();
+              onInstall();
+            }}
+          >
+            <Download size={13} /> {installed ? "Обновить" : "Установить"}
+          </button>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function FeaturedCard({
+  entry,
+  installed,
+  onOpen,
+  onInstall,
+  promptSelected,
+  onTogglePrompt,
+}: {
+  entry: SkillEntry;
+  installed?: InstalledView;
+  onOpen: () => void;
+  onInstall: () => void;
+  promptSelected: boolean;
+  onTogglePrompt: () => void;
+}) {
+  const warnings = entry.scan.findings.filter((f) => f.severity === "warning");
+  const critical = entry.scan.findings.filter((f) => f.severity === "critical");
+  const isCurrent = !!installed && installed.installed.manifest_hash === entry.manifest_hash;
+  const hasScripts = entry.files.some((f) => /\.(py|js|ts|sh|ps1|bat|cmd|rb|php|go|rs|java)$/i.test(f.path));
+  return (
+    <article className="featured">
+      <div className="feat-main">
+        <div className="feat-top">
+          <TrustBadge trust={entry.trust} />
+          <span className="feat-src">
+            {entry.source.repo} · {entry.license ?? entry.source.license}
+          </span>
+          <button
+            className={`select-btn push${promptSelected ? " on" : ""}`}
+            title={promptSelected ? "Убрать из экспорта промпта" : "Добавить в экспорт промпта"}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePrompt();
+            }}
+          >
+            {promptSelected ? <Check size={13} /> : <Plus size={13} />}
+          </button>
+        </div>
+        <h2 onClick={onOpen}>{entry.id}</h2>
+        <p>{entry.summary_ru ? `${entry.summary_ru} ${entry.description}` : entry.description}</p>
+        <div className="feat-meta">
+          <div className="tagrow">
+            {entry.tags.slice(0, 4).map((t) => (
+              <span className="tag" key={t}>
+                {t}
+              </span>
+            ))}
+          </div>
+          <span className="meta">
+            {entry.files.length} файлов · {formatBytes(entry.total_size)}
+          </span>
+        </div>
+        <div className="feat-foot">
+          <button className="link-btn" onClick={onOpen}>
+            Подробнее о навыке <ArrowRight size={14} />
+          </button>
+          {isCurrent ? (
+            <button className="btn dark" disabled>
+              <Check size={15} /> Установлен
+            </button>
+          ) : (
+            <button className="btn dark" onClick={onInstall}>
+              <Download size={15} /> {installed ? "Обновить глобально" : "Установить глобально"}
+            </button>
+          )}
+        </div>
+      </div>
+      <div className="feat-side">
+        <div>
+          <div className="side-label">Результат сканирования</div>
+          <div className="checkrow">
+            <b>{critical.length}</b>
+            <span>критичных находок</span>
+          </div>
+          <ul className="side-checks">
+            <li>Структура SKILL.md корректна</li>
+            <li>Исполняемых файлов не найдено</li>
+            {hasScripts ? (
+              <li className="warn">Навык содержит скрипты — проверьте перед запуском</li>
+            ) : (
+              <li>Скриптов в составе нет</li>
+            )}
+            {warnings.length > 0 ? (
+              <li className="warn">Предупреждений сканера: {warnings.length}</li>
+            ) : (
+              <li>Предупреждений сканера нет</li>
+            )}
+          </ul>
+        </div>
+        <div className="side-license">
+          Лицензия {entry.license ?? entry.source.license} · источник закреплён на коммите {entry.source.commit.slice(0, 10)}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ScanList({ entry }: { entry: SkillEntry }) {
+  const warnings = entry.scan.findings.filter((f) => f.severity === "warning" || f.severity === "critical");
+  const critical = warnings.filter((f) => f.severity === "critical");
+  return (
+    <div>
+      <div className="scan-summary">
+        <span className={`scan-pill ${critical.length ? "danger" : warnings.length ? "warn" : "ok"}`}>
+          {critical.length ? <ShieldAlert size={12} /> : warnings.length ? <AlertTriangle size={12} /> : <CheckCircle2 size={12} />}
+          {critical.length ? `${critical.length} критичных` : warnings.length ? `${warnings.length} предупреждений` : "Без замечаний"}
+        </span>
+        {entry.scan.findings.some((f) => f.severity === "info") && (
+          <span className="scan-info">информационных ссылок: {entry.scan.findings.filter((f) => f.severity === "info").length}</span>
+        )}
+      </div>
+      {warnings.length > 0 && (
+        <ul className="scan-list">
+          {warnings.slice(0, 12).map((f: ScanFinding, i: number) => (
+            <li key={i} className={f.severity}>
+              {f.severity === "critical" ? <ShieldAlert size={13} /> : <AlertTriangle size={13} />}
+              <span>
+                {f.message}
+                {f.file && (
+                  <small className="mono">
+                    {f.file}
+                    {f.line ? `:${f.line}` : ""}
+                  </small>
+                )}
+              </span>
+            </li>
+          ))}
+          {warnings.length > 12 && <li className="muted">…и ещё {warnings.length - 12}</li>}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function InstalledRow({
+  view,
+  primary,
+  onUpdate,
+  onUninstall,
+  onOpenFolder,
+}: {
+  view: InstalledView;
+  primary?: SkillEntry;
+  onUpdate: () => void;
+  onUninstall: () => void;
+  onOpenFolder: () => void;
+}) {
+  const inst = view.installed;
+  const cat = categoryById(inst.category);
+  return (
+    <div className="installed-card">
+      <div className="c-ico" style={{ background: cat.soft, color: cat.color }}>
+        <CategoryIcon name={cat.icon} size={19} />
+      </div>
+      <div className="installed-main">
+        <div className="installed-title">
+          <h3>{inst.display_name}</h3>
+          <span className="tag mono">{inst.id}</span>
+          <span className="badge neutral">{inst.scope === "project" ? "Проект" : "Глобально"}</span>
+          <TrustBadge trust={inst.trust} small />
+          {view.updateAvailable && (
+            <span className="badge scanned small">
+              <Download size={10} /> Есть обновление
+            </span>
+          )}
+          {view.modified && (
+            <span className="badge warn small">
+              <AlertTriangle size={10} /> Файлы изменены
+            </span>
+          )}
+          {!view.exists && (
+            <span className="badge warn small">
+              <AlertTriangle size={10} /> Папка не найдена
+            </span>
+          )}
+        </div>
+        <p>{inst.summary_ru ?? inst.description}</p>
+        <div className="installed-meta">
+          <span className="mono">{inst.source.repo}</span>
+          <span className="mono muted">{inst.source.commit.slice(0, 8)}</span>
+          <span>· установлен {formatDate(inst.installed_at)}</span>
+          {inst.scope === "project" && inst.project_path && <span>· проект: {inst.project_path}</span>}
+          {primary && view.updateAvailable && (
+            <span>
+              · доступно: <span className="mono">{primary.source.commit.slice(0, 8)}</span>
+            </span>
+          )}
+        </div>
+        <div className="installed-path mono">{inst.target_dir}</div>
+      </div>
+      <div className="installed-actions">
+        {view.updateAvailable && (
+          <button className="btn accent small" onClick={onUpdate}>
+            <Download size={14} /> Обновить
+          </button>
+        )}
+        <button className="btn small" onClick={onOpenFolder} disabled={!view.exists}>
+          <FolderOpen size={14} /> Папка
+        </button>
+        <button className="btn small danger-ghost" onClick={onUninstall}>
+          <Trash2 size={14} /> Удалить
+        </button>
+      </div>
+    </div>
+  );
+}

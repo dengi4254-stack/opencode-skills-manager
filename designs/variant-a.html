@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вариант A — Aurora Glass</title>
+<style>
+  :root {
+    --bg: #080b16;
+    --panel: rgba(255,255,255,.055);
+    --panel-2: rgba(255,255,255,.08);
+    --border: rgba(255,255,255,.11);
+    --text: #eef2ff;
+    --muted: #98a2c0;
+    --violet: #8b5cf6;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --blue: #60a5fa;
+    --radius: 22px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  .app { display: flex; min-height: 100vh; position: relative; overflow: hidden; }
+  .bg { position: fixed; inset: 0; z-index: 0; background:
+      radial-gradient(900px 600px at 8% -10%, rgba(124,58,237,.42), transparent 60%),
+      radial-gradient(820px 560px at 92% 8%, rgba(6,182,212,.28), transparent 62%),
+      radial-gradient(700px 500px at 60% 110%, rgba(236,72,153,.16), transparent 65%),
+      #080b16; }
+  .bg::after { content:""; position:absolute; inset:0; opacity:.35; background-image: radial-gradient(rgba(255,255,255,.09) .7px, transparent .7px); background-size: 22px 22px; mask-image: linear-gradient(180deg, rgba(0,0,0,.8), transparent 70%); }
+  .sidebar {
+    width: 252px; flex: 0 0 252px; z-index: 2; padding: 24px 16px 20px;
+    background: rgba(9,12,24,.55); backdrop-filter: blur(24px);
+    border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 22px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px 10px; }
+  .logo { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, #8b5cf6, #22d3ee); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(99,102,241,.4); }
+  .logo svg { width: 22px; height: 22px; color: #fff; }
+  .brand h1 { font-size: 15px; margin: 0; letter-spacing: .1px; }
+  .brand span { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .nav-label { font-size: 10px; letter-spacing: .14em; color: #6f7a9c; text-transform: uppercase; padding: 0 12px; margin-bottom: 8px; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav a { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 13px; color: #b9c2dd; text-decoration: none; font-size: 13.5px; position: relative; }
+  .nav a svg { width: 18px; height: 18px; opacity: .85; }
+  .nav a.active { color: #fff; background: linear-gradient(100deg, rgba(139,92,246,.30), rgba(34,211,238,.13)); border: 1px solid rgba(167,139,250,.35); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .nav a .count { margin-left: auto; font-size: 11px; color: #a5b4fc; background: rgba(139,92,246,.18); border-radius: 99px; padding: 2px 8px; }
+  .nav a .dot { margin-left: auto; width: 7px; height: 7px; border-radius: 99px; background: #fb7185; box-shadow: 0 0 12px #fb7185; }
+  .side-card { margin-top: auto; border: 1px solid var(--border); background: var(--panel); border-radius: 18px; padding: 14px; }
+  .side-card .row { display: flex; align-items: center; gap: 10px; }
+  .pulse { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(52,211,153,.14), 0 0 14px rgba(52,211,153,.9); }
+  .side-card strong { font-size: 12.5px; font-weight: 600; display: block; }
+  .side-card small { color: var(--muted); font-size: 11px; display: block; margin-top: 3px; }
+  .side-card .path { margin-top: 10px; font-size: 10.5px; color: #7f8bb0; word-break: break-all; line-height: 1.5; }
+  .main { flex: 1; z-index: 2; padding: 28px 30px 30px; min-width: 0; }
+  .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #a5b4fc; margin-bottom: 10px; }
+  .eyebrow i { display: block; width: 22px; height: 1px; background: linear-gradient(90deg, #8b5cf6, #22d3ee); }
+  h2.title { font-size: 31px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -.6px; font-weight: 700; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; max-width: 620px; }
+  .actions { display: flex; gap: 10px; align-items: center; padding-top: 18px; }
+  .btn { height: 40px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); padding: 0 15px; font: inherit; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+  .btn svg { width: 16px; height: 16px; }
+  .btn.primary { border: 0; background: linear-gradient(100deg, #7c3aed, #0891b2); box-shadow: 0 10px 30px rgba(79,70,229,.38), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn.soft { background: rgba(255,255,255,.035); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat { border: 1px solid var(--border); background: linear-gradient(150deg, rgba(255,255,255,.075), rgba(255,255,255,.025)); border-radius: 18px; padding: 15px 16px; position: relative; overflow: hidden; }
+  .stat::after { content:""; position: absolute; width: 90px; height: 90px; border-radius: 50%; right: -30px; top: -40px; background: var(--glow, #8b5cf6); opacity: .18; filter: blur(16px); }
+  .stat .num { font-size: 25px; font-weight: 700; letter-spacing: -.5px; }
+  .stat .lbl { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+  .stat .trend { position: absolute; right: 14px; top: 16px; font-size: 10px; color: var(--green); background: rgba(52,211,153,.1); padding: 3px 7px; border-radius: 99px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { font-size: 12px; padding: 8px 12px; border-radius: 99px; border: 1px solid transparent; background: rgba(255,255,255,.045); color: #b7c0dd; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .chip b { font-weight: 500; color: #7e89ab; font-size: 10.5px; }
+  .chip.active { color: #fff; background: rgba(139,92,246,.2); border-color: rgba(167,139,250,.42); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+  .chip.active b { color: #c4b5fd; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+  .search { flex: 1; height: 42px; border-radius: 13px; border: 1px solid var(--border); background: rgba(8,11,22,.5); display: flex; align-items: center; gap: 10px; padding: 0 14px; color: #7f8bb0; font-size: 12.5px; }
+  .search svg { width: 16px; height: 16px; }
+  .seg { display: flex; border: 1px solid var(--border); background: rgba(8,11,22,.5); border-radius: 12px; padding: 3px; }
+  .seg span { padding: 7px 12px; font-size: 11.5px; border-radius: 9px; color: var(--muted); }
+  .seg span.on { background: rgba(255,255,255,.1); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+  .sort { color: var(--muted); font-size: 11.5px; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; }
+  .card { border: 1px solid var(--border); background: linear-gradient(155deg, rgba(255,255,255,.08), rgba(255,255,255,.03)); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; min-height: 230px; position: relative; overflow: hidden; }
+  .card::before { content:""; position: absolute; inset: 0 0 auto 0; height: 80px; background: linear-gradient(180deg, var(--tint, rgba(139,92,246,.16)), transparent); pointer-events: none; }
+  .card-head { display: flex; align-items: flex-start; gap: 11px; position: relative; }
+  .icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; flex: 0 0 38px; background: var(--ibg, rgba(139,92,246,.2)); color: var(--i, #c4b5fd); border: 1px solid rgba(255,255,255,.09); }
+  .icon svg { width: 19px; height: 19px; }
+  .card h3 { margin: 1px 0 2px; font-size: 14.5px; font-weight: 650; letter-spacing: -.15px; }
+  .source { color: #8792b4; font-size: 11px; display: flex; align-items: center; gap: 5px; }
+  .trust { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 10px; padding: 4px 7px; border-radius: 99px; white-space: nowrap; }
+  .trust svg { width: 11px; height: 11px; }
+  .trust.verified { color: #86efac; background: rgba(34,197,94,.12); border: 1px solid rgba(74,222,128,.2); }
+  .trust.scanned { color: #93c5fd; background: rgba(59,130,246,.12); border: 1px solid rgba(96,165,250,.2); }
+  .trust.community { color: #fcd34d; background: rgba(245,158,11,.12); border: 1px solid rgba(251,191,36,.2); }
+  .card p { color: #aeb7d4; font-size: 12.3px; line-height: 1.5; margin: 12px 0 12px; position: relative; flex: 1; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 13px; }
+  .tag { font-size: 10px; color: #9aa6c8; background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.06); padding: 3px 7px; border-radius: 7px; }
+  .card-foot { display: flex; align-items: center; gap: 8px; position: relative; }
+  .meta { color: #7783a7; font-size: 10.5px; margin-right: auto; }
+  .install { border: 1px solid rgba(167,139,250,.35); background: rgba(139,92,246,.18); color: #ede9fe; font: inherit; font-size: 11.5px; font-weight: 600; padding: 8px 11px; border-radius: 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .install svg { width: 13px; height: 13px; }
+  .install.done { border-color: rgba(52,211,153,.25); background: rgba(52,211,153,.1); color: #a7f3d0; }
+  .more { color: var(--muted); font-size: 11.5px; padding: 4px 8px; border-radius: 8px; background: rgba(255,255,255,.04); }
+  @media (max-width: 1200px) { .grid { grid-template-columns: repeat(2, 1fr); } .stats { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M7 8h10v3a5 5 0 0 1-10 0V8ZM12 16v6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3m8-6 4 3-4 3m-2-9-4 12"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h3a5 5 0 0 0 5-5c0-3-4-5-9-5Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7" r="1"/></symbol>
+  <symbol id="i-search-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5M8 10.5h5M8 13h3"/></symbol>
+  <symbol id="i-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></symbol>
+</svg>
+<div class="bg"></div>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><svg><use href="#i-spark"/></svg></div>
+      <div><h1>Skills Manager</h1><span>для OpenCode</span></div>
+    </div>
+    <div>
+      <div class="nav-label">Рабочее пространство</div>
+      <nav class="nav">
+        <a class="active" href="#"><svg><use href="#i-grid"/></svg>Каталог<span class="count">1 678</span></a>
+        <a href="#"><svg><use href="#i-box"/></svg>Установленные<span class="count">4</span></a>
+        <a href="#"><svg><use href="#i-refresh"/></svg>Обновления<span class="dot"></span></a>
+        <a href="#"><svg><use href="#i-layers"/></svg>Наборы</a>
+        <a href="#"><svg><use href="#i-plug"/></svg>Источники<span class="count">36</span></a>
+        <a href="#"><svg><use href="#i-clock"/></svg>Журнал</a>
+      </nav>
+    </div>
+    <div class="nav-label" style="margin-bottom:-12px">Система</div>
+    <nav class="nav">
+      <a href="#"><svg><use href="#i-settings"/></svg>Настройки</a>
+    </nav>
+    <div class="side-card">
+      <div class="row"><span class="pulse"></span><div><strong>OpenCode обнаружен</strong><small>v2.6.7 · Desktop</small></div></div>
+      <div class="path">C:\Users\Дмитрий\.config\opencode\skills</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="eyebrow"><i></i>Каталог · версия 2027.01.01.1</div>
+        <h2 class="title">Навыки для вашего OpenCode</h2>
+        <p class="sub">Отобранные и просканированные навыки из открытых репозиториев. Установка — в один клик, с проверкой целостности и резервной копией.</p>
+      </div>
+      <div class="actions">
+        <button class="btn"><svg><use href="#i-refresh"/></svg>Обновить каталог</button>
+        <button class="btn primary"><svg><use href="#i-spark"/></svg>Экспорт промпта</button>
+      </div>
+    </div>
+
+    <section class="stats">
+      <div class="stat" style="--glow:#8b5cf6"><div class="num">1 678</div><div class="lbl">навыков в каталоге</div><span class="trend">+23 за неделю</span></div>
+      <div class="stat" style="--glow:#22d3ee"><div class="num">494</div><div class="lbl">проверенных источников</div></div>
+      <div class="stat" style="--glow:#34d399"><div class="num">1 501</div><div class="lbl">уникальных ID</div></div>
+      <div class="stat" style="--glow:#f472b6"><div class="num">36</div><div class="lbl">источников подключено</div></div>
+    </section>
+
+    <div class="chips">
+      <span class="chip active">Все <b>1678</b></span>
+      <span class="chip">Разработка <b>557</b></span>
+      <span class="chip">Продукт <b>236</b></span>
+      <span class="chip">Дизайн <b>150</b></span>
+      <span class="chip">Планирование <b>131</b></span>
+      <span class="chip">Безопасность <b>124</b></span>
+      <span class="chip">Языки <b>117</b></span>
+      <span class="chip">Данные и AI <b>97</b></span>
+      <span class="chip">Инфраструктура <b>56</b></span>
+      <span class="chip">Ещё 6 →</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="search"><svg><use href="#i-search"/></svg><span>Поиск по названию, описанию или источнику…</span></div>
+      <div class="seg"><span class="on">Все</span><span>Проверенные</span><span>Скачанные</span></div>
+      <div class="sort">Сначала популярные ↓</div>
+    </div>
+
+    <div class="grid">
+      <article class="card" style="--tint:rgba(52,211,153,.13)">
+        <div class="card-head">
+          <div class="icon" style="--ibg:rgba(52,211,153,.16);--i:#6ee7b7"><svg><use href="#i-shield"/></svg></div>
+          <div><h3>security-audit</h3><div class="source">Cloudflare · security-audit-skill</div></div>
+          <span class="trust verified"><svg><use href="#i-shield"/></svg>Проверен</span>
+        </div>
+        <p>Многофазный аудит безопасности кода с независимой проверкой находок и понятным отчётом.</p>
+        <div class="tags"><span class="tag">security</span><span class="tag">audit</span><span class="tag">sast</span></div>
+        <div class="card-foot"><span class="meta">24 файла · 147 КБ</span><button class="install"><svg><use href="#i-download"/></svg>Установить</button></div>
+      </article>
+
+      <article class="card" style="--tint:rgba(139,92,246,.2)">
+        <div class="card-head">
+          <div class="icon"><svg><use href="#i-code"/></svg></div>
+          <div><h3>test-driven-development</h3><div class="source">obra/superpowers</div></div>
+          <span class="trust verified"><svg><use href="#i-shield"/></svg>Проверен</span>
+        </div>
+        <p>Разработка через тесты: сначала падающий тест, затем минимальная реализация и рефакторинг.</p>
+        <div class="tags"><span class="tag">tdd</span><span class="tag">testing</span><span class="tag">dev</span></div>
+        <div class="card-foot"><span class="meta">2 файла · 8 КБ</span><button class="install done"><svg><use href="#i-check"/></svg>Установлен</button></div>
+      </article>
+
+      <article class="card" style="--tint:rgba(251,191,36,.13)">
+        <div class="card-head">
+          <div class="icon" style="--ibg:rgba(251,191,36,.14);--i:#fcd34d"><svg><use href="#i-search-doc"/></svg></div>
+          <div><h3>last30days</h3><div class="source">mvanhorn/last30days-skill</div></div>
+          <span class="trust verified"><svg><use href="#i-shield"/></svg>Проверен</span>
+        </div>
+        <p>Исследование свежих обсуждений темы в Reddit, X, YouTube, TikTok, HN и других источниках.</p>
+        <div class="tags"><span class="tag">research</span><span class="tag">social</span><span class="tag">trends</span></div>
+        <div class="card-foot"><span class="meta">3 файла · 92 КБ</span><button class="install"><svg><use href="#i-download"/></svg>Установить</button></div>
+      </article>
+
+      <article class="card" style="--tint:rgba(96,165,250,.15)">
+        <div class="card-head">
+          <div class="icon" style="--ibg:rgba(96,165,250,.15);--i:#93c5fd"><svg><use href="#i-doc"/></svg></div>
+          <div><h3>docx</h3><div class="source">anthropics/skills</div></div>
+          <span class="trust scanned"><svg><use href="#i-check"/></svg>Просканирован</span>
+        </div>
+        <p>Создание, чтение и редактирование документов Word: стили, таблицы, комментарии и отслеживание правок.</p>
+        <div class="tags"><span class="tag">office</span><span class="tag">word</span><span class="tag">docx</span></div>
+        <div class="card-foot"><span class="meta">18 файлов · 41 КБ</span><button class="install"><svg><use href="#i-download"/></svg>Установить</button></div>
+      </article>
+
+      <article class="card" style="--tint:rgba(34,211,238,.16)">
+        <div class="card-head">
+          <div class="icon" style="--ibg:rgba(34,211,238,.14);--i:#67e8f9"><svg><use href="#i-palette"/></svg></div>
+          <div><h3>design</h3><div class="source">nextlevelbuilder/ui-ux-pro-max</div></div>
+          <span class="trust verified"><svg><use href="#i-shield"/></svg>Проверен</span>
+        </div>
+        <p>Дизайн-система, UI-стили, бренд, логотипы и визуальные паттерны для продуктовых интерфейсов.</p>
+        <div class="tags"><span class="tag">design</span><span class="tag">ui</span><span class="tag">brand</span></div>
+        <div class="card-foot"><span class="meta">14 файлов · 2,1 МБ</span><button class="install"><svg><use href="#i-download"/></svg>Установить</button></div>
+      </article>
+
+      <article class="card" style="--tint:rgba(245,158,11,.12)">
+        <div class="card-head">
+          <div class="icon" style="--ibg:rgba(245,158,11,.14);--i:#fcd34d"><svg><use href="#i-cpu"/></svg></div>
+          <div><h3>brainstorming</h3><div class="source">obra/superpowers</div></div>
+          <span class="trust verified"><svg><use href="#i-shield"/></svg>Проверен</span>
+        </div>
+        <p>Помогает прояснить требования, ограничения и варианты решения до начала реализации.</p>
+        <div class="tags"><span class="tag">planning</span><span class="tag">requirements</span></div>
+        <div class="card-foot"><span class="meta">1 файл · 6 КБ</span><button class="install done"><svg><use href="#i-check"/></svg>Установлен</button></div>
+      </article>
+    </div>
+  </main>
+</div>
+</body>
+</html>

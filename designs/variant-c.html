@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вариант C — Neon Console</title>
+<style>
+  :root {
+    --bg: #07090c;
+    --panel: #0e1116;
+    --panel-2: #12161d;
+    --line: #1d242e;
+    --line-2: #2a3340;
+    --text: #e9eef5;
+    --muted: #7f8c9f;
+    --lime: #c7f53c;
+    --cyan: #38bdf8;
+    --pink: #fb7185;
+    --amber: #fbbf24;
+    --mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  .app { display: grid; grid-template-columns: 72px minmax(0,1fr); min-height: 100vh; }
+  .rail { border-right: 1px solid var(--line); background: #090c10; padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; position: sticky; top: 0; height: 100vh; }
+  .rail .logo { width: 40px; height: 40px; border-radius: 11px; background: var(--lime); color: #080a0c; display: grid; place-items: center; font-family: var(--mono); font-weight: 800; font-size: 14px; margin-bottom: 18px; box-shadow: 0 0 24px rgba(199,245,60,.22); }
+  .rail a { width: 42px; height: 42px; display: grid; place-items: center; color: #6f7d90; border-radius: 10px; position: relative; }
+  .rail a svg { width: 20px; height: 20px; }
+  .rail a.active { background: #171d13; color: var(--lime); border: 1px solid rgba(199,245,60,.25); }
+  .rail a.active::before { content:""; position: absolute; left: -16px; width: 3px; height: 20px; background: var(--lime); border-radius: 0 3px 3px 0; }
+  .rail .badge { position: absolute; top: 6px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--pink); }
+  .rail .bottom { margin-top: auto; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #16202b; border: 1px solid var(--line-2); display: grid; place-items: center; font-family: var(--mono); font-size: 10px; color: var(--cyan); }
+  .main { min-width: 0; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--line); background: rgba(7,9,12,.92); position: sticky; top: 0; z-index: 5; }
+  .crumbs { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .crumbs b { color: var(--lime); font-weight: 500; }
+  .crumbs span { color: #4c5868; margin: 0 6px; }
+  .search { flex: 1; max-width: 520px; height: 36px; border: 1px solid var(--line); background: #0b0e13; border-radius: 8px; display: flex; align-items: center; gap: 8px; padding: 0 11px; color: #647286; font-size: 12px; }
+  .search svg { width: 14px; height: 14px; }
+  .search kbd { margin-left: auto; font-family: var(--mono); font-size: 10px; color: #8796a9; background: #141a22; border: 1px solid var(--line-2); padding: 2px 6px; border-radius: 5px; }
+  .top-actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .btn { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line-2); background: #0e1319; color: #c9d3e0; font: inherit; font-family: var(--mono); font-size: 10.5px; letter-spacing: .03em; display: inline-flex; align-items: center; gap: 7px; cursor: pointer; white-space: nowrap; }
+  .btn svg { width: 14px; height: 14px; }
+  .btn.primary { background: var(--lime); color: #080a0c; border-color: var(--lime); font-weight: 700; box-shadow: 0 0 22px rgba(199,245,60,.16); }
+  .btn.ghost { color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10.5px; color: #9fb0c4; padding: 0 8px; }
+  .status i { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+  .metrics { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); }
+  .metric { padding: 15px 24px 14px; border-right: 1px solid var(--line); position: relative; }
+  .metric:last-child { border-right: 0; }
+  .metric .k { font-family: var(--mono); font-size: 9.5px; color: #5f6d80; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .metric .v { font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: -.5px; }
+  .metric .v small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .metric .v.lime { color: var(--lime); }
+  .metric .v.cyan { color: var(--cyan); }
+  .metric .v.pink { color: var(--pink); }
+  .workspace { display: grid; grid-template-columns: 196px minmax(0,1fr) 326px; flex: 1; min-height: 0; }
+  .cats { border-right: 1px solid var(--line); padding: 18px 12px; }
+  .cats h5 { font-family: var(--mono); font-size: 9.5px; color: #5f6d80; letter-spacing: .12em; text-transform: uppercase; margin: 0 10px 10px; }
+  .cats button { width: 100%; display: flex; align-items: center; gap: 8px; border: 0; background: transparent; color: #9aa8ba; font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 7px; cursor: pointer; text-align: left; margin-bottom: 1px; }
+  .cats button .dot { width: 6px; height: 6px; border-radius: 2px; background: #3a4656; }
+  .cats button .n { margin-left: auto; font-family: var(--mono); font-size: 10px; color: #5d6b7d; }
+  .cats button.active { background: #141b10; color: var(--lime); border: 1px solid rgba(199,245,60,.2); }
+  .cats button.active .dot { background: var(--lime); box-shadow: 0 0 8px rgba(199,245,60,.5); }
+  .cats button.active .n { color: #a6c94c; }
+  .cats .divider { height: 1px; background: var(--line); margin: 12px 8px; }
+  .cats .hint { margin: 14px 8px 0; padding: 11px; border: 1px dashed var(--line-2); border-radius: 8px; font-family: var(--mono); font-size: 10px; line-height: 1.6; color: #6f7d90; }
+  .cats .hint b { color: var(--cyan); font-weight: 500; }
+  .listpane { min-width: 0; display: flex; flex-direction: column; }
+  .listbar { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 10.5px; }
+  .listbar .pill { padding: 5px 9px; border-radius: 6px; border: 1px solid var(--line); background: #0b0f14; color: #8b99ac; }
+  .listbar .pill.on { border-color: rgba(56,189,248,.35); color: var(--cyan); background: rgba(56,189,248,.06); }
+  .listbar .right { margin-left: auto; color: #5e6c7f; }
+  .rows { padding: 6px 10px 16px; overflow: auto; }
+  .row { display: grid; grid-template-columns: 34px minmax(0,1fr) auto; gap: 11px; align-items: center; padding: 11px 10px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; }
+  .row + .row { margin-top: 2px; }
+  .row:hover { background: #0d1117; }
+  .row.selected { background: linear-gradient(90deg, rgba(199,245,60,.075), rgba(199,245,60,.015)); border-color: rgba(199,245,60,.22); }
+  .ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: #121820; border: 1px solid var(--line); color: var(--cyan); }
+  .ico svg { width: 16px; height: 16px; }
+  .ico.lime { color: var(--lime); background: #12180d; border-color: rgba(199,245,60,.18); }
+  .ico.pink { color: var(--pink); background: #1b1014; border-color: rgba(251,113,133,.2); }
+  .ico.amber { color: var(--amber); background: #1a150c; border-color: rgba(251,191,36,.2); }
+  .row h4 { margin: 0 0 3px; font-size: 13px; font-weight: 650; letter-spacing: -.05px; display: flex; align-items: center; gap: 7px; }
+  .row p { margin: 0; font-size: 11.5px; color: #8796a9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .src { font-family: var(--mono); font-size: 9.5px; color: #586679; margin-top: 3px; }
+  .row .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 9px; letter-spacing: .04em; padding: 3px 6px; border-radius: 5px; border: 1px solid; text-transform: uppercase; white-space: nowrap; }
+  .badge.verified { color: var(--lime); border-color: rgba(199,245,60,.28); background: rgba(199,245,60,.06); }
+  .badge.scanned { color: var(--cyan); border-color: rgba(56,189,248,.28); background: rgba(56,189,248,.06); }
+  .badge.community { color: var(--amber); border-color: rgba(251,191,36,.28); background: rgba(251,191,36,.06); }
+  .row .act { font-family: var(--mono); font-size: 9.5px; color: #8ea0b5; display: flex; align-items: center; gap: 4px; }
+  .row .act svg { width: 11px; height: 11px; }
+  .row .act.done { color: var(--lime); }
+  .row.selected .act { color: var(--lime); }
+  .detail { border-left: 1px solid var(--line); background: #0a0d12; padding: 18px 18px 20px; display: flex; flex-direction: column; }
+  .d-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .d-top .path { font-family: var(--mono); font-size: 9.5px; color: #5f6d80; }
+  .d-top .close { margin-left: auto; color: #566478; font-family: var(--mono); font-size: 13px; }
+  .d-icon { width: 48px; height: 48px; border-radius: 12px; background: #11180d; border: 1px solid rgba(199,245,60,.23); color: var(--lime); display: grid; place-items: center; margin-bottom: 12px; }
+  .d-icon svg { width: 23px; height: 23px; }
+  .detail h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -.4px; }
+  .d-sub { font-family: var(--mono); font-size: 10px; color: #6f7d90; margin-bottom: 13px; }
+  .d-desc { font-size: 12.5px; line-height: 1.62; color: #a8b5c6; margin: 0 0 14px; }
+  .d-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 16px; }
+  .d-tags span { font-family: var(--mono); font-size: 9.5px; color: #8796a9; background: #10151c; border: 1px solid var(--line); padding: 3px 6px; border-radius: 5px; }
+  .d-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 17px; }
+  .d-actions .btn { justify-content: center; height: 38px; }
+  .d-actions .iconbtn { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid var(--line-2); border-radius: 8px; background: #0e1319; color: #9aa8ba; }
+  .d-actions .iconbtn svg { width: 15px; height: 15px; }
+  .section { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 2px; }
+  .section h6 { font-family: var(--mono); font-size: 9.5px; color: #5f6d80; letter-spacing: .11em; text-transform: uppercase; margin: 0 0 9px; }
+  .kv { display: flex; justify-content: space-between; font-size: 11.5px; padding: 4px 0; gap: 10px; }
+  .kv span { color: #748296; }
+  .kv b { font-weight: 500; color: #c7d2df; font-family: var(--mono); font-size: 10.5px; text-align: right; }
+  .checklist { display: grid; gap: 7px; }
+  .check { display: flex; align-items: flex-start; gap: 8px; font-size: 11.5px; color: #a6b3c4; line-height: 1.45; }
+  .check i { width: 14px; height: 14px; flex: 0 0 14px; border-radius: 4px; display: grid; place-items: center; margin-top: 1px; background: rgba(199,245,60,.1); color: var(--lime); font-style: normal; font-size: 9px; }
+  .check.warn i { background: rgba(251,191,36,.1); color: var(--amber); }
+  .check.warn { color: #c8b78e; }
+  .console { margin-top: 14px; background: #06080b; border: 1px solid var(--line); border-radius: 8px; padding: 10px 11px; font-family: var(--mono); font-size: 9.5px; line-height: 1.7; color: #77879a; }
+  .console .ok { color: var(--lime); }
+  .console .warn { color: var(--amber); }
+  .console .dim { color: #4f5c6d; }
+  @media (max-width: 1220px) { .workspace { grid-template-columns: 180px minmax(0,1fr); } .detail { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="c-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="c-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5 9-5Z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></symbol>
+  <symbol id="c-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="c-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+  <symbol id="c-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6M15 2v6M7 8h10v3a5 5 0 0 1-10 0V8ZM12 16v6"/></symbol>
+  <symbol id="c-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="c-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="c-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="c-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
+  <symbol id="c-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></symbol>
+  <symbol id="c-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="c-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="c-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3m8-6 4 3-4 3m-2-9-4 12"/></symbol>
+  <symbol id="c-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="c-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h3a5 5 0 0 0 5-5c0-3-4-5-9-5Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7" r="1"/></symbol>
+  <symbol id="c-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+  <symbol id="c-search-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5M8 10.5h5M8 13h3"/></symbol>
+  <symbol id="c-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="rail">
+    <div class="logo">OC</div>
+    <a class="active" href="#"><svg><use href="#c-grid"/></svg></a>
+    <a href="#"><svg><use href="#c-box"/></svg><span class="badge"></span></a>
+    <a href="#"><svg><use href="#c-refresh"/></svg></a>
+    <a href="#"><svg><use href="#c-layers"/></svg></a>
+    <a href="#"><svg><use href="#c-plug"/></svg></a>
+    <a href="#"><svg><use href="#c-clock"/></svg></a>
+    <div class="bottom"><a href="#"><svg><use href="#c-settings"/></svg></a><div class="avatar">ДМ</div></div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <div class="crumbs">SKILLS <span>/</span> <b>CATALOG</b> <span>/</span> v2027.01.01.1</div>
+      <div class="search"><svg><use href="#c-search"/></svg>Поиск навыков…<kbd>Ctrl K</kbd></div>
+      <div class="top-actions">
+        <div class="status"><i></i> opencode 2.6.7</div>
+        <button class="btn"><svg><use href="#c-refresh"/></svg>SYNC</button>
+        <button class="btn primary"><svg><use href="#c-spark"/></svg>EXPORT PROMPT</button>
+      </div>
+    </header>
+
+    <div class="metrics">
+      <div class="metric"><div class="k">Entries</div><div class="v">1 678</div></div>
+      <div class="metric"><div class="k">Unique IDs</div><div class="v">1 501</div></div>
+      <div class="metric"><div class="k">Verified</div><div class="v lime">494</div></div>
+      <div class="metric"><div class="k">Sources</div><div class="v cyan">36</div></div>
+      <div class="metric"><div class="k">Blocked by scan</div><div class="v pink">20</div></div>
+    </div>
+
+    <div class="workspace">
+      <aside class="cats">
+        <h5>Категории</h5>
+        <button class="active"><span class="dot"></span>Все <span class="n">1678</span></button>
+        <button><span class="dot"></span>Разработка <span class="n">557</span></button>
+        <button><span class="dot"></span>Продукт <span class="n">236</span></button>
+        <button><span class="dot"></span>Дизайн <span class="n">150</span></button>
+        <button><span class="dot"></span>Планирование <span class="n">131</span></button>
+        <button><span class="dot"></span>Безопасность <span class="n">124</span></button>
+        <button><span class="dot"></span>Языки <span class="n">117</span></button>
+        <button><span class="dot"></span>Данные и AI <span class="n">97</span></button>
+        <button><span class="dot"></span>Инфраструктура <span class="n">56</span></button>
+        <div class="divider"></div>
+        <button><span class="dot"></span>Тексты <span class="n">49</span></button>
+        <button><span class="dot"></span>Интеграции <span class="n">49</span></button>
+        <button><span class="dot"></span>Исследования <span class="n">43</span></button>
+        <button><span class="dot"></span>Документы <span class="n">22</span></button>
+        <button><span class="dot"></span>Мета <span class="n">15</span></button>
+        <div class="hint"><b>Цель установки:</b><br>C:\Users\Дмитрий\.config\opencode\skills</div>
+      </aside>
+
+      <section class="listpane">
+        <div class="listbar">
+          <span class="pill on">Все</span><span class="pill">Проверенные</span><span class="pill">Скачанные</span><span class="pill">Сообщество</span>
+          <span class="right">Сортировка: доверие ↓</span>
+        </div>
+        <div class="rows">
+          <div class="row selected">
+            <div class="ico lime"><svg><use href="#c-shield"/></svg></div>
+            <div><h4>security-audit</h4><p>Многофазный аудит безопасности кода с проверяемыми находками</p><div class="src">cloudflare/security-audit-skill · MIT</div></div>
+            <div class="right"><span class="badge verified">Verified</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+          <div class="row">
+            <div class="ico"><svg><use href="#c-code"/></svg></div>
+            <div><h4>test-driven-development</h4><p>Цикл «красный — зелёный — рефакторинг» для надёжных изменений</p><div class="src">obra/superpowers · MIT</div></div>
+            <div class="right"><span class="badge verified">Verified</span><span class="act done"><svg><use href="#c-check"/></svg>Установлен</span></div>
+          </div>
+          <div class="row">
+            <div class="ico amber"><svg><use href="#c-search-doc"/></svg></div>
+            <div><h4>last30days</h4><p>Свежие обсуждения темы в соцсетях и на новостных площадках</p><div class="src">mvanhorn/last30days-skill · MIT</div></div>
+            <div class="right"><span class="badge verified">Verified</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+          <div class="row">
+            <div class="ico pink"><svg><use href="#c-palette"/></svg></div>
+            <div><h4>design</h4><p>Дизайн-система, UI-стили, бренд, логотипы и визуальные паттерны</p><div class="src">nextlevelbuilder/ui-ux-pro-max · MIT</div></div>
+            <div class="right"><span class="badge verified">Verified</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+          <div class="row">
+            <div class="ico"><svg><use href="#c-doc"/></svg></div>
+            <div><h4>docx</h4><p>Создание, чтение и редактирование документов Word</p><div class="src">anthropics/skills · license unknown</div></div>
+            <div class="right"><span class="badge scanned">Scanned</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+          <div class="row">
+            <div class="ico"><svg><use href="#c-cpu"/></svg></div>
+            <div><h4>brainstorming</h4><p>Проясняет требования и варианты решения до начала реализации</p><div class="src">obra/superpowers · MIT</div></div>
+            <div class="right"><span class="badge verified">Verified</span><span class="act done"><svg><use href="#c-check"/></svg>Установлен</span></div>
+          </div>
+          <div class="row">
+            <div class="ico"><svg><use href="#c-doc"/></svg></div>
+            <div><h4>powerpoint-generation</h4><p>Генерация презентаций из заметок, плана или документа</p><div class="src">composio-community/opencode-skills · unknown</div></div>
+            <div class="right"><span class="badge community">Community</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+          <div class="row">
+            <div class="ico"><svg><use href="#c-search-doc"/></svg></div>
+            <div><h4>planning-with-files</h4><p>Планирование через файлы: план и прогресс переживают сброс контекста</p><div class="src">OthmanAdi/planning-with-files · MIT</div></div>
+            <div class="right"><span class="badge scanned">Scanned</span><span class="act"><svg><use href="#c-dl"/></svg>Установить</span></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="detail">
+        <div class="d-top"><span class="badge verified">Verified</span><span class="path">SKILLS / SECURITY</span><span class="close">ESC</span></div>
+        <div class="d-icon"><svg><use href="#c-shield"/></svg></div>
+        <h2>security-audit</h2>
+        <div class="d-sub">cloudflare/security-audit-skill · commit ff8913ca90</div>
+        <p class="d-desc">Многофазный аудит безопасности кодовой базы, API и CLI-инструментов. Независимая проверка находок, машиночитаемые результаты и понятный отчёт.</p>
+        <div class="d-tags"><span>security</span><span>audit</span><span>sast</span><span>scripts</span><span>node</span></div>
+        <div class="d-actions">
+          <button class="btn primary"><svg><use href="#c-dl"/></svg>УСТАНОВИТЬ · 147 КБ</button>
+          <div class="iconbtn"><svg><use href="#c-external"/></svg></div>
+        </div>
+        <div class="section">
+          <h6>Проверка</h6>
+          <div class="checklist">
+            <div class="check"><i>✓</i><span>SKILL.md и frontmatter корректны</span></div>
+            <div class="check"><i>✓</i><span>Исполняемых файлов не найдено</span></div>
+            <div class="check warn"><i>!</i><span>Содержит 12 скриптов — проверьте перед запуском</span></div>
+            <div class="check warn"><i>!</i><span>Есть сетевые вызовы (Node.js)</span></div>
+          </div>
+        </div>
+        <div class="section">
+          <h6>Сведения</h6>
+          <div class="kv"><span>Файлов</span><b>24</b></div>
+          <div class="kv"><span>Размер</span><b>147 КБ</b></div>
+          <div class="kv"><span>Лицензия</span><b>MIT</b></div>
+          <div class="kv"><span>Зависимости</span><b>node, git</b></div>
+          <div class="kv"><span>ОС</span><b>win32 · linux · darwin</b></div>
+        </div>
+        <div class="console">
+          <div><span class="dim">$</span> ocsm scan security-audit</div>
+          <div><span class="ok">✓</span> structure valid</div>
+          <div><span class="ok">✓</span> no executables</div>
+          <div><span class="warn">!</span> 2 warnings · 0 critical</div>
+          <div><span class="dim">#</span> hash verified · 24 files</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+</body>
+</html>

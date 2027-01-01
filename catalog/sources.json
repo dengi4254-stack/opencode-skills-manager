@@ -1,0 +1,344 @@
+{
+  "sources": [
+    {
+      "id": "jshsakura-awesome-opencode",
+      "repo": "jshsakura/awesome-opencode-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "scanned",
+      "tags": ["opencode", "collection"]
+    },
+    {
+      "id": "farmage-opencode",
+      "repo": "farmage/opencode-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "scanned",
+      "default_category": "languages",
+      "tags": ["opencode", "frameworks"]
+    },
+    {
+      "id": "waybarrios-power-pack",
+      "repo": "waybarrios/opencode-power-pack",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "tags": ["opencode", "engineering"]
+    },
+    {
+      "id": "omagents",
+      "repo": "omagents/omagents",
+      "ref": "main",
+      "include": ["packages/core/skills"],
+      "trust": "scanned",
+      "tags": ["opencode", "agents"]
+    },
+    {
+      "id": "composio-opencode",
+      "repo": "composio-community/opencode-skills",
+      "ref": "master",
+      "include": ["skills"],
+      "trust": "scanned",
+      "default_category": "integrations",
+      "tags": ["opencode", "composio"]
+    },
+    {
+      "id": "open-hax-opencode",
+      "repo": "open-hax/opencode-skills",
+      "ref": "main",
+      "include": [".opencode/skills"],
+      "trust": "scanned",
+      "license": "MIT",
+      "tags": ["opencode", "devsecops"]
+    },
+    {
+      "id": "weisser-awesome-opencode",
+      "repo": "weisser-dev/awesome-opencode",
+      "ref": "main",
+      "include": ["cli-tool/templates", "templates"],
+      "trust": "scanned",
+      "default_category": "dev",
+      "license": "MIT",
+      "tags": ["opencode", "collection"]
+    },
+    {
+      "id": "gentleman-skills",
+      "repo": "Gentleman-Programming/Gentleman-Skills",
+      "ref": "main",
+      "include": ["curated", "community"],
+      "trust": "scanned",
+      "default_category": "languages",
+      "license": "MIT",
+      "tags": ["frameworks"]
+    },
+    {
+      "id": "jamait-awesome-opencode",
+      "repo": "jamait/awesome-opencode-skills",
+      "ref": "master",
+      "include": [],
+      "trust": "scanned",
+      "tags": ["opencode", "collection"]
+    },
+    {
+      "id": "zrt-opencode-skills",
+      "repo": "zrt-ai-lab/opencode-skills",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "tags": ["opencode", "media"]
+    },
+    {
+      "id": "kswisse-opencode-skill-pack",
+      "repo": "kswisse/opencode-skill-pack",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "community",
+      "tags": ["opencode", "collection"]
+    },
+    {
+      "id": "obra-superpowers",
+      "repo": "obra/superpowers",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "dev",
+      "tags": ["methodology"]
+    },
+    {
+      "id": "addyosmani-agent-skills",
+      "repo": "addyosmani/agent-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "dev",
+      "tags": ["engineering"]
+    },
+    {
+      "id": "mattpocock-skills",
+      "repo": "mattpocock/skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "dev",
+      "tags": ["engineering"]
+    },
+    {
+      "id": "anthropics-skills",
+      "repo": "anthropics/skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "scanned",
+      "tags": ["anthropic", "official"]
+    },
+    {
+      "id": "anthropics-knowledge-work",
+      "repo": "anthropics/knowledge-work-plugins",
+      "ref": "main",
+      "include": [],
+      "trust": "verified",
+      "license": "Apache-2.0",
+      "tags": ["anthropic", "knowledge-work"]
+    },
+    {
+      "id": "every-compound-engineering",
+      "repo": "EveryInc/compound-engineering-plugin",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "dev",
+      "tags": ["engineering"]
+    },
+    {
+      "id": "vercel-agent-skills",
+      "repo": "vercel-labs/agent-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "languages",
+      "tags": ["vercel", "web"]
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "repo": "cloudflare/security-audit-skill",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "license": "MIT",
+      "default_category": "security",
+      "tags": ["security", "audit"]
+    },
+    {
+      "id": "wshobson-agents",
+      "repo": "wshobson/agents",
+      "ref": "main",
+      "include": ["plugins"],
+      "trust": "scanned",
+      "license": "MIT",
+      "tags": ["plugins", "engineering"]
+    },
+    {
+      "id": "minhnv-business-skills",
+      "repo": "minhnv0807/ai-business-skills",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "default_category": "product",
+      "license": "MIT",
+      "tags": ["marketing", "business"]
+    },
+    {
+      "id": "phuryn-pm-skills",
+      "repo": "phuryn/pm-skills",
+      "ref": "main",
+      "include": [],
+      "trust": "verified",
+      "default_category": "product",
+      "license": "MIT",
+      "tags": ["product", "pm"]
+    },
+    {
+      "id": "last30days",
+      "repo": "mvanhorn/last30days-skill",
+      "ref": "main",
+      "include": [],
+      "trust": "verified",
+      "default_category": "research",
+      "license": "MIT",
+      "tags": ["research", "social"]
+    },
+    {
+      "id": "deep-research-skills",
+      "repo": "Weizhena/Deep-Research-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "default_category": "research",
+      "license": "MIT",
+      "tags": ["research"]
+    },
+    {
+      "id": "planning-with-files",
+      "repo": "OthmanAdi/planning-with-files",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "default_category": "planning",
+      "license": "MIT",
+      "tags": ["planning"]
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "ref": "main",
+      "include": [".claude/skills"],
+      "trust": "verified",
+      "default_category": "design",
+      "license": "MIT",
+      "tags": ["design", "ui"]
+    },
+    {
+      "id": "ppt-design-skill",
+      "repo": "sunchaokun/PPT-Design-Skill",
+      "ref": "main",
+      "include": [],
+      "trust": "verified",
+      "default_category": "office",
+      "license": "MIT",
+      "tags": ["presentations"]
+    },
+    {
+      "id": "cc-sdd",
+      "repo": "gotalab/cc-sdd",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "default_category": "planning",
+      "license": "MIT",
+      "tags": ["spec-driven"]
+    },
+    {
+      "id": "ship-it",
+      "repo": "samsantosb/ship-it",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "scanned",
+      "default_category": "planning",
+      "license": "MIT",
+      "tags": ["workflow"]
+    },
+    {
+      "id": "skill-optimizer",
+      "repo": "hqhq1025/skill-optimizer",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "default_category": "meta",
+      "license": "MIT",
+      "tags": ["meta"]
+    },
+    {
+      "id": "reverse-skill",
+      "repo": "zhaoxuya520/reverse-skill",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "security",
+      "tags": ["security", "dual-use"]
+    },
+    {
+      "id": "bug-hunter",
+      "repo": "codexstar69/bug-hunter",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "security",
+      "license": "MIT",
+      "tags": ["security", "bugs"]
+    },
+    {
+      "id": "roblox-skills",
+      "repo": "EL4CTEO/roblox-skills",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "specialized",
+      "license": "MIT",
+      "tags": ["roblox", "gamedev"]
+    },
+    {
+      "id": "code-slowmo",
+      "repo": "precious112/code-slowmo",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "design",
+      "license": "MIT",
+      "tags": ["visualization"]
+    },
+    {
+      "id": "jeeph-blender-animation",
+      "repo": "jeeph12o/jeeph-packs",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "design",
+      "tags": ["blender", "animation"]
+    },
+    {
+      "id": "lgpd-skills",
+      "repo": "goul4rt/lgpd-skills",
+      "ref": "main",
+      "include": [],
+      "trust": "community",
+      "default_category": "security",
+      "license": "MIT",
+      "tags": ["compliance", "lgpd"]
+    }
+  ]
+}

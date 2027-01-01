@@ -1,0 +1,95 @@
+import { invoke } from "@tauri-apps/api/core";
+import { open, save } from "@tauri-apps/plugin-dialog";
+import { openUrl } from "@tauri-apps/plugin-opener";
+import type {
+  ActivityEntry,
+  AppInfo,
+  AppUpdateInfo,
+  CatalogPayload,
+  CustomSourceOutcome,
+  InstallOutcome,
+  InstallPlan,
+  InstalledView,
+  PromptBundle,
+  RefreshOutcome,
+  RemoveOutcome,
+  Settings,
+} from "./types";
+
+export const isTauriApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+
+async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> {
+  if (isTauriApp) {
+    return invoke<T>(cmd, args);
+  }
+  const mock = await import("./mock");
+  return mock.mockInvoke<T>(cmd, args);
+}
+
+export const api = {
+  getAppInfo: () => call<AppInfo>("get_app_info"),
+  getCatalog: () => call<CatalogPayload>("get_catalog"),
+  getInstalled: () => call<InstalledView[]>("get_installed"),
+  getSettings: () => call<Settings>("get_settings"),
+  saveSettings: (settings: Settings) => call<Settings>("save_settings", { settings }),
+  getActivity: () => call<ActivityEntry[]>("get_activity"),
+  planInstall: (args: { id: string; source_id: string; commit: string; scope: string; project_path?: string | null }) =>
+    call<InstallPlan>("plan_install", args),
+  installSkill: (args: {
+    id: string;
+    source_id: string;
+    commit: string;
+    scope: string;
+    project_path?: string | null;
+    accept_warnings: boolean;
+    allow_external: boolean;
+    allow_modified: boolean;
+  }) => call<InstallOutcome>("install_skill", args),
+  uninstallSkill: (args: { id: string; scope: string; project_path?: string | null; force: boolean }) =>
+    call<RemoveOutcome>("uninstall_skill_cmd", args),
+  refreshCatalog: () => call<RefreshOutcome>("refresh_catalog"),
+  addCustomSource: (repo: string, gitRef?: string) =>
+    call<CustomSourceOutcome>("add_custom_source", { repo, git_ref: gitRef || null }),
+  removeCustomSource: (repo: string) => call<void>("remove_custom_source", { repo }),
+  refreshCustomSources: () => call<CustomSourceOutcome[]>("refresh_custom_sources"),
+  buildPrompt: (ids: string[], scope: string, projectPath?: string | null) =>
+    call<PromptBundle>("build_prompt", { ids, scope, project_path: projectPath || null }),
+  writeTextFile: (path: string, content: string) => call<void>("write_text_file", { path, content }),
+  checkAppUpdate: () => call<AppUpdateInfo>("check_app_update"),
+  openFolder: (path: string) => call<void>("open_folder", { path }),
+};
+
+export async function pickDirectory(title: string): Promise<string | null> {
+  if (!isTauriApp) return "D:\\Projects\\demo-app";
+  const res = await open({ directory: true, multiple: false, title });
+  return typeof res === "string" ? res : null;
+}
+
+export async function saveTextFile(defaultName: string, content: string): Promise<boolean> {
+  if (!isTauriApp) return false;
+  const path = await save({
+    title: "Сохранить файл",
+    defaultPath: defaultName,
+    filters: [{ name: "Файл", extensions: [defaultName.split(".").pop() || "txt"] }],
+  });
+  if (!path) return false;
+  await api.writeTextFile(path, content);
+  return true;
+}
+
+export async function openExternal(url: string): Promise<void> {
+  if (!isTauriApp) {
+    window.open(url, "_blank", "noopener,noreferrer");
+    return;
+  }
+  await openUrl(url);
+}
+
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
+}

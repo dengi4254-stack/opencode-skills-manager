@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - name: Install frontend dependencies and build
+        working-directory: apps/desktop
+        run: |
+          npm ci
+          npm run build
+      - name: Test core
+        run: cargo test --workspace
+      - name: Test desktop backend
+        run: cargo test --lib --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Build and publish Windows installer
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tagName: v__VERSION__
+          releaseName: "OpenCode Skills Manager v__VERSION__"
+          releaseBody: |
+            Windows-установщик OpenCode Skills Manager.
+
+            - Каталог навыков OpenCode с категориями, поиском и уровнями доверия.
+            - Безопасная установка с проверкой SHA-256, сканированием и резервными копиями.
+            - Обновление каталога и установленных навыков, свои GitHub-источники, экспорт промпта.
+
+            Файл: `OpenCode Skills Manager_<version>_x64-setup.exe` (NSIS).
+          releaseDraft: true
+          prerelease: false
+          args: --bundles nsis

@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вариант B — Paper &amp; Ink</title>
+<style>
+  :root {
+    --paper: #f4f0e7;
+    --paper-2: #ece6da;
+    --ink: #1c1917;
+    --ink-2: #4b463f;
+    --muted: #7c7468;
+    --line: #ddd5c6;
+    --white: #fffdf9;
+    --accent: #e45735;
+    --accent-soft: #fbe6dc;
+    --green: #2f6b4f;
+    --blue: #3657c9;
+    --amber: #a55b12;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, "Times New Roman", serif;
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(rgba(28,25,23,.045) .6px, transparent .6px); background-size: 5px 5px; }
+  .topbar { display: flex; align-items: center; gap: 28px; padding: 18px 40px; border-bottom: 1px solid var(--line); background: rgba(244,240,231,.86); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 5; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: 10px; }
+  .mark { width: 38px; height: 38px; background: var(--ink); color: #fff9f0; border-radius: 10px; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; font-size: 17px; letter-spacing: -.5px; box-shadow: 4px 4px 0 var(--accent); }
+  .brand b { display: block; font-size: 14px; letter-spacing: -.1px; }
+  .brand small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; letter-spacing: .04em; text-transform: uppercase; }
+  nav.main { display: flex; gap: 6px; }
+  nav.main a { text-decoration: none; color: var(--ink-2); font-size: 13px; padding: 8px 13px; border-radius: 99px; }
+  nav.main a.active { background: var(--ink); color: #fffdf9; }
+  nav.main a .n { opacity: .6; font-size: 11px; margin-left: 4px; }
+  .top-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .status { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--white); border-radius: 99px; padding: 7px 13px; font-size: 11.5px; color: var(--ink-2); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(47,107,79,.13); }
+  .icon-btn { width: 35px; height: 35px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); display: grid; place-items: center; color: var(--ink-2); }
+  .icon-btn svg { width: 16px; height: 16px; }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 34px 40px 42px; }
+  .hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 40px; align-items: end; padding-bottom: 26px; border-bottom: 1px solid var(--line); }
+  .kicker { display: flex; align-items: center; gap: 10px; text-transform: uppercase; letter-spacing: .16em; font-size: 10.5px; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  .kicker span { color: var(--muted); font-weight: 600; letter-spacing: .1em; }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: 50px; line-height: 1.03; letter-spacing: -1.6px; margin: 0 0 12px; }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lead { color: var(--ink-2); font-size: 14px; line-height: 1.65; max-width: 600px; margin: 0; }
+  .hero-side { display: flex; flex-direction: column; gap: 18px; align-items: flex-end; }
+  .hero-actions { display: flex; gap: 10px; }
+  .btn { font: inherit; font-size: 12.5px; font-weight: 600; padding: 11px 16px; border-radius: 10px; border: 1px solid var(--ink); background: transparent; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+  .btn svg { width: 15px; height: 15px; }
+  .btn.dark { background: var(--ink); color: #fffdf9; box-shadow: 3px 3px 0 var(--accent); }
+  .btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 3px 3px 0 var(--ink); }
+  .numbers { display: flex; gap: 26px; }
+  .num b { display: block; font-family: var(--serif); font-size: 29px; font-weight: 600; line-height: 1; letter-spacing: -.5px; }
+  .num span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 4px; letter-spacing: .02em; }
+  .layout { display: grid; grid-template-columns: 212px minmax(0,1fr); gap: 34px; padding-top: 26px; }
+  .cats h4 { margin: 0 0 12px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .cats a { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink-2); font-size: 13px; padding: 8px 10px; border-radius: 9px; margin-bottom: 1px; }
+  .cats a i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: .35; }
+  .cats a .n { margin-left: auto; font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .cats a.active { background: var(--ink); color: #fffdf9; }
+  .cats a.active .n { color: #d6cfc2; }
+  .cats a.active i { opacity: 1; background: var(--accent); }
+  .side-note { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 15px; font-family: var(--serif); font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .side-note b { color: var(--ink); }
+  .content-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .search { flex: 1; background: var(--white); border: 1px solid var(--line); border-radius: 11px; height: 42px; display: flex; align-items: center; gap: 9px; padding: 0 13px; color: var(--muted); font-size: 12.5px; }
+  .search svg { width: 15px; height: 15px; }
+  .filters { display: flex; gap: 4px; background: var(--paper-2); border-radius: 10px; padding: 3px; font-size: 11.5px; }
+  .filters span { padding: 7px 11px; border-radius: 8px; color: var(--ink-2); }
+  .filters span.on { background: var(--white); box-shadow: 0 1px 4px rgba(28,25,23,.1); color: var(--ink); font-weight: 600; }
+  .featured { display: grid; grid-template-columns: 1.45fr 1fr; background: var(--white); border: 1px solid var(--ink); border-radius: 15px; overflow: hidden; box-shadow: 5px 5px 0 rgba(28,25,23,.09); margin-bottom: 14px; }
+  .feat-main { padding: 21px 22px 18px; }
+  .feat-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: .04em; padding: 4px 8px; border-radius: 4px; text-transform: uppercase; }
+  .badge.verified { color: var(--green); background: rgba(47,107,79,.1); border: 1px solid rgba(47,107,79,.25); }
+  .badge.scanned { color: var(--blue); background: rgba(54,87,201,.08); border: 1px solid rgba(54,87,201,.2); }
+  .badge.community { color: var(--amber); background: rgba(165,91,18,.08); border: 1px solid rgba(165,91,18,.22); }
+  .badge svg { width: 11px; height: 11px; }
+  .feat-src { font-size: 11px; color: var(--muted); }
+  .featured h2 { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: -.7px; margin: 0 0 8px; }
+  .featured p { font-size: 13px; line-height: 1.6; color: var(--ink-2); margin: 0 0 15px; max-width: 540px; }
+  .tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 15px; }
+  .tag { font-size: 10.5px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 5px; padding: 3px 7px; background: var(--paper); }
+  .feat-foot { display: flex; align-items: center; gap: 12px; font-size: 11px; color: var(--muted); }
+  .feat-foot .btn { margin-left: auto; padding: 9px 14px; font-size: 12px; }
+  .feat-side { background: var(--ink); color: #f5efe5; padding: 21px 22px; display: flex; flex-direction: column; justify-content: space-between; background-image: radial-gradient(rgba(255,255,255,.08) .6px, transparent .6px); background-size: 12px 12px; }
+  .feat-side .label { font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: #b8ad9d; }
+  .checkrow { display: flex; align-items: baseline; gap: 9px; margin-top: 6px; }
+  .checkrow b { font-family: var(--serif); font-size: 34px; line-height: 1; font-weight: 500; }
+  .checkrow span { font-size: 11.5px; color: #c9bfaf; }
+  .feat-side ul { list-style: none; margin: 13px 0 0; padding: 0; display: grid; gap: 7px; }
+  .feat-side li { font-size: 11.5px; color: #d8d0c2; display: flex; align-items: center; gap: 8px; }
+  .feat-side li::before { content:""; width: 5px; height: 5px; border-radius: 50%; background: #6ee7b7; }
+  .feat-side li.warn::before { background: #fbbf24; }
+  .feat-side .lic { font-size: 10.5px; color: #9e9485; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); margin-top: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+  .card { background: rgba(255,253,249,.85); border: 1px solid var(--line); border-radius: 13px; padding: 16px; display: flex; flex-direction: column; min-height: 174px; transition: .15s; }
+  .card:hover { border-color: var(--ink); box-shadow: 4px 4px 0 rgba(28,25,23,.08); }
+  .c-head { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+  .c-ico { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; flex: 0 0 34px; }
+  .c-ico svg { width: 17px; height: 17px; }
+  .c-ico.violet { background: #ece7fb; color: #5b3fc4; }
+  .c-ico.green { background: #e2efe7; color: #2f6b4f; }
+  .c-ico.blue { background: #e4eafb; color: #3657c9; }
+  .c-ico.amber { background: #f7ead9; color: #a55b12; }
+  .c-ico.rose { background: #fbe4de; color: #b8432a; }
+  .c-head h3 { margin: 0; font-size: 14px; font-weight: 700; letter-spacing: -.1px; }
+  .c-head small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+  .c-head .badge { margin-left: auto; align-self: flex-start; }
+  .card p { margin: 0 0 11px; font-size: 12.3px; line-height: 1.52; color: var(--ink-2); flex: 1; }
+  .c-foot { display: flex; align-items: center; gap: 9px; }
+  .c-foot .tagrow { margin: 0; }
+  .c-foot .meta { font-size: 10px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+  .c-foot .install { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; font-size: 11.5px; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+  .c-foot .install.done { color: var(--green); }
+  .c-foot .install svg { width: 13px; height: 13px; }
+  .more-row { display: flex; justify-content: center; margin-top: 16px; }
+  .more-btn { border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 9px 18px; font: inherit; font-size: 11.5px; color: var(--ink-2); }
+  @media (max-width: 1150px) { .hero { grid-template-columns: 1fr; } .hero-side { align-items: flex-start; } .layout { grid-template-columns: 1fr; } .cats { display: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="b-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="b-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="b-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/></symbol>
+  <symbol id="b-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3v-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V3h4v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="b-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="b-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></symbol>
+  <symbol id="b-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></symbol>
+  <symbol id="b-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="b-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3m8-6 4 3-4 3m-2-9-4 12"/></symbol>
+  <symbol id="b-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H13a2 2 0 0 1 0-4h3a5 5 0 0 0 5-5c0-3-4-5-9-5Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7" r="1"/></symbol>
+  <symbol id="b-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+  <symbol id="b-research" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5M8 10.5h5M8 13h3"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand"><div class="mark">OC</div><div><b>Skills Manager</b><small>OpenCode · каталог навыков</small></div></div>
+  <nav class="main">
+    <a class="active" href="#">Каталог <span class="n">1678</span></a>
+    <a href="#">Установленные <span class="n">4</span></a>
+    <a href="#">Обновления <span class="n">2</span></a>
+    <a href="#">Наборы</a>
+    <a href="#">Источники <span class="n">36</span></a>
+  </nav>
+  <div class="top-right">
+    <div class="status"><i></i> OpenCode 2.6.7 · глобально</div>
+    <div class="icon-btn"><svg><use href="#b-settings"/></svg></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="kicker">Каталог <span>· версия 2027.01.01.1</span></div>
+      <h1>Хорошие навыки.<br><em>Без лишнего шума.</em></h1>
+      <p class="lead">Курируемая библиотека Agent Skills для OpenCode: проверяем структуру и безопасность, показываем источник и лицензию, устанавливаем с резервной копией.</p>
+    </div>
+    <div class="hero-side">
+      <div class="hero-actions">
+        <button class="btn dark"><svg><use href="#b-refresh"/></svg>Обновить каталог</button>
+        <button class="btn accent"><svg><use href="#b-spark"/></svg>Экспорт промпта</button>
+      </div>
+      <div class="numbers">
+        <div class="num"><b>1 678</b><span>навыков</span></div>
+        <div class="num"><b>494</b><span>проверено</span></div>
+        <div class="num"><b>36</b><span>источников</span></div>
+        <div class="num"><b>0</b><span>критичных угроз</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <aside class="cats">
+      <h4>Категории</h4>
+      <a class="active" href="#"><i></i>Все навыки <span class="n">1678</span></a>
+      <a href="#"><i></i>Разработка <span class="n">557</span></a>
+      <a href="#"><i></i>Продукт и бизнес <span class="n">236</span></a>
+      <a href="#"><i></i>Дизайн и медиа <span class="n">150</span></a>
+      <a href="#"><i></i>Планирование <span class="n">131</span></a>
+      <a href="#"><i></i>Безопасность <span class="n">124</span></a>
+      <a href="#"><i></i>Языки <span class="n">117</span></a>
+      <a href="#"><i></i>Данные и AI <span class="n">97</span></a>
+      <a href="#"><i></i>Инфраструктура <span class="n">56</span></a>
+      <a href="#"><i></i>Тексты <span class="n">49</span></a>
+      <a href="#"><i></i>Интеграции <span class="n">49</span></a>
+      <a href="#"><i></i>Исследования <span class="n">43</span></a>
+      <a href="#"><i></i>Документы <span class="n">22</span></a>
+      <div class="side-note"><b>Совет.</b> Для старта достаточно 4–6 навыков. Начните с набора «Разработка» — остальные добавляйте по мере задач.</div>
+    </aside>
+
+    <main>
+      <div class="content-head">
+        <div class="search"><svg><use href="#b-search"/></svg>Найти навык, например «code review» или «презентации»…</div>
+        <div class="filters"><span class="on">Все</span><span>Проверенные</span><span>Скачанные</span><span>Сообщество</span></div>
+      </div>
+
+      <article class="featured">
+        <div class="feat-main">
+          <div class="feat-top">
+            <span class="badge verified"><svg><use href="#b-shield"/></svg>Проверен</span>
+            <span class="feat-src">cloudflare/security-audit-skill · MIT</span>
+          </div>
+          <h2>security-audit</h2>
+          <p>Многофазный аудит безопасности кода: модель угроз, статический анализ, проверка находок независимым агентом и машиночитаемый отчёт. Подходит для репозиториев, API и CLI-инструментов.</p>
+          <div class="tagrow"><span class="tag">security</span><span class="tag">audit</span><span class="tag">sast</span><span class="tag">отчёт</span></div>
+          <div class="feat-foot"><span>24 файла</span><span>147 КБ</span><span class="badge verified">Verified</span><button class="btn dark"><svg><use href="#b-dl"/></svg>Установить глобально</button></div>
+        </div>
+        <div class="feat-side">
+          <div>
+            <div class="label">Результат сканирования</div>
+            <div class="checkrow"><b>0</b><span>критичных находок</span></div>
+            <ul><li>Структура SKILL.md корректна</li><li>Нет исполняемых файлов</li><li class="warn">Есть упоминания сетевых вызовов</li><li class="warn">Навык содержит скрипты — проверьте перед запуском</li></ul>
+          </div>
+          <div class="lic">Лицензия MIT · источник закреплён на коммите ff8913ca90</div>
+        </div>
+      </article>
+
+      <div class="cards">
+        <article class="card">
+          <div class="c-head"><div class="c-ico violet"><svg><use href="#b-code"/></svg></div><div><h3>test-driven-development</h3><small>obra/superpowers</small></div><span class="badge verified"><svg><use href="#b-shield"/></svg>Проверен</span></div>
+          <p>Цикл «красный — зелёный — рефакторинг»: сначала тест, затем минимальная реализация и очистка кода.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">tdd</span><span class="tag">testing</span></div><span class="meta">2 файла</span><button class="install done"><svg><use href="#b-check"/></svg>Установлен</button></div>
+        </article>
+        <article class="card">
+          <div class="c-head"><div class="c-ico amber"><svg><use href="#b-research"/></svg></div><div><h3>last30days</h3><small>mvanhorn/last30days-skill</small></div><span class="badge verified"><svg><use href="#b-shield"/></svg>Проверен</span></div>
+          <p>Свежие обсуждения темы в Reddit, X, YouTube, TikTok, Hacker News и ещё 15+ источниках за последние 30 дней.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">research</span><span class="tag">social</span></div><span class="meta">3 файла</span><button class="install"><svg><use href="#b-dl"/></svg>Установить</button></div>
+        </article>
+        <article class="card">
+          <div class="c-head"><div class="c-ico blue"><svg><use href="#b-doc"/></svg></div><div><h3>docx</h3><small>anthropics/skills</small></div><span class="badge scanned"><svg><use href="#b-check"/></svg>Просканирован</span></div>
+          <p>Создание и редактирование документов Word: стили, таблицы, комментарии и отслеживание изменений.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">office</span><span class="tag">word</span></div><span class="meta">18 файлов</span><button class="install"><svg><use href="#b-dl"/></svg>Установить</button></div>
+        </article>
+        <article class="card">
+          <div class="c-head"><div class="c-ico rose"><svg><use href="#b-palette"/></svg></div><div><h3>design</h3><small>nextlevelbuilder/ui-ux-pro-max</small></div><span class="badge verified"><svg><use href="#b-shield"/></svg>Проверен</span></div>
+          <p>Дизайн-система, UI-стили, бренд, логотипы и визуальные паттерны для продуктовых интерфейсов.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">design</span><span class="tag">ui</span></div><span class="meta">14 файлов</span><button class="install"><svg><use href="#b-dl"/></svg>Установить</button></div>
+        </article>
+        <article class="card">
+          <div class="c-head"><div class="c-ico green"><svg><use href="#b-cpu"/></svg></div><div><h3>brainstorming</h3><small>obra/superpowers</small></div><span class="badge verified"><svg><use href="#b-shield"/></svg>Проверен</span></div>
+          <p>Проясняет требования и ограничения, помогает выбрать направление до начала реализации.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">planning</span><span class="tag">requirements</span></div><span class="meta">1 файл</span><button class="install done"><svg><use href="#b-check"/></svg>Установлен</button></div>
+        </article>
+        <article class="card">
+          <div class="c-head"><div class="c-ico amber"><svg><use href="#b-doc"/></svg></div><div><h3>powerpoint-generation</h3><small>composio-community/opencode-skills</small></div><span class="badge community"><svg><use href="#b-check"/></svg>Сообщество</span></div>
+          <p>Генерация презентаций PowerPoint из заметок, плана или документа с проверкой структуры слайдов.</p>
+          <div class="c-foot"><div class="tagrow"><span class="tag">presentation</span></div><span class="meta">4 файла</span><button class="install"><svg><use href="#b-dl"/></svg>Установить</button></div>
+        </article>
+      </div>
+      <div class="more-row"><button class="more-btn">Показать ещё 1 672 навыка</button></div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

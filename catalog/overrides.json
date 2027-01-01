@@ -1,0 +1,148 @@
+{
+  "skills": {
+    "brainstorming": {
+      "category": "planning",
+      "summaryRu": "Проясняет требования и исследует варианты перед реализацией задачи."
+    },
+    "writing-plans": {
+      "category": "planning",
+      "summaryRu": "Составляет пошаговый план работ до начала изменения кода."
+    },
+    "test-driven-development": {
+      "category": "dev",
+      "summaryRu": "Разработка через тесты: красный — зелёный — рефакторинг."
+    },
+    "systematic-debugging": {
+      "category": "dev",
+      "summaryRu": "Системный поиск причины бага до внесения исправлений."
+    },
+    "verification-before-completion": {
+      "category": "dev",
+      "summaryRu": "Проверяет результат и доказательства до объявления задачи завершённой."
+    },
+    "security-audit": {
+      "category": "security",
+      "summaryRu": "Многофазный аудит безопасности кода с проверяемыми находками."
+    },
+    "last30days": {
+      "category": "research",
+      "summaryRu": "Исследование свежих обсуждений темы в соцсетях и на новостных площадках."
+    },
+    "planning-with-files": {
+      "category": "planning",
+      "summaryRu": "Планирование через файлы: сохраняет план и прогресс при сбросе контекста."
+    },
+    "design": {
+      "category": "design",
+      "summaryRu": "Дизайн-система, UI-стили, бренд, логотипы и визуальные паттерны."
+    },
+    "skill-creator": {
+      "category": "meta",
+      "summaryRu": "Создание, изменение и улучшение навыков SKILL.md."
+    },
+    "docx": {
+      "category": "office",
+      "summaryRu": "Создание, чтение и редактирование документов Word."
+    },
+    "xlsx": {
+      "category": "office",
+      "summaryRu": "Работа с таблицами Excel: формулы, данные, диаграммы."
+    },
+    "pptx": {
+      "category": "office",
+      "summaryRu": "Создание и редактирование презентаций PowerPoint."
+    },
+    "pdf": {
+      "category": "office",
+      "summaryRu": "Извлечение текста, таблиц и работа с PDF-документами."
+    },
+    "powerpoint-generation": {
+      "category": "office",
+      "summaryRu": "Генерация презентаций PowerPoint из заметок и документов."
+    },
+    "canvas-design": {
+      "category": "design",
+      "summaryRu": "Создание визуальных макетов, постеров и графики."
+    },
+    "theme-factory": {
+      "category": "design",
+      "summaryRu": "Подбор шрифтов и цветовых тем для документов и презентаций."
+    },
+    "mcp-builder": {
+      "category": "meta",
+      "summaryRu": "Руководство по созданию серверов и инструментов MCP."
+    },
+    "frontend-design": {
+      "category": "design",
+      "summaryRu": "Практики выразительного и качественного фронтенд-дизайна."
+    },
+    "code-review": {
+      "category": "dev",
+      "summaryRu": "Ревью кода на корректность, риски и недостающие тесты."
+    },
+    "code-review-and-quality": {
+      "category": "dev",
+      "summaryRu": "Комплексное ревью качества кода и архитектурных решений."
+    },
+    "code-simplification": {
+      "category": "dev",
+      "summaryRu": "Упрощение кода без изменения поведения."
+    },
+    "react-best-practices": {
+      "category": "languages",
+      "summaryRu": "Практики React: производительность, читаемость и поддерживаемость."
+    },
+    "composition-patterns": {
+      "category": "languages",
+      "summaryRu": "Паттерны композиции компонентов React."
+    },
+    "nextjs-15": {
+      "category": "languages",
+      "summaryRu": "Практики и паттерны Next.js 15."
+    },
+    "react-19": {
+      "category": "languages",
+      "summaryRu": "Практики и паттерны React 19."
+    },
+    "kubernetes-specialist": {
+      "category": "infra",
+      "summaryRu": "Ревью манифестов, безопасность rollout и отладка кластера Kubernetes."
+    },
+    "docker-expert": {
+      "category": "infra",
+      "summaryRu": "Dockerfile, многоступенчатые сборки и оптимизация образов."
+    },
+    "cloud-architect": {
+      "category": "infra",
+      "summaryRu": "Проектирование и ревью облачной архитектуры."
+    },
+    "ai-engineer": {
+      "category": "data-ai",
+      "summaryRu": "Реализация и отладка функций приложений на основе моделей."
+    },
+    "llm-architect": {
+      "category": "data-ai",
+      "summaryRu": "Архитектура LLM-приложений: промпты, инструменты, RAG, evals."
+    },
+    "data-engineer": {
+      "category": "data-ai",
+      "summaryRu": "ETL, загрузка данных, трансформации и пайплайны."
+    },
+    "mlops-engineer": {
+      "category": "data-ai",
+      "summaryRu": "Развёртывание, мониторинг и оркестрация ML-моделей."
+    },
+    "bug-hunter": {
+      "category": "security",
+      "summaryRu": "Состязательный поиск багов и уязвимостей с безопасным исправлением."
+    },
+    "ai-governance-auditor": {
+      "category": "meta",
+      "summaryRu": "Аудит управления AI: подотчётность, риски и готовность к эксплуатации."
+    },
+    "find-skills": {
+      "category": "meta",
+      "summaryRu": "Помогает находить подходящие навыки в каталоге."
+    }
+  }
+}
