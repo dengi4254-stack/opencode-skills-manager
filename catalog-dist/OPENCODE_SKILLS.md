@@ -3099,4 +3099,4 @@
 
 ---
 
-Сформировано OpenCode Skills Manager · 2027-01-01 12:28:41 UTC · источник: https://github.com/dengi4254-stack/opencode-skills-manager
+Сформировано OpenCode Skills Manager · 2027-01-01 12:36:00 UTC · источник: https://github.com/dengi4254-stack/opencode-skills-manager
