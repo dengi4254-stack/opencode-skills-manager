@@ -82,6 +82,8 @@ struct SourceConfig {
     tags: Vec<String>,
     #[serde(default)]
     license: Option<String>,
+    #[serde(default)]
+    force_category: bool,
     #[serde(default = "default_true")]
     enabled: bool,
 }
@@ -484,6 +486,14 @@ fn build_catalog(
                         }
                     }
                     entry.tags.truncate(16);
+                }
+            }
+            // Sources such as 1C packs can force one category for every skill they contain.
+            if source.force_category {
+                if let Some(cat) = &source.default_category {
+                    if categories().iter().any(|c| c.id == cat) {
+                        entry.category = cat.clone();
+                    }
                 }
             }
             // A skill with unknown license cannot be "verified".

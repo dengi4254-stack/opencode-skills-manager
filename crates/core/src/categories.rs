@@ -82,6 +82,12 @@ pub const CATEGORIES: &[CategoryDef] = &[
         icon: "plug",
     },
     CategoryDef {
+        id: "1c",
+        title: "1С:Предприятие",
+        description: "Разработка, доработка и эксплуатация 1С: BSL, метаданные, формы, СКД, расширения, БСП, тестирование.",
+        icon: "database",
+    },
+    CategoryDef {
         id: "specialized",
         title: "Специализированные домены",
         description: "Игры, embedded, blockchain, fintech, медицина, IoT, CAD, Roblox и другое.",
@@ -263,6 +269,16 @@ const RULES: &[Rule] = &[
         ],
     },
     Rule {
+        id: "1c",
+        keywords: &[
+            "1c", "1cv8", "1cd", "bsl", "ibcmd", "onec", "one c", "1c enterprise", "v8std",
+            "mxl", "epf", "erf", "cfe", "skd", "bsp", "configurator",
+            "managed form", "managed forms", "query language", "external data processor",
+            "configuration extension", "common module", "information base", "infobase",
+            "metadata object", "spreadsheet document", "data composition schema",
+        ],
+    },
+    Rule {
         id: "specialized",
         keywords: &[
             "game", "games", "game developer", "unity", "unreal", "godot", "roblox", "minecraft",
@@ -318,7 +334,9 @@ fn normalize(text: &str) -> String {
 }
 
 fn contains_keyword(haystack: &str, keyword: &str) -> bool {
-    if keyword.len() <= 2 {
+    // Short keywords (erf, epf, bsp, mcp, ui, ...) must match whole tokens,
+    // otherwise "erf" would match "performance" and misclassify skills.
+    if keyword.len() <= 4 {
         return haystack.split(' ').any(|t| t == keyword);
     }
     haystack.contains(keyword)

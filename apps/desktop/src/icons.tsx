@@ -3,6 +3,7 @@ import {
   BrainCircuit,
   Briefcase,
   Code,
+  Database,
   FileText,
   LayoutGrid,
   Palette,
@@ -33,6 +34,7 @@ const map: Record<string, LucideIcon> = {
   puzzle: Puzzle,
   spark: WandSparkles,
   grid: LayoutGrid,
+  database: Database,
 };
 
 export function CategoryIcon({ name, size = 18 }: { name: string; size?: number }) {

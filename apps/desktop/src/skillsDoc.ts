@@ -18,6 +18,7 @@ const DOC_TITLES: Record<string, string> = {
   research: "Исследования и аналитика",
   product: "Продукт, бизнес и маркетинг",
   integrations: "Интеграции и автоматизация",
+  "1c": "1С:Предприятие",
   specialized: "Специализированные домены",
   meta: "Мета-навыки и AI governance",
 };

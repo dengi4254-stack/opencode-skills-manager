@@ -117,6 +117,13 @@ def main() -> int:
         if desc in known_by_text:
             translations[sid] = known_by_text[desc]
             continue
+        cyr = len(re.findall(r"[А-Яа-яЁё]", desc))
+        lat = len(re.findall(r"[A-Za-z]", desc))
+        if cyr > lat:
+            # Description is already Russian: keep the author's wording intact.
+            translations[sid] = re.sub(r"\s+", " ", desc).strip()
+            known_by_text[desc] = translations[sid]
+            continue
         protected, terms = protect(desc)
         pending.append((sid, protected, terms))
 
@@ -134,6 +141,10 @@ def main() -> int:
         batches.append(current)
 
     started = time.time()
+    data["translations"] = translations
+    data["generatedAt"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for bi, batch in enumerate(batches, 1):
         results = translate_batch([(item[1], item[2]) for item in batch])
         for (sid, protected, terms), ru in zip(batch, results):

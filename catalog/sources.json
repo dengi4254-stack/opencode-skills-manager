@@ -339,6 +339,81 @@
       "default_category": "security",
       "license": "MIT",
       "tags": ["compliance", "lgpd"]
+    },
+    {
+      "id": "opencode-1c-rules-skills",
+      "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "default_category": "1c",
+      "force_category": true,
+      "license": "MIT",
+      "tags": ["1c", "opencode", "bsl"]
+    },
+    {
+      "id": "haflingmax-1c-agent-skills",
+      "repo": "haflingmax/1c-agent-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "default_category": "1c",
+      "force_category": true,
+      "license": "MIT",
+      "tags": ["1c", "bsl"]
+    },
+    {
+      "id": "bsl-ai-toolkit",
+      "repo": "vgtitov/bsl-ai-toolkit",
+      "ref": "main",
+      "include": ["core/skills"],
+      "trust": "verified",
+      "default_category": "1c",
+      "force_category": true,
+      "license": "MIT",
+      "tags": ["1c", "bsl"]
+    },
+    {
+      "id": "ones-agents",
+      "repo": "ivanlukovkin/ones-agents",
+      "ref": "master",
+      "include": [".opencode/skills"],
+      "trust": "scanned",
+      "default_category": "1c",
+      "force_category": true,
+      "tags": ["1c", "opencode"]
+    },
+    {
+      "id": "brake71-1c-ssl",
+      "repo": "brake71/1c-ssl-skills",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "default_category": "1c",
+      "force_category": true,
+      "license": "MIT",
+      "tags": ["1c", "bsp"]
+    },
+    {
+      "id": "msrv-tech-1c-skills",
+      "repo": "msrv-tech/skills",
+      "ref": "main",
+      "include": [],
+      "trust": "scanned",
+      "default_category": "1c",
+      "force_category": true,
+      "tags": ["1c"]
+    },
+    {
+      "id": "muredsa-1c-toolkit",
+      "repo": "Muredsa/1C-Enterprise-Agent-Toolkit",
+      "ref": "main",
+      "include": ["skills"],
+      "trust": "verified",
+      "default_category": "1c",
+      "force_category": true,
+      "license": "MIT",
+      "tags": ["1c", "safe"]
     }
   ]
 }

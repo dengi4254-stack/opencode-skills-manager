@@ -11,6 +11,11 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
   const catalogResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(catalogResults.violations).toEqual([]);
 
+  // The dedicated 1C category is present and filters the catalog.
+  await page.getByRole("button", { name: /^1С:Предприятие/ }).click();
+  await expect(page.getByRole("button", { name: "1c-config-router", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "security-audit", exact: true })).toHaveCount(0);
+
   await page.getByRole("button", { name: /^Список/ }).click();
   await expect(page.getByRole("heading", { name: "Список навыков для OpenCode" })).toBeVisible();
 

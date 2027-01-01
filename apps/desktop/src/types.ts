@@ -260,6 +260,7 @@ export const CATEGORIES: CategoryDef[] = [
   { id: "research", title: "Исследования", description: "Deep research, рыночные исследования, академия, статистика.", icon: "searchDoc", color: "#a55b12", soft: "#f7ead9" },
   { id: "product", title: "Продукт и бизнес", description: "PM, PRD, growth, SEO, реклама, продажи, финансы, HR.", icon: "briefcase", color: "#5b3fc4", soft: "#ece7fb" },
   { id: "integrations", title: "Интеграции", description: "SaaS, MCP, браузер, GitHub, мессенджеры, соцсети.", icon: "plug", color: "#3657c9", soft: "#e4eafb" },
+  { id: "1c", title: "1С:Предприятие", description: "Разработка, доработка и эксплуатация 1С: BSL, метаданные, формы, СКД, расширения, БСП, тестирование.", icon: "database", color: "#b45309", soft: "#fdebd3" },
   { id: "specialized", title: "Специальные домены", description: "Игры, embedded, blockchain, fintech, медицина, IoT, CAD.", icon: "puzzle", color: "#a55b12", soft: "#f7ead9" },
   { id: "meta", title: "Мета и AI governance", description: "Создание навыков, поиск, политики, guardrails, аудит.", icon: "spark", color: "#b8432a", soft: "#fbe4de" },
   { id: "all", title: "Все навыки", description: "Полный каталог навыков.", icon: "grid", color: "#1c1917", soft: "#ece6da" },

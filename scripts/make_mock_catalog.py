@@ -11,6 +11,8 @@ wanted = {
     "pdf", "brainstorming", "writing-plans", "systematic-debugging", "verification-before-completion",
     "frontend-ui-engineering", "accessibility-engineering", "rust-engineer", "rust-async-patterns",
     "code-quality", "composition-patterns", "design-system",
+    "1c-config-router", "1c-cf-init", "1c-meta-compile", "1c-form-compile", "1c-skd-compile",
+    "1c-bsl-validate", "1c-bsp-api", "1c-code-review",
     "code-review", "code-review-and-quality", "planning-with-files", "skill-creator",
     "frontend-design", "react-19", "nextjs-15", "react-best-practices", "kubernetes-specialist",
     "docker-expert", "cloud-architect", "ai-engineer", "llm-architect", "data-engineer",

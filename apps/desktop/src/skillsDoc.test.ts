@@ -22,6 +22,8 @@ describe("Russian skill list", () => {
     expect(md).toContain("# Список навыков OpenCode (на русском)");
     expect(md).toContain("## Как этим пользоваться");
     expect(md).toContain("## Разработка и архитектура");
+    expect(md).toContain("## 1С:Предприятие");
+    expect(md).toContain("1c-config-router");
     expect(md).toContain("security-audit");
     expect(md).toContain("Многофазный аудит безопасности кода");
     expect(md).toContain("OPENCODE_SKILLS.md");

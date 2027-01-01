@@ -1,18 +1,18 @@
 {
  "schema_version": 1,
  "version": "2027.01.01.1",
- "generated_at": "2027-01-01T12:36:00Z",
+ "generated_at": "2027-01-01T13:50:34Z",
  "min_app_version": "0.1.0",
  "stats": {
-  "entries": 1678,
-  "unique_ids": 1501,
-  "verified": 494,
-  "scanned": 885,
+  "entries": 1845,
+  "unique_ids": 1667,
+  "verified": 645,
+  "scanned": 901,
   "community": 299,
   "blocked_excluded": 20,
   "invalid_excluded": 66,
   "duplicate_variants": 9,
-  "with_scripts": 147
+  "with_scripts": 260
  },
  "sources": [
   {
@@ -23,15 +23,6 @@
    "trust": "scanned",
    "url": "https://github.com/jshsakura/awesome-opencode-skills",
    "skill_count": 180
-  },
-  {
-   "id": "farmage-opencode",
-   "repo": "farmage/opencode-skills",
-   "commit": "2ec14733c1aaa6f98c4b12ecd078ff7c0454710b",
-   "license": "MIT",
-   "trust": "scanned",
-   "url": "https://github.com/farmage/opencode-skills",
-   "skill_count": 66
   },
   {
    "id": "waybarrios-power-pack",
@@ -95,15 +86,6 @@
    "trust": "scanned",
    "url": "https://github.com/jamait/awesome-opencode-skills",
    "skill_count": 41
-  },
-  {
-   "id": "zrt-opencode-skills",
-   "repo": "zrt-ai-lab/opencode-skills",
-   "commit": "a7883516d4d0ee6f7d1b7b929fbdd68d8a619059",
-   "license": "unknown",
-   "trust": "scanned",
-   "url": "https://github.com/zrt-ai-lab/opencode-skills",
-   "skill_count": 30
   },
   {
    "id": "kswisse-opencode-skill-pack",
@@ -232,13 +214,13 @@
    "skill_count": 6
   },
   {
-   "id": "reverse-skill",
-   "repo": "zhaoxuya520/reverse-skill",
-   "commit": "d3498a1ecd8960ea7c2cca45a90a4de61bba5e42",
+   "id": "opencode-1c-rules-skills",
+   "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+   "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
    "license": "MIT",
-   "trust": "community",
-   "url": "https://github.com/zhaoxuya520/reverse-skill",
-   "skill_count": 84
+   "trust": "verified",
+   "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills",
+   "skill_count": 121
   }
  ],
  "skills": [
@@ -361,7 +343,7 @@
     "code",
     "code-review",
     "review",
-    "bug",
+    "bugs",
     "scripts",
     "bash",
     "bun",
@@ -759,7 +741,7 @@
     "code",
     "code-review",
     "review",
-    "bug",
+    "bugs",
     "gh",
     "git",
     "env"
@@ -1345,8 +1327,8 @@
     "opencode",
     "collection",
     "testing",
-    "test",
     "debug",
+    "debugging",
     "scripts",
     "gh",
     "node",
@@ -1736,7 +1718,6 @@
     "web",
     "react",
     "next-js",
-    "bun",
     "gh",
     "node"
    ],
@@ -4398,8 +4379,8 @@
     "collection",
     "ai",
     "ai-engineer",
-    "eval",
     "evaluation",
+    "model",
     "gh"
    ],
    "trust": "scanned",
@@ -4499,8 +4480,8 @@
     "collection",
     "llm",
     "llm-architect",
-    "eval",
-    "evaluation"
+    "evaluation",
+    "prompt"
    ],
    "trust": "scanned",
    "primary": true,
@@ -4549,7 +4530,6 @@
     "brainstorm",
     "brainstorming",
     "planning",
-    "plan",
     "scripts",
     "bash",
     "gh",
@@ -5019,8 +4999,8 @@
    "category": "planning",
    "tags": [
     "planning",
-    "plan",
     "planning-with-files",
+    "plan",
     "plans",
     "scripts",
     "bash",
@@ -5318,7 +5298,6 @@
    "category": "planning",
    "tags": [
     "methodology",
-    "plan",
     "plans",
     "writing-plans",
     "spec",
@@ -5374,9 +5353,9 @@
     "anthropic",
     "official",
     "docx",
-    "pdf",
     "word",
     "spreadsheet",
+    "document-generation",
     "scripts",
     "gh",
     "node",
@@ -10368,7 +10347,7 @@
     "design",
     "ui",
     "brand",
-    "art",
+    "image",
     "scripts",
     "gh",
     "node",
@@ -10921,7 +10900,7 @@
     "design",
     "frontend-design",
     "ui",
-    "art",
+    "creative",
     "gh",
     "node",
     "playwright"
@@ -10999,7 +10978,6 @@
     "collection",
     "theme",
     "themes",
-    "art",
     "gh"
    ],
    "trust": "scanned",
@@ -14272,6 +14250,1277 @@
    "license": "MIT"
   },
   {
+   "id": "1c-bsl-validate",
+   "display_name": "1c-bsl-validate",
+   "description": "Проверка вызовов общих модулей в BSL по выгрузке конфигурации - существует ли модуль и экспортный ли у него метод; режим -Catalog - текстовый lint модулей по каталогу дефектов (транзакции, запросы, сообщения пользователю). Работает без платформы, по индексу от 1c-config-index",
+   "summary_ru": "Проверка вызовов общих модулей в BSL по выгрузке конфигурации - существует ли модуль и экспортный ли у него метод; режим -Catalog - текстовый lint модулей по каталогу дефектов (транзакции, запросы, сообщения пользователю). Работает без платформы, по индексу от 1c-config-index",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "scripts",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-bsl-validate",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsl-validate"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 10143,
+     "sha256": "7be27b6b68f0c1508972b1fb0151a577438d925c1d6540defe7dbe44f0d187e5"
+    },
+    {
+     "path": "scripts/bsl-validate.ps1",
+     "size": 51282,
+     "sha256": "bda055dcb343d567aa97d6622f87bc07dfe266ac542e1845c0d36552d03a21a0"
+    },
+    {
+     "path": "scripts/bsl-validate.py",
+     "size": 51368,
+     "sha256": "350b14e987ed970a008539f248a34a19463ff667f6b2300a46e1aeb9b3e174df"
+    },
+    {
+     "path": "scripts/catalog-rules.json",
+     "size": 6730,
+     "sha256": "ded0b79a516c3ffc9a6a7ae415c635c2f9b9b736438274ba07829ac72f6bb570"
+    }
+   ],
+   "manifest_hash": "3702d3edafbc0ac25adcf54cc1dba7a44362ed6ae0a7bb1886c9131e8792d325",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/bsl-validate.ps1",
+      "line": 2
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/bsl-validate.py",
+      "line": 3
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/bsl-validate.ps1, scripts/bsl-validate.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 119523,
+   "context_chars": 291,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-bsp-api",
+   "display_name": "1c-bsp-api",
+   "description": "Справочник программного интерфейса Библиотеки стандартных подсистем (БСП) 1С - какие общие модули существуют, какие у них экспортные методы, сигнатуры, типы параметров, контексты выполнения и переопределяемые обработчики. Используй когда пишешь код на конфигурации с БСП и нужно узнать имя модуля или метода, его сигнатуру, серверный он или клиентский, какой переопределяемый обработчик реализовать под задачу; а также чтобы ПРОВЕРИТЬ вызов перед тем, как его написать: имя модуля БСП, отсутствующее в библиотеке, по виду не отличается от настоящего, поэтому вызов сверяется со справочником. Работает офлайн, платформа и EDT не нужны. НЕ для API самой платформы (там 1c-platform-docs) и НЕ для прикладных конфигураций ERP, ЗУП, БП",
+   "summary_ru": "Справочник программного интерфейса Библиотеки стандартных подсистем (БСП) 1С - какие общие модули существуют, какие у них экспортные методы, сигнатуры, типы параметров, контексты выполнения и переопределяемые обработчики. Используй когда пишешь код на конфигурации с БСП и нужно узнать имя модуля или метода, его сигнатуру, серверный он или клиентский, какой переопределяемый обработчик реализовать под задачу; а также чтобы ПРОВЕРИТЬ вызов перед тем, как его написать: имя модуля БСП, отсутствующее в библиотеке, по виду не отличается от настоящего, поэтому вызов сверяется со справочником. Работает офлайн, платформа и EDT не нужны. НЕ для API самой платформы (там 1c-platform-docs) и НЕ для прикладных конфигураций ERP, ЗУП, БП",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "bsp",
+    "scripts",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-bsp-api",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsp-api"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 14659,
+     "sha256": "3e39cede7feadaaa6fdbbd5487f60852caa31bbf8cc3c71e8c7f98dcd854a526"
+    },
+    {
+     "path": "references/bsp-api.jsonl",
+     "size": 1792462,
+     "sha256": "eb66093a397b5de56b3ea95b65f5e513abfd00c46e4c0a4e322b8c2b771430b5"
+    },
+    {
+     "path": "references/purposes.json",
+     "size": 144990,
+     "sha256": "3f6e600a0ecc6f38eeda6186c2c9fad62d2f2cd0394769a63223b997a83a291a"
+    },
+    {
+     "path": "references/subsystem-map.md",
+     "size": 23022,
+     "sha256": "68fe9747df5f109224d35adbe42ed16bfca8aeee02cb4782dffed23a541538fa"
+    },
+    {
+     "path": "scripts/bsp-api.py",
+     "size": 16411,
+     "sha256": "de18b8a71721e9a5f24da7956c382386fb98046f6bab31cb4007626256a99cdc"
+    },
+    {
+     "path": "scripts/bsp-build.py",
+     "size": 35072,
+     "sha256": "2166068063d72f3d1ffb92feed12db96d2e1b8a86d442726c1f358a2cfe6fa3e"
+    }
+   ],
+   "manifest_hash": "170c00e416bb636eeefeac222817a13a243ff802d61c69792be2ff71b778f955",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/bsp-api.py, scripts/bsp-build.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 2026616,
+   "context_chars": 740,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-cf-init",
+   "display_name": "1c-cf-init",
+   "description": "Создать пустую конфигурацию 1С (scaffold XML-исходников). Используй когда нужно начать новую конфигурацию с нуля",
+   "summary_ru": "Создать пустую конфигурацию 1С (scaffold XML-исходников). Используй когда нужно начать новую конфигурацию с нуля",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "scripts",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-cf-init",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-cf-init"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 3628,
+     "sha256": "73294162f8345de34f760267ca557b0d8c24d043a8781ee83a90c7270c1a13b3"
+    },
+    {
+     "path": "scripts/cf-init.ps1",
+     "size": 16414,
+     "sha256": "67a48667b749666b959005b4b68740c4cab3037dad5202f1768313730ca6d459"
+    },
+    {
+     "path": "scripts/cf-init.py",
+     "size": 17349,
+     "sha256": "d4bd04e96ec83aa18ea2c422fe7fddcc5fd9b253ef2199c9a0209366becd85df"
+    }
+   ],
+   "manifest_hash": "28f4370bc76e7135bfad311fd4d5992a5ab4028a465815bfbcb51ed03e40ff18",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.ps1",
+      "line": 2
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.ps1",
+      "line": 96
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.ps1",
+      "line": 97
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.py",
+      "line": 3
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.py",
+      "line": 92
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/cf-init.py",
+      "line": 93
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/cf-init.ps1, scripts/cf-init.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 37391,
+   "context_chars": 122,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-code-review",
+   "display_name": "1c-code-review",
+   "description": "Ревью BSL-кода по каталогу дефектов: каждая находка получает идентификатор карточки, важность и ключ локации. Триггеры: ревью BSL, проверь код по антипаттернам, code review 1С, проверь код перед коммитом, а также вызов из команды закрытия задачи.",
+   "summary_ru": "Ревью BSL-кода по каталогу дефектов: каждая находка получает идентификатор карточки, важность и ключ локации. Триггеры: ревью BSL, проверь код по антипаттернам, code review 1С, проверь код перед коммитом, а также вызов из команды закрытия задачи.",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "code",
+    "code-review",
+    "review",
+    "gh",
+    "git",
+    "node",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-code-review",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-code-review"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 4213,
+     "sha256": "30acfd18422c4ff0c88d40a9d75335d0a2eedddf8f21f19f4627ba7ec5a4dab8"
+    },
+    {
+     "path": "assets/README.md",
+     "size": 2160,
+     "sha256": "786e95348ee76f95f838a8b30cdf03c1cd282503d5008c3cc8a290cf4daeb070"
+    },
+    {
+     "path": "assets/bsl-ls-gate.json",
+     "size": 2129,
+     "sha256": "b162140aa153ceff1e5c0e80073b75ea0e1d0f85c1418a24f3d084112f7f6903"
+    },
+    {
+     "path": "references/catalog/CLIENT-01.md",
+     "size": 2777,
+     "sha256": "ace42167c29beed0191546a0f40311a14425f4552e02c09b3ac8b554b8081fb2"
+    },
+    {
+     "path": "references/catalog/CLIENT-02.md",
+     "size": 2286,
+     "sha256": "8735aa4a0cd66111c35aad8a54bc319b4f039199b998246cbaa21b429b37195c"
+    },
+    {
+     "path": "references/catalog/CLIENT-03.md",
+     "size": 2815,
+     "sha256": "bf515b8cc88bdf76e1131c66519e0df7e43655c30d7387011b5e33f54bc8fbc2"
+    },
+    {
+     "path": "references/catalog/CLIENT-04.md",
+     "size": 2513,
+     "sha256": "e09c40aee7097b8e8dcf7cdd5138d000a6b9a0aeed2125bbd8cc199de4e27b25"
+    },
+    {
+     "path": "references/catalog/CLIENT-05.md",
+     "size": 3974,
+     "sha256": "d79fa4ac4064adcacce4691f0d7f7059aefef281314a8cf6c31ae31a1a825185"
+    },
+    {
+     "path": "references/catalog/EXT-01.md",
+     "size": 2330,
+     "sha256": "d8a33989a5f3e6d6325c680cd071bb67610af527f81b744f5b5e3ebc796fd659"
+    },
+    {
+     "path": "references/catalog/EXT-02.md",
+     "size": 3467,
+     "sha256": "c8bb2117be90c8cbd4e2482520a6684ff452a688424422e296a82f96de75ff86"
+    },
+    {
+     "path": "references/catalog/EXT-03.md",
+     "size": 2290,
+     "sha256": "cf5039b7aae8e8162df42925f7ebfebee3c6b3b4380921e7e67d29990e15650e"
+    },
+    {
+     "path": "references/catalog/EXT-04.md",
+     "size": 2110,
+     "sha256": "915ff1559837449c37b192584d85b59b996380ef8b9d660c5b4e03cbdb9e54e9"
+    },
+    {
+     "path": "references/catalog/FORM-01.md",
+     "size": 3055,
+     "sha256": "6ca87ce1a92dea3930dad01e5d219f6ef9a5ad9d3e7ed84623f2f3fa1cf4563c"
+    },
+    {
+     "path": "references/catalog/FORM-02.md",
+     "size": 2952,
+     "sha256": "0176a86ded945c3c56e55112eb12663d7d3bb9955dbf95de9073e3ffac38bd5b"
+    },
+    {
+     "path": "references/catalog/INDEX.md",
+     "size": 26410,
+     "sha256": "21b9ff3809772b130ec8da8b06a79534763bfdcc2ec374b10334a1061fbae738"
+    },
+    {
+     "path": "references/catalog/META-01.md",
+     "size": 2593,
+     "sha256": "5dbfcce2186944c93a5e132221a2c7feb664f529348a46b2e246f0e4af1ecc40"
+    },
+    {
+     "path": "references/catalog/MODEL-01.md",
+     "size": 2275,
+     "sha256": "e565b6032bb1979cbf43540f8578544b63ce5bfeabc0fde2cbe67b71d6fb8f50"
+    },
+    {
+     "path": "references/catalog/MODEL-02.md",
+     "size": 3030,
+     "sha256": "c438beaf6d28fffb8e94ab596d1b3c743eaf687929795f77effed7a093d4598e"
+    },
+    {
+     "path": "references/catalog/MODEL-03.md",
+     "size": 2810,
+     "sha256": "ac9f3fa49fe4d1908472874b15ea62d47ce4c818703bb294ef95a801ce0d5625"
+    },
+    {
+     "path": "references/catalog/MODEL-04.md",
+     "size": 3113,
+     "sha256": "08abd40a690d11b372a42b295e3da87f8ffee92e3f064087c62899bdbc45158d"
+    },
+    {
+     "path": "references/catalog/MODEL-05.md",
+     "size": 3347,
+     "sha256": "93a6162e98b001ae439fc8eaedca7713f6a533a201c23b88bcab403cc3df0b49"
+    },
+    {
+     "path": "references/catalog/MODEL-06.md",
+     "size": 2582,
+     "sha256": "0a5539dd5a90fb91eeca64cade7cec36e71b36941d0f49f5fa097becca46db80"
+    },
+    {
+     "path": "references/catalog/MODEL-07.md",
+     "size": 2963,
+     "sha256": "afa367b799074a3c1f2778a0765d7233cf86b30999b50d17145ad00ddebd6e4c"
+    },
+    {
+     "path": "references/catalog/MODEL-08.md",
+     "size": 2471,
+     "sha256": "fac46db47484bc9a6bc99488d80c8d78770f5bddb80cdcded2a2a666dc023a15"
+    },
+    {
+     "path": "references/catalog/MODEL-09.md",
+     "size": 2865,
+     "sha256": "afc633aa71444f3cce5af9264fee30def17aff5cdf60120f1bc7efed7dc3decc"
+    },
+    {
+     "path": "references/catalog/MODEL-10.md",
+     "size": 3103,
+     "sha256": "7d9f243dadafb9ef27e88dea37787d9db4b9fe08ac8f70348040c4ab8efc8d91"
+    },
+    {
+     "path": "references/catalog/MODEL-11.md",
+     "size": 2717,
+     "sha256": "a2d2d63b18956c7dbc74455b04a9b94e3c6c0428bcce6ca0db8c2f233ba199d2"
+    },
+    {
+     "path": "references/catalog/MODEL-12.md",
+     "size": 2287,
+     "sha256": "ab424712b27b6aa8651d2142378553695505e4e9ab18bb1b42474360f61da983"
+    },
+    {
+     "path": "references/catalog/MODEL-13.md",
+     "size": 2415,
+     "sha256": "e97cfb9cbccc915290c58c010205145741aebbea79859c99004030fbf1fdbd75"
+    },
+    {
+     "path": "references/catalog/MODEL-14.md",
+     "size": 2445,
+     "sha256": "ec1d434c2dbcae0bf5053ad475364c2afa8fc46e2097c89db275f41ff9a2af63"
+    },
+    {
+     "path": "references/catalog/MODEL-15.md",
+     "size": 2512,
+     "sha256": "55d29472a7a55b19ec5fe79ca1fb89d9959392898dbffac65b5000ffb950074d"
+    },
+    {
+     "path": "references/catalog/MODEL-16.md",
+     "size": 2399,
+     "sha256": "1981c83db5447b2b8928a56dc6ebef4c568ce6d76ce301ceac8a7719c8d06ce0"
+    },
+    {
+     "path": "references/catalog/MODEL-17.md",
+     "size": 2819,
+     "sha256": "d41d765f42524b6f362f6a2d2f5c97d0377414ead3ad6e1b872b19aa57f5f4fc"
+    },
+    {
+     "path": "references/catalog/MODEL-18.md",
+     "size": 3247,
+     "sha256": "2cf6bf7858f58de3054d748700d6e3c2ffb30b0c768c842d2561c2aa3bcdd377"
+    },
+    {
+     "path": "references/catalog/MODEL-19.md",
+     "size": 5456,
+     "sha256": "33a13e7648b9076837a1667d54015e4ca080767080a7bd693be88f16fcc8b14e"
+    },
+    {
+     "path": "references/catalog/MODEL-20.md",
+     "size": 3159,
+     "sha256": "15866f873bdc112aa71bf969b891ac68213972004311c3819ab6a403bcddf4f4"
+    },
+    {
+     "path": "references/catalog/MODEL-21.md",
+     "size": 2894,
+     "sha256": "ddd9fdada54dc63624d93b16358e6d4f800314998bfcaa235ba605765253e466"
+    },
+    {
+     "path": "references/catalog/MODEL-22.md",
+     "size": 3778,
+     "sha256": "79f5c095c1adf0edd545e282f55815974d780a1592d97f995e88682b5a7eb5c0"
+    },
+    {
+     "path": "references/catalog/PERF-01.md",
+     "size": 2384,
+     "sha256": "1c6440133a5422c41d13b9daef752f3c6377f370d12c82f5efb9ed3a9c1ca165"
+    },
+    {
+     "path": "references/catalog/PERF-02.md",
+     "size": 2269,
+     "sha256": "ad65a990d0f7bf8732884259594c200efcc3d4d0dcfd1d9a8921723f08ac2536"
+    },
+    {
+     "path": "references/catalog/PERF-03.md",
+     "size": 2237,
+     "sha256": "be29af229b763cd38835b92536f773b0508441510bb50f56228792fe4d612116"
+    },
+    {
+     "path": "references/catalog/PERF-04.md",
+     "size": 2265,
+     "sha256": "b6555bd71e6af90e8b07e59033919d287caae13a764cddc6bc398379606a5ac3"
+    },
+    {
+     "path": "references/catalog/PERF-05.md",
+     "size": 2371,
+     "sha256": "d15ebdf9c436ad9835e60ca95971310ca4370d2db78a864156b39b4271f70306"
+    },
+    {
+     "path": "references/catalog/PERF-06.md",
+     "size": 2649,
+     "sha256": "9375a3d8e68c642bb80bb47a72b24e6ddf118c0c38db6fbeaba6f0077efaf0b6"
+    },
+    {
+     "path": "references/catalog/PERF-07.md",
+     "size": 4265,
+     "sha256": "1c8839443f74889d51428a42652f130da83c80a55ad97f7b4038a85b26eef9a0"
+    },
+    {
+     "path": "references/catalog/PERF-08.md",
+     "size": 3551,
+     "sha256": "5c48ffb849fea2f492f7116b68763bee8019a819882ce3174651141c74575d42"
+    },
+    {
+     "path": "references/catalog/PERF-09.md",
+     "size": 3433,
+     "sha256": "99be3801233a6cc604bb5e741a43302da58d1279bd7ce12e75770cc0b5bdc7cd"
+    },
+    {
+     "path": "references/catalog/PROC-01.md",
+     "size": 2290,
+     "sha256": "797eda517157fa4bb808e66704efe628ee74374aa92f7542de506dd95f3cce9e"
+    },
+    {
+     "path": "references/catalog/PROC-02.md",
+     "size": 2637,
+     "sha256": "4eb8060b5f3390ce99bc3bddfce96ca6abcdfa2f21511835aa375540a95abcb6"
+    },
+    {
+     "path": "references/catalog/PROC-03.md",
+     "size": 2580,
+     "sha256": "64088727374499c92c446c6e644f01b1a5c3de1215b9c86fe3a363b2d717a6e0"
+    },
+    {
+     "path": "references/catalog/QUERY-01.md",
+     "size": 2324,
+     "sha256": "adabc3a3e15d7e4d4e487c2cbe5f629245184d9ae5abf08c3307f2f487100bc5"
+    },
+    {
+     "path": "references/catalog/QUERY-02.md",
+     "size": 2437,
+     "sha256": "37783ecd0dea8b10809aa25e7f0859883e2e5f6c491381d6f4a847c06a729ff9"
+    },
+    {
+     "path": "references/catalog/QUERY-03.md",
+     "size": 2121,
+     "sha256": "820fdc00b5774645be0c1371f4471a1f3b2a23a41a87a83d0fe68c54865a9752"
+    },
+    {
+     "path": "references/catalog/QUERY-04.md",
+     "size": 2035,
+     "sha256": "27e57be5d8c1e1a964dcac7af9ff261cd091f2880889199038343b5cd4b0cf46"
+    },
+    {
+     "path": "references/catalog/QUERY-05.md",
+     "size": 2271,
+     "sha256": "e4441dd69326b4d867d7b95b0c157e26a1a7c50aa95dd24399c0bcf40e10fd1f"
+    },
+    {
+     "path": "references/catalog/QUERY-06.md",
+     "size": 2275,
+     "sha256": "5c259ae0d8222092559bbac3093bb4c1ea02320aa959f548f3aa687c88eea3f7"
+    },
+    {
+     "path": "references/catalog/QUERY-07.md",
+     "size": 2191,
+     "sha256": "692a927603234c43d065f9f5fb415db2850ce341d48aff7a7fd743b65cac702b"
+    },
+    {
+     "path": "references/catalog/QUERY-08.md",
+     "size": 2383,
+     "sha256": "715e8f3a1fdca671d64b857da38c77fc0be17739b9fb6e0317cb009b41aef3f1"
+    },
+    {
+     "path": "references/catalog/QUERY-09.md",
+     "size": 2226,
+     "sha256": "bdca88ac15ae6ca04b4a68585c428bbfa8545fc4b28b54228e8805a183bf4bdb"
+    },
+    {
+     "path": "references/catalog/QUERY-10.md",
+     "size": 2426,
+     "sha256": "62acae13779b4cf9b03cfde64107fe742e0f166882e9eeaaf583f05266427f9b"
+    },
+    {
+     "path": "references/catalog/QUERY-11.md",
+     "size": 2367,
+     "sha256": "50f1ac3ec4a2fdb76d5377183396ca72be0eeeb43aa167a78f2e1c0999293620"
+    },
+    {
+     "path": "references/catalog/QUERY-12.md",
+     "size": 2432,
+     "sha256": "6bffce53bcc1c123ee7d02d9d96f4ec1567b7fc64e576bc12445685a0e7f5c86"
+    },
+    {
+     "path": "references/catalog/QUERY-13.md",
+     "size": 2832,
+     "sha256": "765554b64aa451f6ded9d02d8f3ac038b788f1e4c4b72ce4128010b24c37ba37"
+    },
+    {
+     "path": "references/catalog/QUERY-14.md",
+     "size": 2787,
+     "sha256": "106f8df698de4f76ee33c31f9abc94fe990f51e2854ce4606bc3feef306d84f0"
+    },
+    {
+     "path": "references/catalog/QUERY-15.md",
+     "size": 2742,
+     "sha256": "aa33444d42ef708351e0c1e2d5b0769437de957ef5dce392bf071ff215f702bf"
+    },
+    {
+     "path": "references/catalog/QUERY-16.md",
+     "size": 2061,
+     "sha256": "223206f9abcc67030d15644f92e843b3cde7087d1ceadb6983bed7a4ce9e5d39"
+    },
+    {
+     "path": "references/catalog/QUERY-17.md",
+     "size": 2697,
+     "sha256": "4683f89590229cada42733204e38577d49583656f658e663af673f2de6f8cef4"
+    },
+    {
+     "path": "references/catalog/QUERY-18.md",
+     "size": 2583,
+     "sha256": "6f28649b7dc06e4abe4cd9d678bcf809b7b9cfa7feea8d44457fd3a196f6b829"
+    },
+    {
+     "path": "references/catalog/SEC-01.md",
+     "size": 2511,
+     "sha256": "5145ec767af775e1afba65ac5c05b5069a74a3d503af4cec3450f6fac843e7bc"
+    },
+    {
+     "path": "references/catalog/SEC-02.md",
+     "size": 3324,
+     "sha256": "bfa1fe58056958ce8fc9637ec688ac6e5861ec058541f1eb8d304bedae23db09"
+    },
+    {
+     "path": "references/catalog/SEC-03.md",
+     "size": 2164,
+     "sha256": "0e8f564ea8882046875c6fad2282901c74a0fa0e586d64656df3c018d0603c0d"
+    },
+    {
+     "path": "references/catalog/SEC-04.md",
+     "size": 2405,
+     "sha256": "319ec69d1224f11408874c2787f1bf40ee7e6c4e7069da0f250a2a5af1055e13"
+    },
+    {
+     "path": "references/catalog/SEC-05.md",
+     "size": 2249,
+     "sha256": "ea910dd7f38d58a150cc584257c94b1c46963b294ae86d3522a05fd2d2e9158a"
+    },
+    {
+     "path": "references/catalog/SEC-06.md",
+     "size": 4107,
+     "sha256": "a697bfffbb32ca5bcb455d4260209bc3bde9ba3b6933a50508272f8928047af4"
+    },
+    {
+     "path": "references/catalog/TXN-01.md",
+     "size": 2217,
+     "sha256": "b97b09e6ddef5a9d68d18ecda17f67ec14dd13f6f3f2dacc08db47a952178dd3"
+    },
+    {
+     "path": "references/catalog/TXN-02.md",
+     "size": 2002,
+     "sha256": "dc1d3d81c204b568863060477e5cd496721d83690f3997b3103cfce2f3426e90"
+    },
+    {
+     "path": "references/catalog/TXN-03.md",
+     "size": 2268,
+     "sha256": "0dbe874ecd7c390355511fe5d7cac41aec722c9b08df6783aef2d343ba1f46d7"
+    },
+    {
+     "path": "references/catalog/TXN-04.md",
+     "size": 2390,
+     "sha256": "da2c3f91b91480c954d0a3c7b07f5e71796442f4ab981cff5ed090a067449848"
+    },
+    {
+     "path": "references/catalog/TXN-05.md",
+     "size": 2546,
+     "sha256": "aea0ef230704f7175376f520816ddeeedf9e84504d3d83f1020b562701ca8742"
+    },
+    {
+     "path": "references/catalog/TXN-06.md",
+     "size": 2495,
+     "sha256": "501bc2c13a358741e57b35a41fe00c6a86d87c1ad08811dbbdc5ac3e1ed8ad7f"
+    },
+    {
+     "path": "references/catalog/TXN-07.md",
+     "size": 2898,
+     "sha256": "908e29d11fd2dced40b86f2c40d4c78b31c55eb1d8d6925a7d36fffc4bb8c15c"
+    },
+    {
+     "path": "references/catalog/TXN-08.md",
+     "size": 2403,
+     "sha256": "a79241640ae55e347d353920ff51a47f081bf10be841558d0452a77745945b79"
+    },
+    {
+     "path": "references/catalog/TXN-09.md",
+     "size": 2565,
+     "sha256": "8eab3a179922e561d2037fb84f0f12393866e5584065c5b488e14b0978da51e5"
+    },
+    {
+     "path": "references/catalog/TXN-10.md",
+     "size": 2832,
+     "sha256": "ef5b0d655d1311b2ea36e606cdb7776192c229fee5c9f7c6cc77fd6665fe125d"
+    },
+    {
+     "path": "references/catalog/TXN-11.md",
+     "size": 2479,
+     "sha256": "77378bf482a6cdf5dfaa0f47121cfcd1b17206c467ac127fd85d838e1f33ce4d"
+    },
+    {
+     "path": "references/catalog/ledger.json",
+     "size": 12580,
+     "sha256": "f967680e492ae078308ab2475a54d15d094a48407c42fa94166df24a193ee6b4"
+    },
+    {
+     "path": "references/changeset.md",
+     "size": 13605,
+     "sha256": "e5a8d473c8bfcf7c1d24deb2bbb4ffcb3b4a7d5f0777a68cfc1a9ecae3e3b7d5"
+    },
+    {
+     "path": "references/detectors.md",
+     "size": 8885,
+     "sha256": "47e7fea6659338ae15c9b9daa2a5a7365b5bb4b7c9d3150c37c091e16742e3cb"
+    },
+    {
+     "path": "references/evidence-format.md",
+     "size": 27078,
+     "sha256": "466b884ec17bb752334a88f1c7419c91368b41f8328a6e1358072fd5afc0a8e7"
+    },
+    {
+     "path": "references/profile-map.md",
+     "size": 11654,
+     "sha256": "34d36d21bb8d2c9fa02e612fdc24b341679d6be773b801d4b6f6fe9b77344b9a"
+    },
+    {
+     "path": "references/reconciliation-2026-09.md",
+     "size": 10257,
+     "sha256": "bb53bda40f75d2f07f7f3184e56aa8eb837c8dc1c3576ae216d5db0f8b4cd7ad"
+    },
+    {
+     "path": "references/reconciliation-checkbsl-2026-09.md",
+     "size": 43687,
+     "sha256": "5732e67eebc911c5fa90eb0adc541a30d92e2ca83576d01fa78df995eb4ce7e5"
+    },
+    {
+     "path": "references/report-format.md",
+     "size": 2827,
+     "sha256": "bc647812861fd06fa7807a26f4ee964dbddd1bbd7369acd5bf30ecad2d46ecab"
+    },
+    {
+     "path": "references/severity.md",
+     "size": 2189,
+     "sha256": "375f2b91d5cefef5dfe4a7929c38b41cc9bc4fa6377d55c7913eb7b25724dfd5"
+    }
+   ],
+   "manifest_hash": "db7bcc37a6122f17809a5e7e057e0459ed423945111dab58525f1160571e2510",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "git",
+     "node",
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 385499,
+   "context_chars": 260,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-config-router",
+   "display_name": "1c-config-router",
+   "description": "Маршрутизатор задач по работе с конфигурацией 1С. Определяет нужный workflow или отдельный скил для задачи пользователя.",
+   "summary_ru": "Маршрутизатор задач по работе с конфигурацией 1С. Определяет нужный workflow или отдельный скил для задачи пользователя.",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "git"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-config-router",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-config-router"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 7005,
+     "sha256": "870d6a5277710fef630a3578753de6865c1bbd0bef78244617787a0160cbc4d4"
+    }
+   ],
+   "manifest_hash": "d61189b0fa8c1b46aee16c45bd7b2045d9e0a765588126ab3b276693fb1c1529",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "git"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 7005,
+   "context_chars": 136,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-form-compile",
+   "display_name": "1c-form-compile",
+   "description": "Компиляция управляемой формы 1С из JSON-определения или из метаданных объекта. Используй когда нужно создать форму с нуля по описанию элементов или сгенерировать типовую форму",
+   "summary_ru": "Компиляция управляемой формы 1С из JSON-определения или из метаданных объекта. Используй когда нужно создать форму с нуля по описанию элементов или сгенерировать типовую форму",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "scripts",
+    "node",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-form-compile",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-form-compile"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 26372,
+     "sha256": "13e5586e04b56a356bb19e38154e5c1068d102d1d3293684070a0ec5b00f27dd"
+    },
+    {
+     "path": "presets/README.md",
+     "size": 6835,
+     "sha256": "9d18eb525cc22ec512c394bc38b66d5afb6655cf881be98a5271e56e04439413"
+    },
+    {
+     "path": "presets/erp-standard.json",
+     "size": 1425,
+     "sha256": "fc47c7372b369b44b0f808eb751281b9e17d85ecf8025d187efa0475757329f4"
+    },
+    {
+     "path": "scripts/form-compile.ps1",
+     "size": 134304,
+     "sha256": "a5ed0a948e0acf1d737500ef1a779ef18ad27253babdd49dc2d44988af39f489"
+    },
+    {
+     "path": "scripts/form-compile.py",
+     "size": 157776,
+     "sha256": "0e55171bb1f2bb42cacec7a2b78286bc7af2b56009956e33075df9ed97cbed03"
+    }
+   ],
+   "manifest_hash": "d3ee8cc730e62b356560b7c6b7ce3548978184c0c4872b1e840ae8ed1fd85994",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.ps1",
+      "line": 2
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.ps1",
+      "line": 161
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.ps1",
+      "line": 162
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.py",
+      "line": 3
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.py",
+      "line": 262
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/form-compile.py",
+      "line": 263
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/form-compile.ps1, scripts/form-compile.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "node",
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 326712,
+   "context_chars": 190,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-meta-compile",
+   "display_name": "1c-meta-compile",
+   "description": "Создать объект метаданных 1С. Используй когда пользователь просит создать или добавить справочник, документ, регистр, перечисление, константу, общий модуль, обработку, отчет и др.",
+   "summary_ru": "Создать объект метаданных 1С. Используй когда пользователь просит создать или добавить справочник, документ, регистр, перечисление, константу, общий модуль, обработку, отчет и др.",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "scripts",
+    "gh",
+    "node",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-meta-compile",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-meta-compile"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 6087,
+     "sha256": "f0c8db6c3672fc1ba893ac60e23a649a02b91bd068d47747b5cec19297e65ad5"
+    },
+    {
+     "path": "docs/meta-dsl-spec.md",
+     "size": 40018,
+     "sha256": "8575fcd447a0153800209e281668d43247a85705b29c7985ed0ced98b9cddd56"
+    },
+    {
+     "path": "reference/types-basic.md",
+     "size": 4608,
+     "sha256": "2c3f66d793d513562d32a1796ee5aec39083b07b7d6c9a9a7773603e5a2ecb90"
+    },
+    {
+     "path": "reference/types-config.md",
+     "size": 8711,
+     "sha256": "086ce3caab14ce0dcae809908d23dbbcb62a8010b2da74d6f14263c636e8a152"
+    },
+    {
+     "path": "reference/types-process.md",
+     "size": 5630,
+     "sha256": "3d4f22a79eb8dd2964eb10f69b963843a38f155ead8a4afaa008dc169897c46c"
+    },
+    {
+     "path": "reference/types-registers.md",
+     "size": 7594,
+     "sha256": "c53cf55e91d287d8cdf68a1909ed33cc4b9033d8c2c35c2d277f6ec10fe03e74"
+    },
+    {
+     "path": "reference/types-web.md",
+     "size": 3602,
+     "sha256": "0c6f06b4e649c252527385538eafff13b812404c77e051efa3f95e7b519740a5"
+    },
+    {
+     "path": "scripts/meta-compile.ps1",
+     "size": 192750,
+     "sha256": "1f02ea6bdb099dcc1c79dc532c0b03e1908bcd8fd2a5d1789bc299ad47795ee0"
+    },
+    {
+     "path": "scripts/meta-compile.py",
+     "size": 201499,
+     "sha256": "212334bd818e90b893e35cf20a9a99f94f81feba1ffbcab63c810883ae24de0c"
+    }
+   ],
+   "manifest_hash": "594262c677a43c6e691675a3421a6f15a71bc187f9961c889523c619e1d577d6",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "docs/meta-dsl-spec.md",
+      "line": 685
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "docs/meta-dsl-spec.md",
+      "line": 921
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "reference/types-web.md",
+      "line": 91
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.ps1",
+      "line": 2
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.ps1",
+      "line": 671
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.ps1",
+      "line": 1853
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.py",
+      "line": 3
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.py",
+      "line": 839
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/meta-compile.py",
+      "line": 2198
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/meta-compile.ps1, scripts/meta-compile.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "gh",
+     "node",
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 470499,
+   "context_chars": 194,
+   "license": "MIT"
+  },
+  {
+   "id": "1c-skd-compile",
+   "display_name": "1c-skd-compile",
+   "description": "Компиляция схемы компоновки данных 1С (СКД) из компактного JSON-определения. Используй когда нужно создать СКД с нуля",
+   "summary_ru": "Компиляция схемы компоновки данных 1С (СКД) из компактного JSON-определения. Используй когда нужно создать СКД с нуля",
+   "category": "1c",
+   "tags": [
+    "1c",
+    "opencode",
+    "bsl",
+    "skd",
+    "scripts",
+    "powershell",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "opencode-1c-rules-skills",
+    "repo": "IliasNizamutdinov/opencode_1c_rules_skills",
+    "commit": "4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d",
+    "path": "skills/1c-skd-compile",
+    "license": "MIT",
+    "trust": "verified",
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-skd-compile"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 18407,
+     "sha256": "31c3bb76855978e1e15bccc949826bb46859305dc573972b126c7e170d60d7dd"
+    },
+    {
+     "path": "docs/skd-dsl-spec.md",
+     "size": 39567,
+     "sha256": "2e688278093a0005491fc0acda1f7cdf35354a9515e747f1dfb3e8158527b645"
+    },
+    {
+     "path": "examples/skd-styles.json",
+     "size": 628,
+     "sha256": "22749790d05cac5b82b12df642e2359fe412b9e2d016101c0df4f8c075bc74be"
+    },
+    {
+     "path": "scripts/skd-compile.ps1",
+     "size": 108087,
+     "sha256": "2a091744b6343596dc573dc6c86e93d64ca24799d0ed7e440135a5c55c3af99a"
+    },
+    {
+     "path": "scripts/skd-compile.py",
+     "size": 125312,
+     "sha256": "f32337d72cad3069718f73d2bf3c9538705b9ad5a1128da17f89bf1220dc2b57"
+    }
+   ],
+   "manifest_hash": "2c9bf2f451b07b5fa1ba463111d914242ed7aa4aac5b1510bb9d0c4423e9a99f",
+   "scan": {
+    "status": "warn",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 72
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "docs/skd-dsl-spec.md",
+      "line": 199
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.ps1",
+      "line": 2
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.ps1",
+      "line": 419
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.ps1",
+      "line": 421
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.py",
+      "line": 3
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.py",
+      "line": 482
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "scripts/skd-compile.py",
+      "line": 487
+     },
+     {
+      "severity": "warning",
+      "code": "SCRIPTS_PRESENT",
+      "message": "Навык содержит 2 файл(ов)-скриптов: scripts/skd-compile.ps1, scripts/skd-compile.py. Проверьте их перед использованием."
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "powershell",
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32"
+    ]
+   },
+   "total_size": 292001,
+   "context_chars": 131,
+   "license": "MIT"
+  },
+  {
    "id": "ai-governance-auditor",
    "display_name": "ai-governance-auditor",
    "description": "Use when a task needs an AI governance review covering controls, accountability, risk ownership, and deployment readiness.",
@@ -14511,8 +15760,7 @@
    "tags": [
     "marketing",
     "business",
-    "unity",
-    "net"
+    "unity"
    ],
    "trust": "scanned",
    "primary": true,
@@ -14548,6 +15796,54 @@
    },
    "total_size": 14194,
    "context_chars": 707,
+   "license": "MIT"
+  },
+  {
+   "id": "azure-databricks-platform-architect",
+   "display_name": "azure-databricks-platform-architect",
+   "description": "Use when a task needs end-to-end Azure Databricks platform architecture across lakehouse design, governance, compute, security, networking, reliability, cost, Lakebase, and Databricks Apps.",
+   "summary_ru": "Используйте, когда задача требует комплексной архитектуры платформы Azure Databricks для проектирования Lakehouse, управления, вычислений, безопасности, сети, надежности, стоимости, Lakebase и приложений Databricks.",
+   "category": "infra",
+   "tags": [
+    "opencode",
+    "collection",
+    "azure",
+    "network"
+   ],
+   "trust": "scanned",
+   "primary": true,
+   "source": {
+    "source_id": "jshsakura-awesome-opencode",
+    "repo": "jshsakura/awesome-opencode-skills",
+    "commit": "fbab15b6c5fd42d226682bd706ce291c454cc0bf",
+    "path": "skills/azure-databricks-platform-architect",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/azure-databricks-platform-architect"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 5956,
+     "sha256": "bd58590ba2975fbe3cfb0a6747814565ad8fd30941a8e95d279af3fe6d3e70de"
+    }
+   ],
+   "manifest_hash": "7c94b39d354804c6d30c6a736f8ecf13525cd99a79bf0e56c019f16ede09c80c",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 5956,
+   "context_chars": 224,
    "license": "MIT"
   },
   {
@@ -14726,54 +16022,6 @@
    "total_size": 7963,
    "context_chars": 203,
    "license": "unknown"
-  },
-  {
-   "id": "backstage-specialist",
-   "display_name": "backstage-specialist",
-   "description": "Use when a task needs Backstage architecture, catalog, plugin, template, or adoption guidance for an internal developer platform.",
-   "summary_ru": "Используйте, когда для задачи требуется архитектура Backstage, каталог, плагин, шаблон или руководство по внедрению для внутренней платформы разработчика.",
-   "category": "infra",
-   "tags": [
-    "opencode",
-    "collection",
-    "backstage",
-    "backstage-specialist"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "jshsakura-awesome-opencode",
-    "repo": "jshsakura/awesome-opencode-skills",
-    "commit": "fbab15b6c5fd42d226682bd706ce291c454cc0bf",
-    "path": "skills/backstage-specialist",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/backstage-specialist"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 1764,
-     "sha256": "623fb1ed7a6d499ee76e4a29abd4a377cdca52da8131547cf442d00775573209"
-    }
-   ],
-   "manifest_hash": "7b274bd76ad2dd1e10c99dbe341033d2048713084e238e99de865aacbb5153e1",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 1764,
-   "context_chars": 149,
-   "license": "MIT"
   },
   {
    "id": "39-content-audit",
@@ -15154,6 +16402,78 @@
    "license": "MIT"
   },
   {
+   "id": "03-performance-eval-global",
+   "display_name": "03-performance-eval-global",
+   "description": "Use when marketing numbers look bad and the user needs to know WHY — layered root-cause diagnosis across tracking, delivery, creative, landing page, offer, and audience quality, 5-Whys, regional benchmarks for US, EU, SEA, and LATAM, and a 48-hour action plan. Covers dropshipping ROAS and BE-ROAS. Trigger on 'why is CPA so high', 'my ads are not converting', 'ROAS dropped', 'we are burning budget', 'performance is bad this month', 'diagnose the funnel'. Also use when the user pastes a screenshot of numbers with no question attached. Not for — full account configuration audit, see `21-ads-audit-global`; writing a report someone else reads, see `07-marketing-report-global`; turning a raw export into insight, see `13-data-analysis-global`.",
+   "summary_ru": "Используйте, когда маркетинговые показатели кажутся плохими и пользователю нужно знать ПОЧЕМУ — многоуровневая диагностика первопричин по отслеживанию, доставке, креативу, целевой странице, предложению и качеству аудитории, «5 причин», региональные контрольные показатели для США, ЕС, ЮВА и Латинской Америки, а также 48-часовой план действий. Охватывает прямую поставку ROAS и BE-ROAS. Триггер: «Почему такая высокая цена за конверсию», «Мои объявления не конвертируются», «Рентабельность инвестиций в рекламу упала», «Мы сжигаем бюджет», «В этом месяце плохие результаты», «Диагностика воронки». Также используйте, когда пользователь вставляет снимок экрана с числами без приложенных вопросов. Не для — полный аудит конфигурации учетной записи, см. `21-ads-audit-global`; написание отчета, который читает кто-то еще, см. `07-marketing-report-global`; превращение необработанного экспорта в аналитическую информацию, см. `13-data-analysis-global`.",
+   "category": "data-ai",
+   "tags": [
+    "marketing",
+    "business",
+    "eval",
+    "data",
+    "benchmark",
+    "gh"
+   ],
+   "trust": "scanned",
+   "primary": true,
+   "source": {
+    "source_id": "minhnv-business-skills",
+    "repo": "minhnv0807/ai-business-skills",
+    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
+    "path": "skills/en/03-performance-eval-global",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/03-performance-eval-global"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 15606,
+     "sha256": "1b2c7bb81ba302c5f7225b5c7d222483e3b8f0e65434c164be72de58bbee7355"
+    },
+    {
+     "path": "variants/01-us.md",
+     "size": 8060,
+     "sha256": "1df9cebf76e6035f9aefd60d0653785bc3e2894df95820d172fd17cb3bb82e2f"
+    },
+    {
+     "path": "variants/02-eu.md",
+     "size": 8847,
+     "sha256": "37bbd0ac229365ed3873e389e1cbc5538d96e0b9a88c1f5e0e34804bafb0e7b5"
+    },
+    {
+     "path": "variants/03-sea.md",
+     "size": 9917,
+     "sha256": "0bc14814ac855df7259bfb9db13ab60fb95c3ee8b0f009b0b1363791770303bb"
+    },
+    {
+     "path": "variants/04-latam.md",
+     "size": 9380,
+     "sha256": "b4fbe269a19674d8183017590e1c27fdabff5eeba6d633de1a7ef40d033918a5"
+    }
+   ],
+   "manifest_hash": "644ad4d0fa410dfcdd3ef4e2081ab51a1994a17f4cca5e1a520dd136e001b0f5",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "gh"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 51810,
+   "context_chars": 772,
+   "license": "MIT"
+  },
+  {
    "id": "19-ab-test-setup",
    "display_name": "19-ab-test-setup",
    "description": "Dung khi can test co ky luat de biet phuong an nao thang that — chon dung mot bien de test, viet gia thuyet, tinh sample size, setup tracking, doc y nghia thong ke va ghi test log cho ads, landing page, email hoac gia. Kich hoat khi user nhac 'A/B test', 'split test', 'test creative', 'test copy', 'test landing', 'chay bao lau moi du ket luan', 'ban nao thang', 'test xong khong biet doc ket qua', 'ket qua co dang tin khong'. Khong dung cho — so dang xau va can chan doan nguyen nhan thi dung skill 03-danh-gia-hieu-suat; nhan ngan sach cho creative da thang thi dung skill 55-scaling-ads; ra soat toan bo trang khong ra don thi dung skill 68-cro-audit-trang.",
@@ -15277,9 +16597,9 @@
     "product",
     "pm",
     "ab-test",
-    "eval",
     "data",
     "analytics",
+    "statistical",
     "gh",
     "python"
    ],
@@ -15342,53 +16662,6 @@
    },
    "total_size": 3587,
    "context_chars": 305,
-   "license": "MIT"
-  },
-  {
-   "id": "ai-debt-detector",
-   "display_name": "ai-debt-detector",
-   "description": "Use after generating code, after accepting AI suggestions, or when reviewing AI-written modules. Also use when code works but feels brittle, when error handling seems thin, when orphaned resources or missing cleanup are suspected, or when the agent claims done but hidden debt may exist. Catches the specific failure patterns AI agents produce that humans would not.",
-   "summary_ru": "Используйте после создания кода, принятия предложений ИИ или при проверке модулей, написанных ИИ. Также используйте, когда код работает, но кажется хрупким, когда обработка ошибок кажется недостаточной, когда есть подозрения на потерянные ресурсы или отсутствие очистки или когда агент утверждает, что все выполнено, но может существовать скрытая задолженность. Улавливает конкретные шаблоны ошибок, которые создают агенты ИИ, которые люди не могут.",
-   "category": "data-ai",
-   "tags": [
-    "plugins",
-    "engineering",
-    "ai"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "wshobson-agents",
-    "repo": "wshobson/agents",
-    "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
-    "path": "plugins/skill-forge-essentials/skills/ai-debt-detector",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/skill-forge-essentials/skills/ai-debt-detector"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 3398,
-     "sha256": "0109ee12b36b9faf1b586c56f274b142d04bdc909b38d9ad8d119a334850b51b"
-    }
-   ],
-   "manifest_hash": "b5a57206618b19b2f9e1a3a3cb748c84115345bc6bd7f1dcb18c2fcf080f8a65",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 3398,
-   "context_chars": 382,
    "license": "MIT"
   },
   {
@@ -15536,6 +16809,56 @@
    "license": "MIT"
   },
   {
+   "id": "create-viz",
+   "display_name": "create-viz",
+   "description": "Create publication-quality visualizations with Python. Use when turning query results or a DataFrame into a chart, selecting the right chart type for a trend or comparison, generating a plot for a report or presentation, or needing an interactive chart with hover and zoom.",
+   "summary_ru": "Создавайте визуализации публикационного качества с помощью Python. Используйте при преобразовании результатов запроса или DataFrame в диаграмму, выборе правильного типа диаграммы для тренда или сравнения, создании графика для отчета или презентации или при необходимости интерактивной диаграммы с наведением мыши и масштабированием.",
+   "category": "office",
+   "tags": [
+    "anthropic",
+    "knowledge-work",
+    "presentation",
+    "python"
+   ],
+   "trust": "verified",
+   "primary": true,
+   "source": {
+    "source_id": "anthropics-knowledge-work",
+    "repo": "anthropics/knowledge-work-plugins",
+    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+    "path": "data/skills/create-viz",
+    "license": "Apache-2.0",
+    "trust": "verified",
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/create-viz"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 5151,
+     "sha256": "3b13a9c2c9d2b1d36f9c323d952d93f578216f2094bc80d4be6fd4ccbfe9b77d"
+    }
+   ],
+   "manifest_hash": "7705a9b1d8e95c861dd1dc9bb73bff9747896eb23316c0661178ec972d285788",
+   "scan": {
+    "status": "clean",
+    "findings": []
+   },
+   "deps": {
+    "runtimes": [
+     "python"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 5151,
+   "context_chars": 283,
+   "license": "Apache-2.0"
+  },
+  {
    "id": "doc-coauthoring",
    "display_name": "doc-coauthoring",
    "description": "Guide users through a structured workflow for co-authoring documentation. Use when user wants to write documentation, proposals, technical specs, decision docs, or similar structured content. This workflow helps users efficiently transfer context, refine content through iteration, and verify the doc works for readers. Trigger when user mentions writing docs, creating proposals, drafting specs, or similar documentation tasks.",
@@ -15592,81 +16915,6 @@
    "total_size": 15815,
    "context_chars": 443,
    "license": "unknown"
-  },
-  {
-   "id": "invoice-chase",
-   "display_name": "invoice-chase",
-   "description": "Drafts overdue-invoice reminder emails from the ledger (MYOB, NetSuite, QuickBooks, Xero, or Zoho Books) plus PayPal, Stripe, and Airwallex data, matched to each customer's payment history and tone (gentle for good customers, firm for repeat late payers). Sends via PayPal with owner approval; everything else queues as a mail draft, with the Airwallex hosted pay link included where one exists. Use when the user asks \"who owes me money,\" mentions overdue invoices, or wants to follow up on unpaid invoices.",
-   "summary_ru": "Составляет черновики электронных писем с напоминанием о просроченных счетах из реестра (MYOB, NetSuite, QuickBooks, Xero или Zoho Books), а также данные PayPal, Stripe и Airwallex, соответствующие истории и тону платежей каждого клиента (мягко для хороших клиентов, жестко для повторных просроченных плательщиков). Отправляет через PayPal с одобрения владельца; все остальное помещается в очередь в виде черновика письма, включая размещенную на Airwallex ссылку для оплаты, если она существует. Используйте, когда пользователь спрашивает «кто мне должен денег», упоминает просроченные счета или хочет отслеживать неоплаченные счета.",
-   "category": "office",
-   "tags": [
-    "anthropic",
-    "knowledge-work",
-    "invoice",
-    "gh"
-   ],
-   "trust": "verified",
-   "primary": true,
-   "source": {
-    "source_id": "anthropics-knowledge-work",
-    "repo": "anthropics/knowledge-work-plugins",
-    "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
-    "path": "small-business/skills/invoice-chase",
-    "license": "Apache-2.0",
-    "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/small-business/skills/invoice-chase"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 11802,
-     "sha256": "3bd50daadcd7229df5423cd9ad76406fa137c524e4e36ff8ef70c76aee3c6819"
-    },
-    {
-     "path": "reference/examples/firm-reminder.md",
-     "size": 875,
-     "sha256": "028ddbdbb2b3c73907b04761a4c00ca0e3fb00a0c0b48f994932f8c273400da2"
-    },
-    {
-     "path": "reference/examples/gentle-reminder.md",
-     "size": 829,
-     "sha256": "41795df28acb8e5272cfe17438b1f62c8f5d738876322571bcb64fbbde85cfe2"
-    },
-    {
-     "path": "reference/gotchas.md",
-     "size": 5150,
-     "sha256": "13085b297dd2e01175618517ded54330956628bc2ff83bbe2cea21dfdfbaedf4"
-    },
-    {
-     "path": "reference/tone-matching.md",
-     "size": 1703,
-     "sha256": "8bae97b8aed0ec1813c1cd51f3b36cd8285ebf911643484aac0781fd3a23f566"
-    },
-    {
-     "path": "reference/v2_sources.md",
-     "size": 5772,
-     "sha256": "ea499f19abd14eb1b874440e0181e16af1e4042eb059ac487bc303a78c65f97d"
-    }
-   ],
-   "manifest_hash": "ca19f3659f98b6493e3c37498de20abd095524a5129b9ed764c5612f616b3fa6",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 26131,
-   "context_chars": 521,
-   "license": "Apache-2.0"
   },
   {
    "id": "04-script-video",
@@ -16271,847 +17519,6 @@
    "license": "MIT"
   },
   {
-   "id": "01-lich-noi-dung",
-   "display_name": "01-lich-noi-dung",
-   "description": "Dung khi can lich dang bai cho ca thang — chot content pillar va ti le, xep bai theo ngay va khung gio, ma tran tai su dung noi dung, va gan muc tieu cho tung tru cot. Kich hoat khi user nhac 'lich noi dung', 'content calendar', 'thang nay dang gi', 'len lich dang bai', 'ke hoach content thang', 'phan bo noi dung'. Khong dung cho — brief tung bai truoc khi viet thi dung skill 36-content-brief; viet caption thanh pham thi dung skill 37-caption-social; lap plan ky sau tu data thi dung skill 40-next-content-plan.",
-   "summary_ru": "Используйте расписание публикаций для лестницы — выберите столбец и масштаб контента, следите за датой и временными рамками публикации, используйте страницу контента и выберите цель для запуска. Активируется, когда пользователь вводит «календарь контента», «календарь контента», «что происходит в этом месяце», «календарь публикаций», «календарь контента на месяц», «раздел контента». Не разрешать — краткая статья перед написанием теста с использованием навыка 36-content-brief; вьетнамский экзамен по панели субтитров с использованием навыка 37-caption-social; Создайте план после сбора данных, используя навык 40-next-content-plan.",
-   "category": "product",
-   "tags": [
-    "marketing",
-    "business"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "skills/vi/01-lich-noi-dung",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/01-lich-noi-dung"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 16869,
-     "sha256": "1e01d7fb5e0da79064e7d8cf2b0c30ad9ec16e41102c3fa7d297bb1e778d7f87"
-    }
-   ],
-   "manifest_hash": "2791a90663ca94fe542c683f90d842889bfe0a2706f4221d22ff58427e8a4b32",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 16869,
-   "context_chars": 531,
-   "license": "MIT"
-  },
-  {
-   "id": "02-brief-chien-dich",
-   "display_name": "02-brief-chien-dich",
-   "description": "Dung khi can brief mot chien dich cu the cho ca team thuc thi — muc tieu, thong diep, deliverable, timeline phan cong theo tuan, gate duyet va ma tran rui ro. Kich hoat khi user nhac 'brief chien dich', 'ke hoach campaign', 'len brief cho team', 'chien dich thang toi', 'phan cong campaign', 'timeline chien dich'. Khong dung cho — ke hoach marketing ca ky thi dung skill 00-ke-hoach-mkt; danh sach asset can thiet ke thi dung skill 41-campaign-asset-list; giao viec cho tung nguoi thi dung skill 64-team-brief.",
-   "summary_ru": "Используйте, когда вам нужно кратко изложить окончательную стратегию для команды исполнения — цели, задачи, результаты, еженедельные сроки выполнения, сроки утверждения и управление рисками. Активируется, когда пользователь пишет «краткая кампания», «план кампании», «краткая команда», «обновить кампанию», «частичная кампания», «кампания по графику». Недопустимо — маркетинговый план тестового аккаунта с использованием навыка 00-ke-hoach-mkt; список активов, которые можно использовать для проверки навыка 41-campaign-asset-list; Раздавайте задания участникам, используя навык 64-командное задание.",
-   "category": "product",
-   "tags": [
-    "marketing",
-    "business",
-    "market"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "skills/vi/02-brief-chien-dich",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/02-brief-chien-dich"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 20827,
-     "sha256": "ef3fe69ebab6490852f221894ed1f3c724b0930c7b5c9e12af42b2f9be85d19e"
-    }
-   ],
-   "manifest_hash": "32d4de87aaff59da0337063242f53110c2eac55862f0b972c6520f2e8821e3d1",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 20827,
-   "context_chars": 530,
-   "license": "MIT"
-  },
-  {
-   "id": "02-campaign-brief-global",
-   "display_name": "02-campaign-brief-global",
-   "description": "Use when a specific campaign needs a brief the whole team can execute from — context, objective, audience, core message, creative direction, channels, deliverables, week-by-week timeline, approval gates, and risks. Trigger on 'campaign brief', 'creative brief', 'launch brief', 'brief the team on this campaign', 'we are running a promo next month', 'what is the plan for this campaign'. Also use when the user describes a promotion out loud and asks for something the team can actually run. Not for — the whole period plan, see `00-marketing-plan-global`; the list of design files needed, see `41-campaign-asset-list-global`; assigning work to one person, see `64-team-brief-global`; a new product launch sequence, see `59-go-to-market-global`.",
-   "summary_ru": "Используйте, когда для конкретной кампании требуется краткое описание, которое может выполнить вся команда, — контекст, цель, аудитория, основное сообщение, творческое направление, каналы, результаты, еженедельный график, сроки утверждения и риски. Запустите «краткое описание кампании», «краткое творческое описание», «краткое описание запуска», «проинформируйте команду об этой кампании», «в следующем месяце мы проводим промо», «каков план этой кампании». Также используйте, когда пользователь вслух описывает рекламную акцию и спрашивает, что команда действительно может провести. Не на — весь план периода, см. `00-marketing-plan-global`; список необходимых файлов дизайна см. в `41-campaign-asset-list-global`; поручить работу одному человеку, см. `64-team-brief-global`; последовательность запуска нового продукта см. `59-go-to-market-global`.",
-   "category": "product",
-   "tags": [
-    "marketing",
-    "business",
-    "product",
-    "market",
-    "go-to-market",
-    "gh"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "skills/en/02-campaign-brief-global",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/02-campaign-brief-global"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 16113,
-     "sha256": "6cb67ed100d1e150b63853edca541306192ac9c7b6b7ea5401c587b823428f2e"
-    }
-   ],
-   "manifest_hash": "b15d35f436d385ef8263dab3bdf7c242d7cdcd208d38995624ef9a984b7e17da",
-   "scan": {
-    "status": "clean",
-    "findings": []
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 16113,
-   "context_chars": 769,
-   "license": "MIT"
-  },
-  {
-   "id": "03-danh-gia-hieu-suat",
-   "display_name": "03-danh-gia-hieu-suat",
-   "description": "Dung khi so lieu marketing dang xau va can biet TAI SAO — chan doan theo 5 lop tu tracking, delivery, creative, landing den chat luong audience, roi ra action plan 48h. Kich hoat khi user nhac 'so dang xau', 'CPMess cao qua', 'ROAS thap', 'chan doan root cause', 'tai sao khong ra don', 'ads dot tien'. Khong dung cho — audit cau hinh tai khoan day du (cau truc, tracking, creative, Health Score day du theo checklist nen tang) thi dung skill 21-audit-ads-performance; viet bao cao cho nguoi khac doc thi dung skill 07-bao-cao-marketing; chan doan rieng mot trang thi dung skill 68-cro-audit-trang.",
-   "summary_ru": "Используйте при сравнении текущих маркетинговых данных и узнайте ПОЧЕМУ — выполните 5 шагов от отслеживания, доставки, креатива, лендинга до общения с аудиторией, создайте 48-часовой план действий. Активируется, когда музыка пользователя находится «так далеко», «CPMess слишком высока», «ROAS низкая», «проверяет основную причину», «почему это не работает», «реклама не приносит денег». Не допускать — аудит текущей финансовой ситуации (структура, отслеживание, креатив, Health Score по чек-листу для увеличения) с использованием навыка 21-аудит-реклама-производительность; писать презервативы, чтобы другие могли их прочитать, используя навык 07-бао-маркетинг; Отредактируйте отдельную страницу теста навыков 68-cro-audit-page.",
-   "category": "product",
-   "tags": [
-    "marketing",
-    "business",
-    "ads",
-    "market",
-    "gh"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "minhnv-business-skills",
-    "repo": "minhnv0807/ai-business-skills",
-    "commit": "4ef06ff9aa8bf5b6d065da9547e486991acab54d",
-    "path": "skills/vi/03-danh-gia-hieu-suat",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/03-danh-gia-hieu-suat"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 20280,
-     "sha256": "99caa900685b1a9719b81e1a19aff62747d25dfa636912586be7c41dabe7022a"
-    },
-    {
-     "path": "references/benchmark-vietnam-2025-2026.md",
-     "size": 2978,
-     "sha256": "2b28d66ea196d2333314f0d9dbb57169f276ad28534043a9a1fc9d1817460d31"
-    },
-    {
-     "path": "references/cay-chan-doan-va-checklist-tuan.md",
-     "size": 4129,
-     "sha256": "30b9b265940717768dff276ad95eeab270f0ee84c21e28fef5e8f7235c53f4c8"
-    }
-   ],
-   "manifest_hash": "99ff8183c840b817bde658ddb181bc43ea19d188e0a3550e943c4d1cf90ae818",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 50
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 27387,
-   "context_chars": 619,
-   "license": "MIT"
-  },
-  {
-   "id": "agent-ops-logging",
-   "display_name": "agent-ops-logging",
-   "description": "为任意后端服务接入或完善 agent 可读的运维日志：自动识别语言与技术栈，用 request_id 串联入站 API、业务日志、审计和出站外部 API 调用（记录完整 URL、参数、响应），定义结构化字段契约、局部脱敏（保留前后片段 + ******）、日志落盘轮转与验收测试。当用户要求给服务加日志、完善后端日志、让 agent 能查请求全链路、加 request_id、记录外部 API 调用、日志可观测或运维日志改造时使用本技能。",
-   "summary_ru": "Доступ или улучшение читаемых агентом журналов операций и обслуживания для любой серверной службы: автоматическое определение языков и стеков технологий, использование request_id для подключения входящих API, бизнес-журналов, аудитов и исходящих вызовов внешних API (запись полных URL-адресов, параметров, ответов), определение контрактов структурированных полей, частичная десенсибилизация (сохранение фрагментов до и после + ******), ротация журналов и приемочное тестирование. Этот навык используется, когда пользователям требуется добавить журналы в службу, улучшить внутренние журналы, позволить агенту проверить всю ссылку запроса, добавить request_id, записать внешние вызовы API, сделать журналы наблюдаемыми или изменить журналы эксплуатации и обслуживания.",
-   "category": "integrations",
-   "tags": [
-    "opencode",
-    "media",
-    "api",
-    "go",
-    "jq",
-    "node",
-    "php",
-    "python"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "zrt-opencode-skills",
-    "repo": "zrt-ai-lab/opencode-skills",
-    "commit": "a7883516d4d0ee6f7d1b7b929fbdd68d8a619059",
-    "path": "agent-ops-logging",
-    "license": "unknown",
-    "trust": "scanned",
-    "url": "https://github.com/zrt-ai-lab/opencode-skills/tree/a7883516d4d0ee6f7d1b7b929fbdd68d8a619059/agent-ops-logging"
-   },
-   "files": [
-    {
-     "path": "README.md",
-     "size": 3371,
-     "sha256": "8078415677ac1607938e011f116020a44f8514fe5e63ffb4048091907a578231"
-    },
-    {
-     "path": "SKILL.md",
-     "size": 9644,
-     "sha256": "ea9648629ca2da1b82f6e5b8b22cd7a007a8a0cf47701f944c8ed52482c542c5"
-    },
-    {
-     "path": "references/acceptance-checklist.md",
-     "size": 2192,
-     "sha256": "cd69873b2b11f003e9b786fb7806dcb56574226d283354ef13f850363bc2a345"
-    },
-    {
-     "path": "references/go-patterns.md",
-     "size": 7243,
-     "sha256": "d9b8bfccbad252652529e6a1bc52f2d4106552cb5b532a299db1ce8071d62607"
-    },
-    {
-     "path": "references/language-examples.md",
-     "size": 5074,
-     "sha256": "c394a159439047308ac422e400c8282aedac378c875199c853206ad6b7799eac"
-    },
-    {
-     "path": "references/log-contract.md",
-     "size": 6134,
-     "sha256": "1c589fe7600991f282eb89afcc1a909838cda42cf8793bc7d11eacf18f411846"
-    },
-    {
-     "path": "references/migration-playbook.md",
-     "size": 3166,
-     "sha256": "29c4037caed8d978cfb178bd761a08e09cdb003b3c528cee2e974ed7e80787f9"
-    },
-    {
-     "path": "references/security-masking.md",
-     "size": 2212,
-     "sha256": "5d319c8a3e9a2433556de64b0ccd49b84aa7c23cb7547335df328d1feb242ef8"
-    },
-    {
-     "path": "scripts/audit_logging.go",
-     "size": 4719,
-     "sha256": "1b0a6204f73d6d4da3f9be1c6664f28f0adbfbe704a511b80cba56cffdd7fe3a"
-    },
-    {
-     "path": "templates/access-log.md",
-     "size": 1673,
-     "sha256": "a7ea29bb9ea581e0a745b89ef236610a1c77ab33a75719a2f2744fbf98e89841"
-    },
-    {
-     "path": "templates/field-dictionary.md",
-     "size": 3099,
-     "sha256": "69854a90bef6de4327d3fd175c664e59e9dd6cb63c1b13104337c6ef3840ec0d"
-    }
-   ],
-   "manifest_hash": "18b1d316ab6107c786065ed4185208cb3c1cc231ecd37f287f636e88ceda0f26",
-   "scan": {
-    "status": "warn",
-    "findings": [
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/language-examples.md",
-      "line": 23
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "templates/access-log.md",
-      "line": 4
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "templates/access-log.md",
-      "line": 4
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "templates/access-log.md",
-      "line": 4
-     },
-     {
-      "severity": "warning",
-      "code": "SCRIPTS_PRESENT",
-      "message": "Навык содержит 1 файл(ов)-скриптов: scripts/audit_logging.go. Проверьте их перед использованием."
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "go",
-     "jq",
-     "node",
-     "php",
-     "python"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 48527,
-   "context_chars": 236,
-   "license": "unknown"
-  },
-  {
-   "id": "atlassian-mcp",
-   "display_name": "atlassian-mcp",
-   "description": "Integrates with Atlassian products to manage project tracking and documentation via MCP protocol. Use when querying Jira issues with JQL filters, creating and updating tickets with custom fields, searching or editing Confluence pages with CQL, managing sprints and backlogs, setting up MCP server authentication, syncing documentation, or debugging Atlassian API integrations.",
-   "summary_ru": "Интегрируется с продуктами Atlassian для управления отслеживанием проектов и документацией через протокол MCP. Используйте при запросе проблем Jira с помощью фильтров JQL, создании и обновлении заявок с настраиваемыми полями, поиске или редактировании страниц Confluence с помощью CQL, управлении спринтами и невыполненными заданиями, настройке аутентификации сервера MCP, синхронизации документации или отладке интеграции API Atlassian.",
-   "category": "integrations",
-   "tags": [
-    "opencode",
-    "frameworks",
-    "mcp",
-    "atlassian",
-    "integration",
-    "integrations",
-    "gh",
-    "node",
-    "python",
-    "env"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "farmage-opencode",
-    "repo": "farmage/opencode-skills",
-    "commit": "2ec14733c1aaa6f98c4b12ecd078ff7c0454710b",
-    "path": "skills/atlassian-mcp",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/farmage/opencode-skills/tree/2ec14733c1aaa6f98c4b12ecd078ff7c0454710b/skills/atlassian-mcp"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 5174,
-     "sha256": "968e1bf8a2eac83cdd9439a8bfe3c34407c5bf7a24b707652edfdcdd8441f331"
-    },
-    {
-     "path": "references/authentication-patterns.md",
-     "size": 13422,
-     "sha256": "ba05ea71aed9fd0d41a65e578c30d13e1c0fb11d14e8cc5bff2db0fff2275604"
-    },
-    {
-     "path": "references/common-workflows.md",
-     "size": 18860,
-     "sha256": "45646b3624aaa628f85c117ca32613a4eeda66cfbb676807d6e82fe52b4be0db"
-    },
-    {
-     "path": "references/confluence-operations.md",
-     "size": 12713,
-     "sha256": "c27f9f900d066a49d0a5b2d4dd4f7a8cef8cdffc6c2e45b1054a5e27f1c87872"
-    },
-    {
-     "path": "references/jira-queries.md",
-     "size": 12577,
-     "sha256": "0fca4217641a5018ced8ee82c0dd8a9bda7ee4d182d50d06bb0845a942c5a704"
-    },
-    {
-     "path": "references/mcp-server-setup.md",
-     "size": 6958,
-     "sha256": "4dca7d9a7701e36bd55d3d534dc31bcfddef210f04c72ce4a383dda2fbc0473b"
-    }
-   ],
-   "manifest_hash": "491864c23686a0809f5a1f1ee15098ff955221e74a9f361321a72ca6b2d9431d",
-   "scan": {
-    "status": "warn",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 7
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 82
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 85
-     },
-     {
-      "severity": "warning",
-      "code": "SECRET_ACCESS",
-      "message": "Обращение к потенциальным секретам (SSH, .env, cookies, credentials)",
-      "file": "references/authentication-patterns.md",
-      "line": 199
-     },
-     {
-      "severity": "warning",
-      "code": "SECRET_ACCESS",
-      "message": "Обращение к потенциальным секретам (SSH, .env, cookies, credentials)",
-      "file": "references/authentication-patterns.md",
-      "line": 437
-     },
-     {
-      "severity": "warning",
-      "code": "SECRET_ACCESS",
-      "message": "Обращение к потенциальным секретам (SSH, .env, cookies, credentials)",
-      "file": "references/authentication-patterns.md",
-      "line": 442
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/authentication-patterns.md",
-      "line": 47
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/authentication-patterns.md",
-      "line": 81
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/authentication-patterns.md",
-      "line": 102
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/authentication-patterns.md",
-      "line": 22
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/authentication-patterns.md",
-      "line": 31
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/authentication-patterns.md",
-      "line": 47
-     },
-     {
-      "severity": "warning",
-      "code": "DYNAMIC_EXEC",
-      "message": "Динамическое выполнение кода (eval/exec/Invoke-Expression)",
-      "file": "references/common-workflows.md",
-      "line": 353
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/common-workflows.md",
-      "line": 577
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/common-workflows.md",
-      "line": 579
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/confluence-operations.md",
-      "line": 203
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/confluence-operations.md",
-      "line": 203
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/confluence-operations.md",
-      "line": 439
-     },
-     {
-      "severity": "warning",
-      "code": "SECRET_ACCESS",
-      "message": "Обращение к потенциальным секретам (SSH, .env, cookies, credentials)",
-      "file": "references/mcp-server-setup.md",
-      "line": 178
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/mcp-server-setup.md",
-      "line": 234
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/mcp-server-setup.md",
-      "line": 243
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/mcp-server-setup.md",
-      "line": 247
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/mcp-server-setup.md",
-      "line": 74
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/mcp-server-setup.md",
-      "line": 90
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/mcp-server-setup.md",
-      "line": 93
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh",
-     "node",
-     "python"
-    ],
-    "env": [
-     "ATLASSIAN_API_TOKEN",
-     "ATLASSIAN_CLIENT_ID",
-     "ATLASSIAN_CLIENT_SECRET",
-     "ATLASSIAN_SITE_URL",
-     "CLIENT_ID",
-     "CLIENT_SECRET",
-     "CONFLUENCE_API_TOKEN",
-     "CONFLUENCE_URL",
-     "JIRA_API_TOKEN",
-     "JIRA_PERSONAL_TOKEN",
-     "JIRA_URL",
-     "VAULT_TOKEN"
-    ],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 69704,
-   "context_chars": 389,
-   "license": "MIT"
-  },
-  {
-   "id": "billing-automation",
-   "display_name": "billing-automation",
-   "description": "Build automated billing systems for recurring payments, invoicing, subscription lifecycle, and dunning management. Use when implementing subscription billing, automating invoicing, or managing recurring payment systems.",
-   "summary_ru": "Создавайте автоматизированные системы выставления счетов для регулярных платежей, выставления счетов, жизненного цикла подписки и управления напоминаниями. Используйте при внедрении выставления счетов по подписке, автоматизации выставления счетов или управлении системами регулярных платежей.",
-   "category": "integrations",
-   "tags": [
-    "plugins",
-    "engineering",
-    "automation",
-    "gh",
-    "python"
-   ],
-   "trust": "scanned",
-   "primary": true,
-   "source": {
-    "source_id": "wshobson-agents",
-    "repo": "wshobson/agents",
-    "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
-    "path": "plugins/payment-processing/skills/billing-automation",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/payment-processing/skills/billing-automation"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 1899,
-     "sha256": "95b32527f4e185712a1f9b903e001b623fe01f9bc1ff2beefb13b517b30790c5"
-    },
-    {
-     "path": "references/details.md",
-     "size": 19320,
-     "sha256": "af9040f01e13133ec98028dde59d3b2f47a8e3fb53154ef1c1644fab136e8858"
-    }
-   ],
-   "manifest_hash": "0d2d7623e6e1151bdb90c608d8bf5e2430289664a671ef925edbd128dcf41c10",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/details.md",
-      "line": 275
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh",
-     "python"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 21219,
-   "context_chars": 237,
-   "license": "MIT"
-  },
-  {
-   "id": "browser-automation",
-   "display_name": "browser-automation",
-   "description": "统一自动化入口。覆盖浏览器自动化（Playwright）和 Windows 桌面应用自动化（OpenReverse）。\n浏览器场景：打开网页、点击、填表、爬取、截图、自动化登录、渗透页面交互。\n桌面场景：操作 IDA/x64dbg 等 GUI 工具、Windows UI Automation、视觉驱动交互、桌面应用网络抓包。\n触发关键词：浏览器自动化、桌面自动化、打开网页、填表、爬取、截图、自动化登录、Playwright、agent-browser、headless、OpenReverse、UIA、CUA、桌面操作、Windows 自动化。",
-   "summary_ru": "Единый портал автоматизации. Охватывает автоматизацию браузера (Playwright) и автоматизацию настольных приложений Windows (OpenReverse). Сценарии браузера: открывайте веб-страницы, щелкайте, заполняйте формы, сканируйте, делайте снимки экрана, автоматический вход в систему и взаимодействуйте со страницами. Сценарий рабочего стола: используйте инструменты графического пользовательского интерфейса, такие как IDA/x64dbg, автоматизация пользовательского интерфейса Windows, визуальное взаимодействие и захват сетевых пакетов настольных приложений. Ключевые слова-триггеры: автоматизация браузера, автоматизация рабочего стола, открытие веб-страниц, заполнение форм, сканирование, снимки экрана, автоматический вход в систему, драматург, агент-браузер, безголовый, OpenReverse, UIA, CUA, операции на рабочем столе, автоматизация Windows.",
-   "category": "integrations",
-   "tags": [
-    "security",
-    "dual-use",
-    "browser",
-    "automation",
-    "browser-automation",
-    "playwright",
-    "scripts",
-    "git",
-    "node",
-    "powershell",
-    "env"
-   ],
-   "trust": "community",
-   "primary": true,
-   "source": {
-    "source_id": "reverse-skill",
-    "repo": "zhaoxuya520/reverse-skill",
-    "commit": "d3498a1ecd8960ea7c2cca45a90a4de61bba5e42",
-    "path": "skills/browser-automation",
-    "license": "MIT",
-    "trust": "community",
-    "url": "https://github.com/zhaoxuya520/reverse-skill/tree/d3498a1ecd8960ea7c2cca45a90a4de61bba5e42/skills/browser-automation"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 7537,
-     "sha256": "c19a9293ea15be66cab95ef2f3e622d5becda2bb752b8101610f5feee260fba3"
-    },
-    {
-     "path": "references/playwright-cheatsheet.md",
-     "size": 9829,
-     "sha256": "b4d94649b4e18b54a9cbc3d89e59fe412ac1acc039e8070a7b47e4f8e1209163"
-    },
-    {
-     "path": "scripts/setup.ps1",
-     "size": 3878,
-     "sha256": "fc605daa0b2c9d94bd6a2fe53d2914b15ddf6ee879c25c80202c4ad679fd47b5"
-    }
-   ],
-   "manifest_hash": "f7618c4730474a0b8ade79fde01e1dc3f574c1cd23fe2a33577b5221dfdb662b",
-   "scan": {
-    "status": "warn",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 115
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 138
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 213
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/playwright-cheatsheet.md",
-      "line": 231
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/playwright-cheatsheet.md",
-      "line": 14
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/playwright-cheatsheet.md",
-      "line": 91
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/playwright-cheatsheet.md",
-      "line": 103
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "scripts/setup.ps1",
-      "line": 33
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "scripts/setup.ps1",
-      "line": 39
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "scripts/setup.ps1",
-      "line": 48
-     },
-     {
-      "severity": "warning",
-      "code": "SCRIPTS_PRESENT",
-      "message": "Навык содержит 1 файл(ов)-скриптов: scripts/setup.ps1. Проверьте их перед использованием."
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "git",
-     "node",
-     "playwright",
-     "powershell"
-    ],
-    "env": [
-     "LOCALAPPDATA",
-     "PATH",
-     "PLAYWRIGHT_BROWSERS_PATH"
-    ],
-    "os": [
-     "win32"
-    ]
-   },
-   "total_size": 21244,
-   "context_chars": 292,
-   "license": "MIT"
-  },
-  {
    "id": "ce-code-review",
    "display_name": "ce-code-review",
    "description": "Review a named diff or PR for bugs, regressions, tests, and standards. Use when asked to review code or when a shipping skill needs a review receipt. Use when asked to apply this review's findings locally. Use ce-resolve-pr-feedback for feedback already left on a PR.",
@@ -17123,7 +17530,7 @@
     "code",
     "code-review",
     "review",
-    "bug",
+    "bugs",
     "scripts",
     "bash",
     "bun",
@@ -17712,131 +18119,6 @@
    "license": "MIT"
   },
   {
-   "id": "rust-engineer",
-   "display_name": "rust-engineer",
-   "description": "Writes, reviews, and debugs idiomatic Rust code with memory safety and zero-cost abstractions. Implements ownership patterns, manages lifetimes, designs trait hierarchies, builds async applications with tokio, and structures error handling with Result/Option. Use when building Rust applications, solving ownership or borrowing issues, designing trait-based APIs, implementing async/await concurrency, creating FFI bindings, or optimizing for performance and memory safety. Invoke for Rust, Cargo, ownership, borrowing, lifetimes, async Rust, tokio, zero-cost abstractions, memory safety, systems programming.",
-   "summary_ru": "Используйте, когда задача требует знаний Rust для системного кода с большим объемом владения, асинхронного поведения во время выполнения или реализации, чувствительной к производительности.",
-   "category": "dev",
-   "tags": [
-    "opencode",
-    "frameworks",
-    "engineer",
-    "code",
-    "review",
-    "debug",
-    "gh",
-    "go",
-    "rust"
-   ],
-   "trust": "scanned",
-   "primary": false,
-   "source": {
-    "source_id": "farmage-opencode",
-    "repo": "farmage/opencode-skills",
-    "commit": "2ec14733c1aaa6f98c4b12ecd078ff7c0454710b",
-    "path": "skills/rust-engineer",
-    "license": "MIT",
-    "trust": "scanned",
-    "url": "https://github.com/farmage/opencode-skills/tree/2ec14733c1aaa6f98c4b12ecd078ff7c0454710b/skills/rust-engineer"
-   },
-   "files": [
-    {
-     "path": "SKILL.md",
-     "size": 6035,
-     "sha256": "25b8d036df37207b5c91c869e19094ba1e4d89b234e3ac9bbcd55b2134e30901"
-    },
-    {
-     "path": "references/async.md",
-     "size": 10697,
-     "sha256": "c573ca7d98cf21467b77cebd4dae079cde58e7af5836dbe9cb6427eff4136508"
-    },
-    {
-     "path": "references/error-handling.md",
-     "size": 8135,
-     "sha256": "1425a501e3201760a4d9cd16c2b3152bb457fe490181447b63e7ee4b7c154721"
-    },
-    {
-     "path": "references/ownership.md",
-     "size": 6080,
-     "sha256": "aae951e73f8efcbf93c4f6eae2346e7217c6040c785b03eb741341ced3c3c0c7"
-    },
-    {
-     "path": "references/testing.md",
-     "size": 9800,
-     "sha256": "26b76a29f510cf8a401d63a1b24c54a1c221054d31dfcead31c0c81767eecdb1"
-    },
-    {
-     "path": "references/traits.md",
-     "size": 7821,
-     "sha256": "b896a5056149c200f0dd31abb53011acd518d232c4af48e024dcfeaa697d34ff"
-    }
-   ],
-   "manifest_hash": "669a0f62a30035e89b7b35cd75254159db758575689a2b26cd089f9c7d6dc3d6",
-   "scan": {
-    "status": "clean",
-    "findings": [
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 7
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 106
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "SKILL.md",
-      "line": 170
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/async.md",
-      "line": 18
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/async.md",
-      "line": 97
-     },
-     {
-      "severity": "info",
-      "code": "EXTERNAL_URL",
-      "message": "Внешняя ссылка",
-      "file": "references/async.md",
-      "line": 400
-     }
-    ]
-   },
-   "deps": {
-    "runtimes": [
-     "gh",
-     "go",
-     "rust"
-    ],
-    "env": [],
-    "os": [
-     "win32",
-     "linux",
-     "darwin"
-    ]
-   },
-   "total_size": 48568,
-   "context_chars": 622,
-   "license": "MIT"
-  },
-  {
    "id": "test-driven-development",
    "display_name": "test-driven-development",
    "description": "Drives development with tests using the red-green-refactor loop. Use when implementing any logic, fixing any bug, or changing any behavior. Use when you need to prove that code works, when a bug report arrives, or when you're about to modify existing functionality. Use when asked to add tests to a function, fix a bug in it or change its behavior, even when the code is pasted inline, the request does not mention tests and the answer looks obvious from reading it. The skill writes the failing test first and changes the function second, never the change alone.",
@@ -17907,8 +18189,8 @@
     "anthropic",
     "official",
     "testing",
-    "test",
     "debug",
+    "debugging",
     "scripts",
     "gh",
     "node",
@@ -18033,7 +18315,6 @@
     "collection",
     "react",
     "next-js",
-    "bun",
     "scripts",
     "bash",
     "gh",
@@ -18446,6 +18727,80 @@
    },
    "total_size": 111226,
    "context_chars": 252,
+   "license": "MIT"
+  },
+  {
+   "id": "react-native",
+   "display_name": "react-native",
+   "description": "React Native patterns for mobile app development with Expo and bare workflow. Trigger: When building mobile apps, working with React Native components, using Expo, React Navigation, or NativeWind.",
+   "summary_ru": "Zoom Video SDK для React Native. Используйте при создании индивидуальных мобильных видеосеансов. с @zoom/react-native-videosdk, прослушивателями событий, вспомогательными API и внутренними потоками токенов JWT.",
+   "category": "languages",
+   "tags": [
+    "frameworks",
+    "react",
+    "react-native",
+    "unity",
+    "expo",
+    "node"
+   ],
+   "trust": "scanned",
+   "primary": false,
+   "source": {
+    "source_id": "gentleman-skills",
+    "repo": "Gentleman-Programming/Gentleman-Skills",
+    "commit": "c8036a37893679dc5e942484975405d39689c63b",
+    "path": "community/react-native",
+    "license": "MIT",
+    "trust": "scanned",
+    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/community/react-native"
+   },
+   "files": [
+    {
+     "path": "SKILL.md",
+     "size": 9742,
+     "sha256": "539e32782efa0ecc613be9d14240868446439ea23ee2f18ef7b35bda8b103c3b"
+    }
+   ],
+   "manifest_hash": "51003b7390d49485511cf3fcdba1ac75a9c012075dbaf8013c15146c39b6ce89",
+   "scan": {
+    "status": "clean",
+    "findings": [
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 358
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 359
+     },
+     {
+      "severity": "info",
+      "code": "EXTERNAL_URL",
+      "message": "Внешняя ссылка",
+      "file": "SKILL.md",
+      "line": 360
+     }
+    ]
+   },
+   "deps": {
+    "runtimes": [
+     "node"
+    ],
+    "env": [],
+    "os": [
+     "win32",
+     "linux",
+     "darwin"
+    ]
+   },
+   "total_size": 9742,
+   "context_chars": 208,
    "license": "MIT"
   }
  ]
