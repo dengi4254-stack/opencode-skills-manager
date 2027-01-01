@@ -4,6 +4,8 @@
 
 ![version](https://img.shields.io/badge/version-0.1.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
 
+![OpenCode Skills Manager](docs/screenshot.png)
+
 ## Возможности
 
 - **Широкий каталог** — 36 публичных GitHub-источников, 1 678 записей / 1 501 уникальный навык, 14 категорий. Каталог собирается по закреплённым коммитам и подписывается Ed25519.
