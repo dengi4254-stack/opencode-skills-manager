@@ -26,9 +26,10 @@ const BUNDLED_CATALOG: &str = include_str!("../../../../catalog-dist/catalog.jso
 const BUNDLED_SIGNATURE: &str = include_str!("../../../../catalog-dist/catalog.json.sig");
 const CATALOG_PUBLIC_KEY_B64: &str = "8I3rtKn7M9DpyV3jzVrlwpxS91RB1C+HnkqY75F+Gmk=";
 
-// Filled after the public GitHub repository is created.
-const DEFAULT_CATALOG_BASE_URL: &str = "";
-const DEFAULT_REPO: &str = "";
+// Public GitHub repository of the project.
+const DEFAULT_CATALOG_BASE_URL: &str =
+    "https://raw.githubusercontent.com/dengi4254-stack/opencode-skills-manager/main/catalog-dist";
+const DEFAULT_REPO: &str = "dengi4254-stack/opencode-skills-manager";
 
 const MAX_FILE_DOWNLOAD: u64 = 12 * 1024 * 1024;
 const MAX_FILES_DOWNLOAD: usize = 350;

@@ -20,8 +20,8 @@ import type {
 const catalog = catalogJson as unknown as Catalog;
 
 let settings: Settings = {
-  catalogBaseUrl: "https://raw.githubusercontent.com/example/opencode-skills-manager/main/catalog-dist",
-  repo: "example/opencode-skills-manager",
+  catalogBaseUrl: "https://raw.githubusercontent.com/dengi4254-stack/opencode-skills-manager/main/catalog-dist",
+  repo: "dengi4254-stack/opencode-skills-manager",
   autoRefreshCatalog: true,
   showCommunity: true,
   lastCatalogCheck: undefined,
