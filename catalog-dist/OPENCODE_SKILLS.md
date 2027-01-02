@@ -3436,4 +3436,4 @@
 
 ---
 
-Сформировано OpenCode Skills Manager · 2027-01-02 11:09:56 UTC · источник: https://github.com/dengi4254-stack/opencode-skills-manager
+Сформировано OpenCode Skills Manager · 2027-01-02 11:45:17 UTC · источник: https://github.com/dengi4254-stack/opencode-skills-manager
