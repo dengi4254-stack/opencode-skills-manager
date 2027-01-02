@@ -7,6 +7,8 @@ describe("App shell with mock backend", () => {
   it("shows the Russian catalog and opens the skill list", async () => {
     const user = userEvent.setup();
     render(<App />);
+    expect(await screen.findByRole("heading", { name: "MCP-серверы для OpenCode" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Каталог/ }));
     expect(await screen.findByRole("heading", { name: /Хорошие навыки/i })).toBeInTheDocument();
     expect(screen.getByText(/Многофазный аудит безопасности кода/i)).toBeInTheDocument();
 
@@ -26,6 +28,8 @@ describe("App shell with mock backend", () => {
   it("opens skill details with keyboard-accessible title and closes on Escape", async () => {
     const user = userEvent.setup();
     render(<App />);
+    await screen.findByRole("heading", { name: "MCP-серверы для OpenCode" });
+    await user.click(screen.getByRole("button", { name: /^Каталог/ }));
     await screen.findByRole("heading", { name: /Хорошие навыки/i });
     const title = screen.getByRole("button", { name: "security-audit" });
     title.focus();
