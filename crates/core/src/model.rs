@@ -76,6 +76,9 @@ pub struct SourceRef {
     /// Canonical GitHub URL of the source directory.
     #[serde(default)]
     pub url: String,
+    /// GitHub stars of the source repository at catalog build time.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stars: Option<u32>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
@@ -171,6 +174,8 @@ pub struct CatalogSource {
     pub url: String,
     #[serde(default)]
     pub skill_count: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stars: Option<u32>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]

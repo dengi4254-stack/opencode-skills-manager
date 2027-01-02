@@ -32,12 +32,22 @@ pub fn global_skill_roots(home: &Path, global_config_dir: &Path) -> Vec<PathBuf>
 }
 
 /// All roots OpenCode scans for a project (global roots are handled separately).
+/// V2 discovers both `.opencode/skills` and the legacy-compatible `.opencode/skill`.
 pub fn project_skill_roots(project: &Path) -> Vec<PathBuf> {
     vec![
         project.join(".opencode").join("skills"),
+        project.join(".opencode").join("skill"),
         project.join(".claude").join("skills"),
         project.join(".agents").join("skills"),
     ]
+}
+
+/// System-wide OpenCode config directory skills, when `%ProgramData%` is available.
+pub fn system_skill_roots(program_data: Option<&Path>) -> Vec<PathBuf> {
+    match program_data {
+        Some(base) => vec![base.join("opencode").join("skills")],
+        None => Vec::new(),
+    }
 }
 
 /// Candidate locations of the OpenCode CLI on Windows, in priority order.
@@ -100,5 +110,8 @@ mod tests {
         assert!(roots.contains(&home.join(".claude").join("skills")));
         let proj = project_skill_roots(Path::new("D:/project"));
         assert!(proj.contains(&PathBuf::from("D:/project/.opencode/skills")));
+        assert!(proj.contains(&PathBuf::from("D:/project/.opencode/skill")));
+        let sys = system_skill_roots(Some(Path::new("C:/ProgramData")));
+        assert!(sys.contains(&PathBuf::from("C:/ProgramData/opencode/skills")));
     }
 }

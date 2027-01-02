@@ -6,7 +6,7 @@ use ocsm_core::model::{
 };
 use ocsm_core::paths::{
     global_skill_roots, global_skills_dir, opencode_cli_candidates, project_skill_roots,
-    resolve_global_config_dir,
+    resolve_global_config_dir, system_skill_roots,
 };
 use ocsm_core::prompt::{build_prompt_bundle, PromptBundle};
 use ocsm_core::{
@@ -421,28 +421,7 @@ fn read_backup_preview(backup: &Path) -> Option<String> {
 }
 
 fn copy_dir_contents(src: &Path, dst: &Path) -> Result<(), String> {
-    fs::create_dir_all(dst).map_err(|e| e.to_string())?;
-    for entry in walkdir::WalkDir::new(src).follow_links(false) {
-        let entry = entry.map_err(|e| e.to_string())?;
-        let rel = match entry.path().strip_prefix(src) {
-            Ok(p) if !p.as_os_str().is_empty() => p,
-            _ => continue,
-        };
-        let rel_str = rel.to_string_lossy().replace('\\', "/");
-        let out = ocsm_core::util::safe_join(dst, &rel_str)?;
-        if entry.file_type().is_symlink() {
-            return Err(format!("резервная копия содержит символическую ссылку: {rel_str}"));
-        }
-        if entry.file_type().is_dir() {
-            fs::create_dir_all(&out).map_err(|e| e.to_string())?;
-        } else if entry.file_type().is_file() {
-            if let Some(parent) = out.parent() {
-                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-            }
-            fs::copy(entry.path(), &out).map_err(|e| e.to_string())?;
-        }
-    }
-    Ok(())
+    ocsm_core::copy_tree(src, dst).map_err(|e| e.to_string())
 }
 
 impl Backend {
@@ -486,8 +465,10 @@ impl Backend {
             }
         };
         if should_write {
-            fs::write(&cache_catalog, BUNDLED_CATALOG).map_err(|e| e.to_string())?;
-            fs::write(&cache_sig, BUNDLED_SIGNATURE.trim()).map_err(|e| e.to_string())?;
+            ocsm_core::atomic_write_string(&cache_catalog, BUNDLED_CATALOG)
+                .map_err(|e| e.to_string())?;
+            ocsm_core::atomic_write_string(&cache_sig, BUNDLED_SIGNATURE.trim())
+                .map_err(|e| e.to_string())?;
         }
         let agent = ureq::AgentBuilder::new()
             .timeout_read(std::time::Duration::from_secs(90))
@@ -516,7 +497,8 @@ impl Backend {
 
     fn save_settings_file(&self, s: &Settings) -> Result<(), String> {
         let data = serde_json::to_vec_pretty(s).map_err(|e| e.to_string())?;
-        fs::write(self.settings_path(), data).map_err(|e| format!("не удалось сохранить настройки: {e}"))
+        ocsm_core::atomic_write(&self.settings_path(), &data)
+            .map_err(|e| format!("не удалось сохранить настройки: {e}"))
     }
 
     fn load_main_catalog(&self) -> Result<Catalog, String> {
@@ -552,7 +534,8 @@ impl Backend {
 
     fn save_custom(&self, state: &CustomState) -> Result<(), String> {
         let data = serde_json::to_vec_pretty(state).map_err(|e| e.to_string())?;
-        fs::write(self.custom_state_path(), data).map_err(|e| format!("не удалось сохранить источники: {e}"))
+        ocsm_core::atomic_write(&self.custom_state_path(), &data)
+            .map_err(|e| format!("не удалось сохранить источники: {e}"))
     }
 
     fn merged_catalog(&self) -> Result<(Catalog, Vec<CustomSourceMeta>), String> {
@@ -576,6 +559,10 @@ impl Backend {
                 trust: TrustLevel::Community,
                 url: format!("https://github.com/{}", rec.repo),
                 skill_count: rec.skills.len(),
+                stars: rec
+                    .skills
+                    .iter()
+                    .find_map(|s| s.source.stars),
             });
             metas.push(CustomSourceMeta {
                 repo: rec.repo.clone(),
@@ -634,7 +621,9 @@ impl Backend {
         let occ = std::env::var("OPENCODE_CONFIG_DIR").ok();
         let config_dir = resolve_global_config_dir(&home, xdg.as_deref(), occ.as_deref());
         let global_root = global_skills_dir(&config_dir);
-        let global_roots = global_skill_roots(&home, &config_dir);
+        let mut global_roots = global_skill_roots(&home, &config_dir);
+        let program_data = std::env::var_os("ProgramData").map(PathBuf::from);
+        global_roots.extend(system_skill_roots(program_data.as_deref()));
         if scope == "project" {
             let pp = project_path
                 .map(str::trim)
@@ -686,7 +675,7 @@ impl Backend {
             list.drain(0..len - 200);
         }
         if let Ok(data) = serde_json::to_vec_pretty(&list) {
-            let _ = fs::write(self.data_dir.join("activity.json"), data);
+            let _ = ocsm_core::atomic_write(&self.data_dir.join("activity.json"), &data);
         }
     }
 
@@ -704,7 +693,7 @@ impl Backend {
 
     fn write_backup_sidecar(&self, backup: &Path, meta: &BackupSidecar) {
         if let Ok(data) = serde_json::to_vec_pretty(meta) {
-            let _ = fs::write(self.backup_sidecar_path(backup), data);
+            let _ = ocsm_core::atomic_write(&self.backup_sidecar_path(backup), &data);
         }
     }
 
@@ -851,7 +840,7 @@ impl Backend {
                 dest = self.backup_dir().join(format!("{id}-{}-{n}", unix_nanos()));
                 n += 1;
             }
-            fs::rename(&target, &dest).map_err(|e| {
+            ocsm_core::move_path(&target, &dest).map_err(|e| {
                 format!(
                     "не удалось сохранить существующий навык перед восстановлением: {e}"
                 )
@@ -879,7 +868,7 @@ impl Backend {
             let _ = fs::remove_dir_all(&target);
             if let Some(rep) = &replaced_backup {
                 let rep_path = self.backup_dir().join(rep);
-                let _ = fs::rename(&rep_path, &target);
+                let _ = ocsm_core::move_path(&rep_path, &target);
                 let _ = fs::remove_file(self.backup_sidecar_path(&rep_path));
             }
             return Err(format!("не удалось восстановить резервную копию: {e}"));
@@ -1017,16 +1006,10 @@ impl Backend {
         } else {
             ModificationReport::default()
         };
-        let mut conflicts: Vec<String> = find_conflicts(&entry.id, &conflict_roots)
+        let conflicts: Vec<String> = find_conflicts(&entry.id, &conflict_roots)
             .into_iter()
             .map(|p| p.to_string_lossy().to_string())
             .collect();
-        for c in &conflict_roots {
-            let p = c.join(&entry.id);
-            if p.exists() && !conflicts.contains(&p.to_string_lossy().to_string()) {
-                conflicts.push(p.to_string_lossy().to_string());
-            }
-        }
         let warnings: Vec<ScanFinding> = entry
             .scan
             .findings
@@ -1268,14 +1251,10 @@ impl Backend {
         }
         let cache = self.data_dir.join("cache");
         fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
-        let tmp = cache.join(format!("catalog.json.tmp-{}", unix_nanos()));
-        fs::write(&tmp, &catalog_bytes).map_err(|e| e.to_string())?;
-        let dest = cache.join("catalog.json");
-        if dest.exists() {
-            let _ = fs::remove_file(&dest);
-        }
-        fs::rename(&tmp, &dest).map_err(|e| format!("не удалось сохранить каталог: {e}"))?;
-        fs::write(cache.join("catalog.json.sig"), sig_text.trim()).map_err(|e| e.to_string())?;
+        ocsm_core::atomic_write(&cache.join("catalog.json"), &catalog_bytes)
+            .map_err(|e| format!("не удалось сохранить каталог: {e}"))?;
+        ocsm_core::atomic_write_string(&cache.join("catalog.json.sig"), sig_text.trim())
+            .map_err(|e| e.to_string())?;
         settings.last_catalog_check = Some(now_iso());
         self.save_settings_file(&settings)?;
         self.add_activity(
@@ -1350,21 +1329,35 @@ impl Backend {
         let cache_dir = self.data_dir.join("custom-cache");
         fs::create_dir_all(&cache_dir).map_err(|e| e.to_string())?;
         let mut outcomes = Vec::new();
+        let mut errors: Vec<String> = Vec::new();
         for rec in &mut state.sources {
-            let res = ocsm_indexer::index_github_source(&rec.repo, &rec.git_ref, &cache_dir)
-                .map_err(|e| format!("{}: {e:#}", rec.repo))?;
-            rec.commit = res.commit.clone();
-            rec.license = res.license.clone();
-            rec.updated_at = now_iso();
-            rec.skills = res.skills.clone();
-            outcomes.push(CustomSourceOutcome {
-                repo: res.repo,
-                commit: res.commit,
-                added: res.skills.len(),
-                rejected: res.rejected,
-            });
+            match ocsm_indexer::index_github_source(&rec.repo, &rec.git_ref, &cache_dir) {
+                Ok(res) => {
+                    rec.commit = res.commit.clone();
+                    rec.license = res.license.clone();
+                    rec.updated_at = now_iso();
+                    rec.skills = res.skills.clone();
+                    outcomes.push(CustomSourceOutcome {
+                        repo: res.repo,
+                        commit: res.commit,
+                        added: res.skills.len(),
+                        rejected: res.rejected,
+                    });
+                }
+                Err(e) => errors.push(format!("{}: {e:#}", rec.repo)),
+            }
         }
         self.save_custom(&state)?;
+        if !errors.is_empty() {
+            self.add_activity(
+                "source",
+                &format!("Не удалось обновить источники: {}", errors.join("; ")),
+                None,
+            );
+        }
+        if outcomes.is_empty() && !errors.is_empty() {
+            return Err(errors.join("; "));
+        }
         Ok(outcomes)
     }
 
@@ -1783,11 +1776,77 @@ fn open_folder(path: String) -> Result<(), String> {
 }
 
 // ---------------------------------------------------------------------------
+// Windows UAC elevation
+// ---------------------------------------------------------------------------
+
+#[cfg(all(windows, not(debug_assertions)))]
+mod elevation {
+    use std::ffi::{c_void, OsStr};
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr;
+
+    #[link(name = "shell32")]
+    extern "system" {
+        fn IsUserAnAdmin() -> i32;
+        fn ShellExecuteW(
+            hwnd: *mut c_void,
+            operation: *const u16,
+            file: *const u16,
+            parameters: *const u16,
+            directory: *const u16,
+            show_cmd: i32,
+        ) -> *mut c_void;
+    }
+
+    fn wide(s: &OsStr) -> Vec<u16> {
+        s.encode_wide().chain(std::iter::once(0)).collect()
+    }
+
+    /// Request administrator rights as soon as the release app starts.
+    /// `--elevated` prevents a relaunch loop, `--no-elevate` / OCSM_NO_ELEVATE=1
+    /// allow explicitly running without UAC (useful for tests and automation).
+    pub fn request_elevation_on_start() {
+        if unsafe { IsUserAnAdmin() } != 0 {
+            return;
+        }
+        if std::env::args().any(|a| a == "--elevated" || a == "--no-elevate") {
+            return;
+        }
+        if std::env::var("OCSM_NO_ELEVATE").map(|v| v == "1").unwrap_or(false) {
+            return;
+        }
+        let Ok(exe) = std::env::current_exe() else {
+            return;
+        };
+        let operation = wide(OsStr::new("runas"));
+        let file = wide(exe.as_os_str());
+        let params = wide(OsStr::new("--elevated"));
+        let result = unsafe {
+            ShellExecuteW(
+                ptr::null_mut(),
+                operation.as_ptr(),
+                file.as_ptr(),
+                params.as_ptr(),
+                ptr::null(),
+                1,
+            )
+        };
+        // ShellExecuteW returns a value > 32 on success. If the user declined UAC,
+        // continue in normal user mode instead of failing to start.
+        if result as isize > 32 {
+            std::process::exit(0);
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // App entry
 // ---------------------------------------------------------------------------
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(all(windows, not(debug_assertions)))]
+    elevation::request_elevation_on_start();
     let backend = Backend::new().expect("не удалось инициализировать хранилище приложения");
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())

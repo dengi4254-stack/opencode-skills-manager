@@ -33,6 +33,7 @@ jobs:
       - name: Rebuild catalog
         env:
           CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${CATALOG_SIGNING_KEY}" ]; then
@@ -51,7 +52,7 @@ jobs:
           # automatically (best effort) and rebuild from the same snapshots.
           python3 scripts/translate_catalog.py --input catalog-dist/catalog.json \
             || echo "::warning::Automatic translation failed; keeping existing descriptions"
-          cargo run -q -p ocsm-indexer -- build \
+          OCSM_SKIP_STARS=1 cargo run -q -p ocsm-indexer -- build \
             --sources catalog/sources.json \
             --overrides catalog/overrides.json \
             --translations catalog/translations.json \

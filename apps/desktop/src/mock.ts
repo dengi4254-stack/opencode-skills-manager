@@ -30,7 +30,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.4.0",
+  version: "0.5.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,

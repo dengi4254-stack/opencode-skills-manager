@@ -36,6 +36,7 @@ export interface SourceRef {
   license: string;
   trust: TrustLevel;
   url: string;
+  stars?: number;
 }
 
 export interface SkillEntry {
@@ -65,6 +66,7 @@ export interface CatalogSource {
   trust: TrustLevel;
   url: string;
   skill_count: number;
+  stars?: number;
 }
 
 export interface CatalogStats {

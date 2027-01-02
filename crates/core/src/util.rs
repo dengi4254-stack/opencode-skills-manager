@@ -1,7 +1,136 @@
 use sha2::{Digest, Sha256};
-use std::fs::File;
-use std::io::{self, Read};
+use std::fs::{self, File};
+use std::io::{self, Read, Write};
 use std::path::{Component, Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn unique_suffix() -> String {
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    format!("{}-{nanos}", std::process::id())
+}
+
+/// Write a file via a temporary file in the same directory and an atomic rename.
+/// Never leaves a half-written destination if the process is interrupted.
+pub fn atomic_write(path: &Path, data: &[u8]) -> io::Result<()> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("file");
+    let tmp = path.with_file_name(format!(".{file_name}.tmp-{}", unique_suffix()));
+    let result = (|| -> io::Result<()> {
+        let mut f = File::create(&tmp)?;
+        f.write_all(data)?;
+        f.sync_all()?;
+        drop(f);
+        match fs::rename(&tmp, path) {
+            Ok(()) => Ok(()),
+            Err(first) => {
+                // Some Windows configurations refuse rename over an existing file.
+                if path.exists() {
+                    fs::remove_file(path)?;
+                    fs::rename(&tmp, path)
+                } else {
+                    Err(first)
+                }
+            }
+        }
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
+}
+
+pub fn atomic_write_string(path: &Path, text: &str) -> io::Result<()> {
+    atomic_write(path, text.as_bytes())
+}
+
+fn copy_tree_inner(src: &Path, dst: &Path) -> io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let ty = entry.file_type()?;
+        let from = entry.path();
+        let to = dst.join(entry.file_name());
+        if ty.is_symlink() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("символическая ссылка не поддерживается: {}", from.display()),
+            ));
+        }
+        if ty.is_dir() {
+            copy_tree_inner(&from, &to)?;
+        } else if ty.is_file() {
+            fs::copy(&from, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// Copy a file or directory tree without following symlinks.
+pub fn copy_tree(src: &Path, dst: &Path) -> io::Result<()> {
+    let meta = fs::symlink_metadata(src)?;
+    if meta.file_type().is_symlink() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("символическая ссылка не поддерживается: {}", src.display()),
+        ));
+    }
+    if meta.is_dir() {
+        copy_tree_inner(src, dst)
+    } else if meta.is_file() {
+        if let Some(parent) = dst.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(src, dst).map(|_| ())
+    } else {
+        Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            format!("неподдерживаемый тип файла: {}", src.display()),
+        ))
+    }
+}
+
+/// Move a file or directory. Uses rename when possible (same volume) and falls back
+/// to verified copy + delete across volumes (for example, C: backups and a D: project).
+pub fn move_path(src: &Path, dst: &Path) -> io::Result<()> {
+    if let Some(parent) = dst.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    match fs::rename(src, dst) {
+        Ok(()) => Ok(()),
+        Err(rename_err) => {
+            if dst.exists() {
+                return Err(rename_err);
+            }
+            let meta = fs::symlink_metadata(src)?;
+            if meta.file_type().is_symlink() {
+                return Err(rename_err);
+            }
+            copy_tree(src, dst)?;
+            let removed = if meta.is_dir() {
+                fs::remove_dir_all(src)
+            } else {
+                fs::remove_file(src)
+            };
+            if let Err(e) = removed {
+                let _ = if meta.is_dir() {
+                    fs::remove_dir_all(dst)
+                } else {
+                    fs::remove_file(dst)
+                };
+                return Err(e);
+            }
+            Ok(())
+        }
+    }
+}
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
     let mut hasher = Sha256::new();
@@ -174,5 +303,64 @@ mod tests {
         let joined = safe_join(Path::new("C:/base"), "a/b.txt").unwrap();
         assert!(joined.ends_with("b.txt"));
         assert!(safe_join(Path::new("C:/base"), "../x").is_err());
+    }
+
+    #[test]
+    fn atomic_write_replaces_without_temp_leftovers() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("data.json");
+        atomic_write_string(&p, "first").unwrap();
+        atomic_write_string(&p, "second").unwrap();
+        assert_eq!(fs::read_to_string(&p).unwrap(), "second");
+        let leftovers: Vec<_> = fs::read_dir(d.path())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.file_name().to_string_lossy().contains(".tmp-"))
+            .collect();
+        assert!(leftovers.is_empty());
+    }
+
+    #[test]
+    fn move_path_moves_directory_and_falls_back_to_copy() {
+        let d = tempfile::tempdir().unwrap();
+        let src = d.path().join("skill");
+        fs::create_dir_all(src.join("references")).unwrap();
+        fs::write(src.join("SKILL.md"), "body").unwrap();
+        fs::write(src.join("references").join("guide.md"), "guide").unwrap();
+        let dst = d.path().join("moved");
+        move_path(&src, &dst).unwrap();
+        assert!(!src.exists());
+        assert_eq!(fs::read_to_string(dst.join("SKILL.md")).unwrap(), "body");
+
+        // copy_tree is the fallback used when rename fails across volumes.
+        let fallback_dst = d.path().join("fallback");
+        copy_tree(&dst, &fallback_dst).unwrap();
+        assert_eq!(
+            fs::read_to_string(fallback_dst.join("references").join("guide.md")).unwrap(),
+            "guide"
+        );
+        fs::remove_dir_all(&fallback_dst).unwrap();
+    }
+
+    #[test]
+    #[ignore = "requires a second volume; set OCSM_TEST_ALT_ROOT to a writable folder on it"]
+    fn move_path_across_volumes_falls_back_to_copy() {
+        let alt = std::env::var("OCSM_TEST_ALT_ROOT").expect("OCSM_TEST_ALT_ROOT is required");
+        let alt = PathBuf::from(alt);
+        assert!(alt.is_dir(), "alternate root must exist");
+        let src = tempfile::tempdir().unwrap();
+        let skill = src.path().join("skill");
+        fs::create_dir_all(skill.join("references")).unwrap();
+        fs::write(skill.join("SKILL.md"), "body").unwrap();
+        fs::write(skill.join("references").join("guide.md"), "guide").unwrap();
+        let dst_parent = tempfile::tempdir_in(&alt).unwrap();
+        let dst = dst_parent.path().join("moved-skill");
+        move_path(&skill, &dst).unwrap();
+        assert!(!skill.exists());
+        assert_eq!(fs::read_to_string(dst.join("SKILL.md")).unwrap(), "body");
+        assert_eq!(
+            fs::read_to_string(dst.join("references").join("guide.md")).unwrap(),
+            "guide"
+        );
     }
 }

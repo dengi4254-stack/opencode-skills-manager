@@ -7,6 +7,7 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Хорошие навыки/ })).toBeVisible();
   await expect(page.getByText(/Многофазный аудит безопасности кода/i)).toBeVisible();
+  await expect(page.locator(".stars-badge").first()).toBeVisible();
 
   const catalogResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(catalogResults.violations).toEqual([]);

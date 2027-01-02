@@ -31,6 +31,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
+  Star,
   Terminal,
   Trash2,
   X,
@@ -131,6 +132,24 @@ function TrustBadge({ trust, small = false }: { trust: TrustLevel; small?: boole
 
 function trustRank(t: TrustLevel): number {
   return t === "verified" ? 0 : t === "scanned" ? 1 : 2;
+}
+
+function starsOf(entry: { stars?: number; source?: { stars?: number } } | undefined): number | undefined {
+  return entry?.stars ?? entry?.source?.stars;
+}
+
+function StarsBadge({ stars, compact = false }: { stars?: number; compact?: boolean }) {
+  if (stars === undefined) return null;
+  return (
+    <span
+      className={`stars-badge${compact ? " compact" : ""}`}
+      title={`Звёзд на GitHub: ${formatNumber(stars)}`}
+      aria-label={`Звёзд на GitHub: ${formatNumber(stars)}`}
+    >
+      <Star size={compact ? 11 : 12} aria-hidden="true" />
+      {formatNumber(stars)}
+    </span>
+  );
 }
 
 function filesWord(n: number): string {
@@ -1600,6 +1619,7 @@ export default function App() {
                           <span>
                             {entry.files.length} {filesWord(entry.files.length)}
                           </span>
+                          <StarsBadge stars={starsOf(entry)} compact />
                         </div>
                       </div>
                       <div className="list-row-action">
@@ -1891,6 +1911,7 @@ export default function App() {
                       <tr>
                         <th>Репозиторий</th>
                         <th>Навыков</th>
+                        <th>Звёзды</th>
                         <th>Доверие</th>
                         <th>Лицензия</th>
                         <th>Коммит</th>
@@ -1902,6 +1923,15 @@ export default function App() {
                         <tr key={s.id}>
                           <td className="mono">{s.repo}</td>
                           <td>{s.skill_count}</td>
+                          <td className="stars-cell">
+                            {s.stars !== undefined ? (
+                              <>
+                                <Star size={12} aria-hidden="true" /> {formatNumber(s.stars)}
+                              </>
+                            ) : (
+                              "—"
+                            )}
+                          </td>
                           <td>
                             <TrustBadge trust={s.trust} small />
                           </td>
@@ -2497,6 +2527,16 @@ export default function App() {
                 <div className="kv">
                   <span>Лицензия</span>
                   <b>{drawerEntry.license ?? drawerEntry.source.license}</b>
+                </div>
+                <div className="kv">
+                  <span>Звёзды на GitHub</span>
+                  <b>
+                    {drawerEntry.source.stars !== undefined ? (
+                      <StarsBadge stars={drawerEntry.source.stars} compact />
+                    ) : (
+                      "нет данных"
+                    )}
+                  </b>
                 </div>
                 <div className="button-row" style={{ marginTop: 8 }}>
                   <button className="btn small" onClick={() => void openExternal(drawerEntry.source.url)}>
@@ -3134,6 +3174,7 @@ function SkillCard({
             </span>
           ))}
         </div>
+        <StarsBadge stars={starsOf(entry)} compact />
         <span className="meta">
           {entry.files.length} {entry.files.length === 1 ? "файл" : entry.files.length < 5 ? "файла" : "файлов"} ·{" "}
           {formatBytes(entry.total_size)}
@@ -3182,6 +3223,7 @@ function FeaturedCard({
       <div className="feat-main">
         <div className="feat-top">
           <TrustBadge trust={entry.trust} />
+          <StarsBadge stars={starsOf(entry)} />
           <span className="feat-src">
             {entry.source.repo} · {entry.license ?? entry.source.license}
           </span>
@@ -3344,6 +3386,7 @@ function InstalledRow({
           <span className="mono">{inst.source.repo}</span>
           <span className="mono muted">{inst.source.commit.slice(0, 8)}</span>
           <span>· установлен {formatDate(inst.installed_at)}</span>
+          <StarsBadge stars={starsOf(primary)} compact />
           {inst.scope === "project" && inst.project_path && <span>· проект: {inst.project_path}</span>}
           {primary && view.updateAvailable && (
             <span>

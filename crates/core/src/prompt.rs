@@ -246,6 +246,7 @@ mod tests {
                 license: "MIT".into(),
                 trust: TrustLevel::Scanned,
                 url: "https://github.com/owner/repo".into(),
+                stars: None,
             },
             files: vec![FileEntry {
                 path: "references/my guide.md".into(),

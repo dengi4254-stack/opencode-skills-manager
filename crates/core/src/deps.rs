@@ -71,7 +71,7 @@ pub fn analyze_deps(skill_dir: &Path, files: &[FileEntry], body: &str) -> Depend
     if contains_any(&lower, &["bun ", "bunx "]) {
         runtimes.insert("bun".into());
     }
-    if contains_any(&lower, &["playwright"]) || exts.contains("spec.ts") {
+    if contains_any(&lower, &["playwright"]) {
         runtimes.insert("playwright".into());
     }
     if exts.contains("ps1") || exts.contains("psm1") || contains_any(&lower, &["powershell", "pwsh"]) {

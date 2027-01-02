@@ -8,14 +8,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 use std::fs;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const MAX_DOWNLOAD_BYTES: u64 = 250 * 1024 * 1024;
-const MAX_EXTRACT_FILE_BYTES: u64 = 25 * 1024 * 1024;
-const MAX_EXTRACT_FILES: usize = 50_000;
-const MAX_EXTRACT_TOTAL_BYTES: u64 = 500 * 1024 * 1024;
 const MAX_VARIANTS_PER_ID: usize = 3;
 
 #[derive(Parser)]
@@ -229,91 +225,6 @@ fn cache_root(cache: &Path, source_id: &str, commit: &str) -> PathBuf {
     cache.join(source_id).join(commit)
 }
 
-fn download_tarball(repo: &str, commit: &str, dest: &Path) -> Result<u64> {
-    let url = format!("https://codeload.github.com/{repo}/tar.gz/{commit}");
-    let agent = ureq::AgentBuilder::new()
-        .timeout_read(std::time::Duration::from_secs(120))
-        .timeout_connect(std::time::Duration::from_secs(30))
-        .build();
-    let resp = agent
-        .get(&url)
-        .set("User-Agent", "ocsm-indexer/0.1")
-        .call()
-        .with_context(|| format!("скачивание {url}"))?;
-    let mut reader = resp.into_reader().take(MAX_DOWNLOAD_BYTES + 1);
-    let mut file = fs::File::create(dest)?;
-    let n = std::io::copy(&mut reader, &mut file)?;
-    if n > MAX_DOWNLOAD_BYTES {
-        let _ = fs::remove_file(dest);
-        bail!(
-            "архив {repo}@{commit} больше {} МБ",
-            MAX_DOWNLOAD_BYTES / 1024 / 1024
-        );
-    }
-    Ok(n)
-}
-
-fn extract_tar_gz(archive: &Path, dest: &Path) -> Result<usize> {
-    let file = fs::File::open(archive)?;
-    let decoder = flate2::read::GzDecoder::new(file);
-    let mut tar = tar::Archive::new(decoder);
-    fs::create_dir_all(dest)?;
-    let mut count = 0usize;
-    let mut total_bytes: u64 = 0;
-    for entry in tar.entries()? {
-        let mut entry = match entry {
-            Ok(e) => e,
-            Err(e) => {
-                eprintln!("  предупреждение: пропуск повреждённой записи tar: {e}");
-                continue;
-            }
-        };
-        let path = entry.path()?.into_owned();
-        let mut comps = path.components();
-        // Strip the top-level "<repo>-<sha>" directory.
-        if comps.next().is_none() {
-            continue;
-        }
-        let rest: PathBuf = comps.collect();
-        if rest.as_os_str().is_empty() {
-            continue;
-        }
-        let rel = match ocsm_core::util::normalize_rel_string(&rest.to_string_lossy()) {
-            Ok(r) => r,
-            Err(_) => continue,
-        };
-        let out = ocsm_core::util::safe_join(dest, &rel).map_err(|e| anyhow!(e))?;
-        let etype = entry.header().entry_type();
-        if etype.is_dir() {
-            fs::create_dir_all(&out)?;
-            continue;
-        }
-        if !etype.is_file() {
-            // Never unpack symlinks, hardlinks, devices or FIFOs from untrusted archives.
-            continue;
-        }
-        if entry.size() > MAX_EXTRACT_FILE_BYTES {
-            continue;
-        }
-        if count >= MAX_EXTRACT_FILES {
-            bail!("архив содержит больше {MAX_EXTRACT_FILES} файлов");
-        }
-        total_bytes = total_bytes.saturating_add(entry.size());
-        if total_bytes > MAX_EXTRACT_TOTAL_BYTES {
-            bail!(
-                "распакованный архив больше {} МБ",
-                MAX_EXTRACT_TOTAL_BYTES / 1024 / 1024
-            );
-        }
-        if let Some(parent) = out.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        entry.unpack(&out)?;
-        count += 1;
-    }
-    Ok(count)
-}
-
 fn ensure_snapshot(source: &SourceConfig, cache: &Path, skip_fetch: bool) -> Result<(String, PathBuf)> {
     let commit = resolve_commit(&source.repo, &source.git_ref)?;
     let root = cache_root(cache, &source.id, &commit);
@@ -335,59 +246,18 @@ fn ensure_snapshot(source: &SourceConfig, cache: &Path, skip_fetch: bool) -> Res
     fs::create_dir_all(&root)?;
     let tar_path = cache.join(&source.id).join(format!("{commit}.tar.gz"));
     println!("  скачивание {}@{}...", source.repo, &commit[..12]);
-    let bytes = download_tarball(&source.repo, &commit, &tar_path)?;
-    let files = extract_tar_gz(&tar_path, &root)?;
+    let agent = ureq::AgentBuilder::new()
+        .timeout_read(std::time::Duration::from_secs(120))
+        .timeout_connect(std::time::Duration::from_secs(30))
+        .build();
+    let bytes = ocsm_indexer::download_tarball(&agent, &source.repo, &commit, &tar_path)
+        .with_context(|| format!("скачивание {}@{}", source.repo, commit))?;
+    let files = ocsm_indexer::extract_tar_gz(&tar_path, &root)
+        .with_context(|| format!("распаковка {}@{}", source.repo, commit))?;
     let _ = fs::remove_file(&tar_path);
     fs::write(&marker, format!("{commit}\n{bytes}\n{files}\n"))?;
     println!("  распаковано файлов: {files}");
     Ok((commit, root))
-}
-
-fn detect_license(root: &Path) -> String {
-    let candidates = [
-        "LICENSE",
-        "LICENSE.md",
-        "LICENSE.txt",
-        "COPYING",
-        "COPYING.md",
-        "LICENSE-APACHE",
-        "LICENSE-MIT",
-    ];
-    for name in candidates {
-        let p = root.join(name);
-        if let Ok(raw) = fs::read_to_string(p) {
-            let head = raw.chars().take(4000).collect::<String>().to_ascii_lowercase();
-            if head.contains("apache license") || head.contains("apache-2.0") {
-                return "Apache-2.0".into();
-            }
-            if head.contains("gnu general public license") && head.contains("version 3") {
-                return "GPL-3.0".into();
-            }
-            if head.contains("gnu general public license") && head.contains("version 2") {
-                return "GPL-2.0".into();
-            }
-            if head.contains("mozilla public license") {
-                return "MPL-2.0".into();
-            }
-            if head.contains("mit license") || (head.contains("permission is hereby granted, free of charge") && head.contains("the software is provided \"as is\"")) {
-                return "MIT".into();
-            }
-            if head.contains("redistribution and use in source and binary forms") {
-                if head.contains("neither the name") {
-                    return "BSD-3-Clause".into();
-                }
-                return "BSD-2-Clause".into();
-            }
-            if head.contains("creative commons") {
-                return "CC".into();
-            }
-            if head.contains("unlicense") {
-                return "Unlicense".into();
-            }
-            return "custom".into();
-        }
-    }
-    "unknown".into()
 }
 
 fn category_rank(id: &str) -> usize {
@@ -426,6 +296,28 @@ fn build_catalog(
         }
     }
     let max_sources = enabled.len();
+    let previous_stars: BTreeMap<String, u32> = fs::read_to_string(out_dir.join("catalog.json"))
+        .ok()
+        .and_then(|raw| serde_json::from_str::<Catalog>(&raw).ok())
+        .map(|cat| {
+            let mut map: BTreeMap<String, u32> = cat
+                .sources
+                .iter()
+                .filter_map(|s| s.stars.map(|n| (s.repo.clone(), n)))
+                .collect();
+            for s in &cat.skills {
+                if let Some(n) = s.source.stars {
+                    map.entry(s.source.repo.clone()).or_insert(n);
+                }
+            }
+            map
+        })
+        .unwrap_or_default();
+    let stars_agent = ureq::AgentBuilder::new()
+        .timeout_read(std::time::Duration::from_secs(15))
+        .timeout_connect(std::time::Duration::from_secs(8))
+        .build();
+    let skip_stars = std::env::var("OCSM_SKIP_STARS").map(|v| v == "1").unwrap_or(false);
 
     let mut all_entries = Vec::new();
     let mut catalog_sources: Vec<CatalogSource> = Vec::new();
@@ -436,18 +328,24 @@ fn build_catalog(
 
     for (idx, source) in &enabled {
         println!("[{}] {} ({})", idx + 1, source.id, source.repo);
-        let (commit, root) = match ensure_snapshot(source, cache, skip_fetch) {
-            Ok(v) => v,
-            Err(e) => {
-                eprintln!("  ОШИБКА источника {}: {e:#}", source.id);
-                continue;
-            }
-        };
+        // A failed source must fail the build: a signed catalog silently missing
+        // skills would look valid to every installed app.
+        let (commit, root) = ensure_snapshot(source, cache, skip_fetch)
+            .with_context(|| format!("не удалось получить источник {}", source.id))?;
         let license = source
             .license
             .clone()
             .filter(|l| !l.trim().is_empty())
-            .unwrap_or_else(|| detect_license(&root));
+            .unwrap_or_else(|| ocsm_indexer::detect_license(&root));
+        let stars = if skip_stars {
+            None
+        } else {
+            ocsm_indexer::fetch_repo_stars(&stars_agent, &source.repo)
+        }
+        .or_else(|| previous_stars.get(&source.repo).copied());
+        if stars.is_none() {
+            eprintln!("  предупреждение: не удалось получить число звёзд для {}", source.repo);
+        }
         let opts = DiscoveryOptions {
             source_id: source.id.clone(),
             repo: source.repo.clone(),
@@ -458,6 +356,7 @@ fn build_catalog(
             default_category: source.default_category.clone(),
             tags: source.tags.clone(),
             license: if license == "unknown" { None } else { Some(license.clone()) },
+            stars,
         };
         let outcome = discover_skills(&root, &opts);
         let mut kept = 0usize;
@@ -531,6 +430,7 @@ fn build_catalog(
             trust: source.trust,
             url: format!("https://github.com/{}", source.repo),
             skill_count: kept,
+            stars,
         });
     }
 

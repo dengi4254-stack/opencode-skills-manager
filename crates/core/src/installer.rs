@@ -1,6 +1,9 @@
 use crate::model::{FileEntry, ScanStatus, Severity, SkillEntry, SourceRef, TrustLevel};
 use crate::scanner::scan_skill_dir;
-use crate::util::{is_valid_skill_id, normalize_rel_string, safe_join, sha256_file, sha256_hex};
+use crate::util::{
+    atomic_write, is_valid_skill_id, move_path, normalize_rel_string, safe_join, sha256_file,
+    sha256_hex,
+};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
@@ -119,21 +122,8 @@ pub fn load_state(path: &Path) -> Result<InstallState, InstallError> {
 }
 
 pub fn save_state(path: &Path, state: &InstallState) -> Result<(), InstallError> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
-    }
     let data = serde_json::to_vec_pretty(state).map_err(|e| InstallError::State(e.to_string()))?;
-    let tmp = path.with_extension(format!(
-        "tmp-{}-{}",
-        std::process::id(),
-        unix_nanos()
-    ));
-    fs::write(&tmp, data)?;
-    if path.exists() {
-        // Windows rename does not replace existing files reliably.
-        fs::remove_file(path)?;
-    }
-    fs::rename(&tmp, path)?;
+    atomic_write(path, &data)?;
     Ok(())
 }
 
@@ -248,13 +238,18 @@ pub fn check_installed_modifications(
     report
 }
 
-/// Check candidate skill directories for existing skills with the same ID.
+/// Check candidate skill locations for existing skills with the same ID.
+/// OpenCode V2 accepts both `<root>/<id>/SKILL.md` and a flat `<root>/<id>.md`.
 pub fn find_conflicts(id: &str, roots: &[PathBuf]) -> Vec<PathBuf> {
     let mut out = Vec::new();
     for root in roots {
-        let p = root.join(id);
-        if p.exists() {
-            out.push(p);
+        let dir = root.join(id);
+        if dir.exists() {
+            out.push(dir);
+        }
+        let flat = root.join(format!("{id}.md"));
+        if flat.exists() {
+            out.push(flat);
         }
     }
     out
@@ -268,7 +263,7 @@ fn backup_existing(target: &Path, backup_dir: &Path, id: &str) -> Result<PathBuf
         dest = backup_dir.join(format!("{id}-{}-{n}", unix_nanos()));
         n += 1;
     }
-    fs::rename(target, &dest).map_err(|e| {
+    move_path(target, &dest).map_err(|e| {
         InstallError::Io(format!(
             "не удалось переместить существующий навык в резервную копию {}: {e}",
             dest.display()
@@ -412,10 +407,10 @@ pub fn install_skill(
         }
     }
 
-    if let Err(e) = fs::rename(&staging, &target) {
+    if let Err(e) = move_path(&staging, &target) {
         cleanup(&staging);
         if let Some(b) = &backup_path {
-            let _ = fs::rename(b, &target);
+            let _ = move_path(b, &target);
         }
         return Err(InstallError::Io(format!(
             "не удалось заменить каталог навыка: {e}"
@@ -441,10 +436,10 @@ pub fn install_skill(
     state.installs.insert(key.clone(), installed.clone());
     if let Err(e) = save_state(state_path, &state) {
         // Roll back the file operation.
-        let _ = fs::rename(&target, &staging);
+        let _ = move_path(&target, &staging);
         cleanup(&staging);
         if let Some(b) = &backup_path {
-            let _ = fs::rename(b, &target);
+            let _ = move_path(b, &target);
         }
         return Err(e);
     }
@@ -574,6 +569,7 @@ mod tests {
                 license: "MIT".into(),
                 trust: TrustLevel::Verified,
                 url: "https://github.com/owner/repo".into(),
+                stars: None,
             },
             files,
             manifest_hash: hash,
@@ -670,5 +666,17 @@ mod tests {
         install_skill(&entry, &bundle_root.join("bundle"), &target_root, &state_path, &opts(t.path())).unwrap();
         uninstall_skill(&target_root, "demo-skill", &state_path, false, &t.path().join("backups")).unwrap();
         assert!(other.join("SKILL.md").exists());
+    }
+
+    #[test]
+    fn find_conflicts_detects_directories_and_flat_markdown() {
+        let t = tempdir().unwrap();
+        let root = t.path();
+        fs::create_dir_all(root.join("dir-skill")).unwrap();
+        fs::write(root.join("flat-skill.md"), "---\nname: Flat\ndescription: Flat\n---\nbody").unwrap();
+        let conflicts = find_conflicts("flat-skill", &[root.to_path_buf()]);
+        assert_eq!(conflicts, vec![root.join("flat-skill.md")]);
+        let conflicts = find_conflicts("dir-skill", &[root.to_path_buf()]);
+        assert_eq!(conflicts, vec![root.join("dir-skill")]);
     }
 }

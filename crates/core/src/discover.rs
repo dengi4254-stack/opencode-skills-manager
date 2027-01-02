@@ -54,6 +54,7 @@ pub struct DiscoveryOptions {
     pub default_category: Option<String>,
     pub tags: Vec<String>,
     pub license: Option<String>,
+    pub stars: Option<u32>,
 }
 
 #[derive(Clone, Debug)]
@@ -361,6 +362,7 @@ fn build_entry(
             license: license.clone(),
             trust: options.trust,
             url,
+            stars: options.stars,
         },
         files,
         manifest_hash,
@@ -573,6 +575,7 @@ mod tests {
             default_category: None,
             tags: vec!["test".into()],
             license: Some("MIT".into()),
+            stars: None,
         }
     }
 

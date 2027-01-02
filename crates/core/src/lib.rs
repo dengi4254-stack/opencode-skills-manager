@@ -22,4 +22,7 @@ pub use model::{
     ScanStatus, Severity, SkillEntry, SourceRef, TrustLevel,
 };
 pub use scanner::{scan_skill_dir, ScanSummary};
-pub use util::{is_valid_skill_id, safe_join, sanitize_id, sha256_hex};
+pub use util::{
+    atomic_write, atomic_write_string, copy_tree, is_valid_skill_id, move_path, safe_join,
+    sanitize_id, sha256_hex,
+};

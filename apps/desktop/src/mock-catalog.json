@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "version": "2027.01.01.1",
- "generated_at": "2027-01-01T13:50:34Z",
+ "version": "2027.01.02.1",
+ "generated_at": "2027-01-02T10:53:40Z",
  "min_app_version": "0.1.0",
  "stats": {
   "entries": 1845,
@@ -22,7 +22,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/jshsakura/awesome-opencode-skills",
-   "skill_count": 180
+   "skill_count": 180,
+   "stars": 36
   },
   {
    "id": "waybarrios-power-pack",
@@ -31,7 +32,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/waybarrios/opencode-power-pack",
-   "skill_count": 51
+   "skill_count": 51,
+   "stars": 568
   },
   {
    "id": "omagents",
@@ -40,7 +42,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/omagents/omagents",
-   "skill_count": 15
+   "skill_count": 15,
+   "stars": 330
   },
   {
    "id": "composio-opencode",
@@ -49,7 +52,8 @@
    "license": "unknown",
    "trust": "scanned",
    "url": "https://github.com/composio-community/opencode-skills",
-   "skill_count": 26
+   "skill_count": 26,
+   "stars": 23
   },
   {
    "id": "open-hax-opencode",
@@ -58,7 +62,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/open-hax/opencode-skills",
-   "skill_count": 74
+   "skill_count": 74,
+   "stars": 7
   },
   {
    "id": "weisser-awesome-opencode",
@@ -67,7 +72,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/weisser-dev/awesome-opencode",
-   "skill_count": 48
+   "skill_count": 48,
+   "stars": 61
   },
   {
    "id": "gentleman-skills",
@@ -76,7 +82,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills",
-   "skill_count": 24
+   "skill_count": 24,
+   "stars": 685
   },
   {
    "id": "jamait-awesome-opencode",
@@ -85,7 +92,8 @@
    "license": "unknown",
    "trust": "scanned",
    "url": "https://github.com/jamait/awesome-opencode-skills",
-   "skill_count": 41
+   "skill_count": 41,
+   "stars": 5
   },
   {
    "id": "kswisse-opencode-skill-pack",
@@ -94,7 +102,8 @@
    "license": "MIT",
    "trust": "community",
    "url": "https://github.com/kswisse/opencode-skill-pack",
-   "skill_count": 157
+   "skill_count": 157,
+   "stars": 4
   },
   {
    "id": "obra-superpowers",
@@ -103,7 +112,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/obra/superpowers",
-   "skill_count": 15
+   "skill_count": 15,
+   "stars": 347160
   },
   {
    "id": "addyosmani-agent-skills",
@@ -112,7 +122,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/addyosmani/agent-skills",
-   "skill_count": 26
+   "skill_count": 26,
+   "stars": 127985
   },
   {
    "id": "anthropics-skills",
@@ -121,7 +132,8 @@
    "license": "unknown",
    "trust": "scanned",
    "url": "https://github.com/anthropics/skills",
-   "skill_count": 16
+   "skill_count": 16,
+   "stars": 214402
   },
   {
    "id": "anthropics-knowledge-work",
@@ -130,16 +142,18 @@
    "license": "Apache-2.0",
    "trust": "verified",
    "url": "https://github.com/anthropics/knowledge-work-plugins",
-   "skill_count": 235
+   "skill_count": 235,
+   "stars": 38862
   },
   {
    "id": "every-compound-engineering",
    "repo": "EveryInc/compound-engineering-plugin",
-   "commit": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
+   "commit": "11dc80f7fcdab434fd32267c1f7b0ecfc5102f80",
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/EveryInc/compound-engineering-plugin",
-   "skill_count": 34
+   "skill_count": 34,
+   "stars": 26613
   },
   {
    "id": "vercel-agent-skills",
@@ -148,7 +162,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/vercel-labs/agent-skills",
-   "skill_count": 9
+   "skill_count": 9,
+   "stars": 36648
   },
   {
    "id": "cloudflare-security-audit",
@@ -157,7 +172,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/cloudflare/security-audit-skill",
-   "skill_count": 1
+   "skill_count": 1,
+   "stars": 91757
   },
   {
    "id": "wshobson-agents",
@@ -166,7 +182,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/wshobson/agents",
-   "skill_count": 186
+   "skill_count": 186,
+   "stars": 44357
   },
   {
    "id": "minhnv-business-skills",
@@ -175,7 +192,8 @@
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/minhnv0807/ai-business-skills",
-   "skill_count": 143
+   "skill_count": 143,
+   "stars": 780
   },
   {
    "id": "phuryn-pm-skills",
@@ -184,7 +202,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/phuryn/pm-skills",
-   "skill_count": 71
+   "skill_count": 71,
+   "stars": 29175
   },
   {
    "id": "last30days",
@@ -193,25 +212,28 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/mvanhorn/last30days-skill",
-   "skill_count": 1
+   "skill_count": 1,
+   "stars": 89423
   },
   {
    "id": "planning-with-files",
    "repo": "OthmanAdi/planning-with-files",
-   "commit": "9aad6a45c050258d7d90aee304f18338f073f45a",
+   "commit": "178e099a3c2116f28d5cfd48d4eb76c6a612634f",
    "license": "MIT",
    "trust": "scanned",
    "url": "https://github.com/OthmanAdi/planning-with-files",
-   "skill_count": 7
+   "skill_count": 7,
+   "stars": 28923
   },
   {
    "id": "ui-ux-pro-max",
    "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+   "commit": "4904191fb2b6a56c90d6b8cd10c50462a578dd29",
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-   "skill_count": 6
+   "skill_count": 6,
+   "stars": 178247
   },
   {
    "id": "opencode-1c-rules-skills",
@@ -220,7 +242,8 @@
    "license": "MIT",
    "trust": "verified",
    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills",
-   "skill_count": 121
+   "skill_count": 121,
+   "stars": 3
   }
  ],
  "skills": [
@@ -249,7 +272,8 @@
     "path": "skills/accessibility-engineering",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering"
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/accessibility-engineering",
+    "stars": 127985
    },
    "files": [
     {
@@ -357,197 +381,73 @@
    "source": {
     "source_id": "every-compound-engineering",
     "repo": "EveryInc/compound-engineering-plugin",
-    "commit": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
+    "commit": "11dc80f7fcdab434fd32267c1f7b0ecfc5102f80",
     "path": "skills/ce-code-review",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/EveryInc/compound-engineering-plugin/tree/8a3dd33352e844d03bb2059e27fa23cf552313f6/skills/ce-code-review"
+    "url": "https://github.com/EveryInc/compound-engineering-plugin/tree/11dc80f7fcdab434fd32267c1f7b0ecfc5102f80/skills/ce-code-review",
+    "stars": 26613
    },
    "files": [
     {
      "path": "SKILL.md",
-     "size": 7908,
-     "sha256": "8127ea5d9370db4971c5b0c0c120eb365f56c1bf3ecc316341aba01e7ef25037"
+     "size": 6063,
+     "sha256": "e8823093a1a3dc344fb3b1ed064d2ac04c640e2f2302f277b2c86398ce2c88f3"
     },
     {
-     "path": "references/action-class-rubric.md",
-     "size": 7237,
-     "sha256": "e2ad2fb1c40d1fa6202f92c8abbaf9f7923a261d44d62f1a324695a589d5c70f"
+     "path": "references/apply-local.md",
+     "size": 1758,
+     "sha256": "d0728ff3b122e9d27160bc4e83af89016575b254b886e910aee613b4d7c3bb9d"
     },
     {
      "path": "references/cross-model-recovery.md",
-     "size": 12080,
-     "sha256": "8f4a92038f56858ac96f873990549f318f48f5429cf4cd14d1702771652fa3d8"
+     "size": 6432,
+     "sha256": "ae15ff1592631bd9cf8885cc3c9d566699c78664094ba48cf25807bad5e05e9f"
     },
     {
      "path": "references/cross-model-review.md",
-     "size": 32992,
-     "sha256": "7c8a59b0568a7de03ee0ea6a45eeba48b6c1b3b98a74cd9eb73832bc0936abe0"
-    },
-    {
-     "path": "references/depth-paths.md",
-     "size": 9409,
-     "sha256": "1af268f603ec0b02c52ab9afd21c15ed71b5f96a7d88ca535358a57fad8d4b1d"
-    },
-    {
-     "path": "references/diff-scope.md",
-     "size": 6003,
-     "sha256": "ddc4428f616be72aac2e9401b8cc50576fe75451b84d03c03e9d1e37dc9bd02a"
-    },
-    {
-     "path": "references/dispatch-reviewers.md",
-     "size": 30888,
-     "sha256": "a193458d83c53364b475a0fdef781834c0dc4ac4aefa5f98e76000927b5e40fa"
+     "size": 11306,
+     "sha256": "b80fec76aa7c75b63fea8f3c5c44adc52e76c54fef9df8bdff6bf4f6d32eb4ba"
     },
     {
      "path": "references/findings-schema.json",
-     "size": 8205,
-     "sha256": "09a6903ee795ea916def87368be64a054fd5503b3784aecb4d58ee10b5970278"
+     "size": 3947,
+     "sha256": "7612d6c1feafd3720c5c3aedb6011f93399cc0e48cd27c1480dfce90bee45331"
     },
     {
-     "path": "references/finish-input.md",
-     "size": 21502,
-     "sha256": "5dcbf550931d6232452634594271a43029639a0e6e409f9b20f9664c76aa972e"
-    },
-    {
-     "path": "references/finish-merge.md",
-     "size": 18100,
-     "sha256": "88cc01d6195e89b405fbcd7595d1199fe0e01230d1667a84e04922df210d93c8"
-    },
-    {
-     "path": "references/finish-report.md",
-     "size": 28325,
-     "sha256": "c377fa146e35ba63f4e7bb5c5e154354ba581acc7a0216727e5f09bfe5e31abb"
-    },
-    {
-     "path": "references/intent-and-plan.md",
-     "size": 8709,
-     "sha256": "bc0bd2513567af44d3bde22133233ff60344673150925df3ca8d9f7a8b8eeed5"
-    },
-    {
-     "path": "references/modes-and-output.md",
-     "size": 17996,
-     "sha256": "8b61658dfc0c68e074d734899f8057e11f67ed96856c11ca16080f95803642f3"
-    },
-    {
-     "path": "references/persona-catalog.md",
-     "size": 7998,
-     "sha256": "3c09a6efdf9840e836137159b80db1b1199a0aae2dfde21f4048ae4d1ea17f94"
+     "path": "references/finish.md",
+     "size": 8982,
+     "sha256": "8b9ea464f957a7f5c2f7bf5c513d45071ea6f0657434f691a5dc18e922fe6186"
     },
     {
      "path": "references/personas/adversarial-reviewer.md",
-     "size": 11071,
-     "sha256": "233a9489fc251849a0e208f2ed5454bbf80d49568aa92a787b3713070a844d83"
+     "size": 2867,
+     "sha256": "e7e5393f919362c18441a154850c6a9c725b3f1bf2d7f521faa8df1e6cf91e19"
     },
     {
-     "path": "references/personas/agent-native-reviewer.md",
-     "size": 3248,
-     "sha256": "13a0b4e982270d15117f8ecf69fe1a7fe680b1224202cd9e012e09fec6103852"
+     "path": "references/readers.md",
+     "size": 5309,
+     "sha256": "73523a57b97d3e7e22b5f4e90cd963046512f2eabf5c2a20b74e0a4cea2b4e27"
     },
     {
-     "path": "references/personas/api-contract-reviewer.md",
-     "size": 4302,
-     "sha256": "1fbae87e8823c1205b6e70b1c8fc872319b553d3024022b1043f8b906146a40b"
-    },
-    {
-     "path": "references/personas/correctness-reviewer.md",
-     "size": 8279,
-     "sha256": "8e1470c20715aa0c97285fca41b4f3ba5cc638c90c2a0bec33ef6f75e07a32d1"
-    },
-    {
-     "path": "references/personas/data-migration-reviewer.md",
-     "size": 5187,
-     "sha256": "15ea857bc64c287a16b1b07c074a3bef5d69a19c667b40efba30cfb0268950bd"
-    },
-    {
-     "path": "references/personas/deployment-verification-agent.md",
-     "size": 5052,
-     "sha256": "cae04a513e0bb5314865722e03a4fe2308170ac08c969bfe7b2056ec3f4645c1"
-    },
-    {
-     "path": "references/personas/frontend-races-reviewer.md",
-     "size": 3517,
-     "sha256": "5cd645d6317001080f83939898f94dfaa330fd3930baa41df884367ef56f583e"
-    },
-    {
-     "path": "references/personas/learnings-researcher.md",
-     "size": 19913,
-     "sha256": "88c0aba1267bd0d44175f746af60858dc8e2e4f023f7758ce1300c9e48230a93"
-    },
-    {
-     "path": "references/personas/maintainability-reviewer.md",
-     "size": 8795,
-     "sha256": "7fe256bf4f590b21f0f7bb7d87103960f5bc2c0bfa3710e75da662050c1bc386"
-    },
-    {
-     "path": "references/personas/performance-reviewer.md",
-     "size": 3554,
-     "sha256": "014136a7c3f58494752396e7716a20d75adf8fdea47fa015a43bbbcd17909125"
-    },
-    {
-     "path": "references/personas/previous-comments-reviewer.md",
-     "size": 3540,
-     "sha256": "b5e81fbac13448c0960b6b58da268f19fdcaa8b111d3a2b269009f08e24a967d"
-    },
-    {
-     "path": "references/personas/project-standards-reviewer.md",
-     "size": 8031,
-     "sha256": "9039a20d72540bce589a3a1a4c7d2b44943f6ef5435bd58efcfb52221f3cf848"
-    },
-    {
-     "path": "references/personas/reliability-reviewer.md",
-     "size": 5091,
-     "sha256": "74fe5360cba40c52e5c9bf104a1f6ed4ef985ff573ea5ab2d472d289fb333e47"
-    },
-    {
-     "path": "references/personas/security-reviewer.md",
-     "size": 5436,
-     "sha256": "564b1a1b44bc3f1a36c131ddcf09be8e45aea16844ddfd3e6af09914387a0c72"
-    },
-    {
-     "path": "references/personas/testing-reviewer.md",
-     "size": 7119,
-     "sha256": "45cf3e3ba5c93c4ac18f67c17b825ea6cbf30ea41b3ccc442ed46ae3702d8a38"
-    },
-    {
-     "path": "references/review-output-template.md",
-     "size": 14002,
-     "sha256": "13d9381bd26373d1d5e99ba5950f6f8b11dd20adb2d8cf03916167248dfdebd1"
+     "path": "references/reviewing.md",
+     "size": 9238,
+     "sha256": "afa196b5ce249855c333819f2ba6460dda9b8fed5a8fcc7c6f2634f9544656e3"
     },
     {
      "path": "references/scope.md",
-     "size": 21268,
-     "sha256": "7ca2efa52a97ee4bcb57a4fef2e1bb04c57286a538c527afccdc2e497223a228"
-    },
-    {
-     "path": "references/select-and-route.md",
-     "size": 14344,
-     "sha256": "b1b17b62ff98a790f5d2473fcfdc63b26eb1af54caf8d6ca659e5e68911994a9"
+     "size": 7613,
+     "sha256": "765b7c02e593d02802296bbf38588b057d00226b62b66a43e6ea3f9986a7bb79"
     },
     {
      "path": "references/subagent-model.md",
-     "size": 3392,
-     "sha256": "4f6757d6b6735a2ef31e3006563f11d48b5454a867fc9ecde8efcb4d32e3881b"
-    },
-    {
-     "path": "references/subagent-template.md",
-     "size": 26367,
-     "sha256": "826265e4dedb837c7e6c8e414ca3cd7b97e86ea54b1f83e3e7ed865d35900a5b"
-    },
-    {
-     "path": "references/validator-batch-template.md",
-     "size": 7340,
-     "sha256": "8e291e5eacfb96f9dc6f661796a9d1b3aff1827571d71c3e70f0ae6bf0363e8a"
+     "size": 2727,
+     "sha256": "0e199f418d390749b1f913779d633f4dbc18668b2fefdaddc714a91083fad623"
     },
     {
      "path": "scripts/cross-model-adversarial-review.sh",
      "size": 78596,
      "sha256": "6b5ae6ef2316794a7582945e2c8163804bad6dabfa9343b9d6749bdd6fa5ff88"
-    },
-    {
-     "path": "scripts/findings-mechanics.py",
-     "size": 10013,
-     "sha256": "9b06561d056241bb4abfe56cf60f6d7a4ebc50ab634ea1aaf924ff2039181894"
     },
     {
      "path": "scripts/packs-resolve.py",
@@ -563,14 +463,9 @@
      "path": "scripts/review-scope.py",
      "size": 15685,
      "sha256": "7b05a443e435ee75f15b45adbbfa33b9c411200fa328a6e2eb748c7a18d90dac"
-    },
-    {
-     "path": "scripts/run-log.py",
-     "size": 10251,
-     "sha256": "8bf03cb4e3d78848034c92f259533dd2af724ab5bbd31f688a259f1d0e6f8e92"
     }
    ],
-   "manifest_hash": "79417126c89e85c7baca7898ebebae180220ca9dd4749d3c15c736f1dc823b38",
+   "manifest_hash": "0adedd0d9235e67da322b80bcc322fd86c2fbccc5d43dc5bafe5eca8f3e06699",
    "scan": {
     "status": "warn",
     "findings": [
@@ -580,20 +475,6 @@
       "message": "Внешняя ссылка",
       "file": "references/findings-schema.json",
       "line": 2
-     },
-     {
-      "severity": "warning",
-      "code": "CONCEAL_FROM_USER",
-      "message": "Фраза о сокрытии информации от пользователя (проверьте контекст)",
-      "file": "references/finish-report.md",
-      "line": 52
-     },
-     {
-      "severity": "warning",
-      "code": "NETWORK_CALL",
-      "message": "Сетевые вызовы в коде навыка",
-      "file": "references/personas/reliability-reviewer.md",
-      "line": 23
      },
      {
       "severity": "warning",
@@ -633,7 +514,7 @@
      {
       "severity": "warning",
       "code": "SCRIPTS_PRESENT",
-      "message": "Навык содержит 6 файл(ов)-скриптов: scripts/cross-model-adversarial-review.sh, scripts/findings-mechanics.py, scripts/packs-resolve.py, scripts/peer-job-runner.py, scripts/review-scope.py, scripts/run-log.py. Проверьте их перед использованием."
+      "message": "Навык содержит 4 файл(ов)-скриптов: scripts/cross-model-adversarial-review.sh, scripts/packs-resolve.py, scripts/peer-job-runner.py, scripts/review-scope.py. Проверьте их перед использованием."
      }
     ]
    },
@@ -666,7 +547,7 @@
      "darwin"
     ]
    },
-   "total_size": 678161,
+   "total_size": 317939,
    "context_chars": 281,
    "license": "MIT"
   },
@@ -697,7 +578,8 @@
     "path": "skills/code-quality",
     "license": "MIT (modified; see UPSTREAMS.json)",
     "trust": "verified",
-    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/code-quality"
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/code-quality",
+    "stars": 568
    },
    "files": [
     {
@@ -755,7 +637,8 @@
     "path": "skills/code-review",
     "license": "Apache-2.0 (modified; see UPSTREAMS.json)",
     "trust": "verified",
-    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/code-review"
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/code-review",
+    "stars": 568
    },
    "files": [
     {
@@ -818,7 +701,8 @@
     "path": "skills/code-review-and-quality",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/code-review-and-quality"
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/code-review-and-quality",
+    "stars": 127985
    },
    "files": [
     {
@@ -967,7 +851,8 @@
     "path": "skills/frontend-ui-engineering",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/frontend-ui-engineering"
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/frontend-ui-engineering",
+    "stars": 127985
    },
    "files": [
     {
@@ -1048,7 +933,8 @@
     "path": "plugins/systems-programming/skills/rust-async-patterns",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/systems-programming/skills/rust-async-patterns"
+    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/systems-programming/skills/rust-async-patterns",
+    "stars": 44357
    },
    "files": [
     {
@@ -1118,7 +1004,8 @@
     "path": "skills/systematic-debugging",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/systematic-debugging"
+    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/systematic-debugging",
+    "stars": 347160
    },
    "files": [
     {
@@ -1235,7 +1122,8 @@
     "path": "skills/test-driven-development",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development"
+    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/test-driven-development",
+    "stars": 347160
    },
    "files": [
     {
@@ -1290,7 +1178,8 @@
     "path": "skills/verification-before-completion",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion"
+    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion",
+    "stars": 347160
    },
    "files": [
     {
@@ -1344,7 +1233,8 @@
     "path": "webapp-testing",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/webapp-testing"
+    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/webapp-testing",
+    "stars": 5
    },
    "files": [
     {
@@ -1467,7 +1357,8 @@
     "path": "skills/composition-patterns",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns"
+    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/composition-patterns",
+    "stars": 36648
    },
    "files": [
     {
@@ -1633,7 +1524,8 @@
     "path": "curated/nextjs-15",
     "license": "Apache-2.0",
     "trust": "scanned",
-    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/curated/nextjs-15"
+    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/curated/nextjs-15",
+    "stars": 685
    },
    "files": [
     {
@@ -1680,7 +1572,8 @@
     "path": "curated/react-19",
     "license": "Apache-2.0",
     "trust": "scanned",
-    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/curated/react-19"
+    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/curated/react-19",
+    "stars": 685
    },
    "files": [
     {
@@ -1730,7 +1623,8 @@
     "path": "skills/react-best-practices",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices"
+    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/react-best-practices",
+    "stars": 36648
    },
    "files": [
     {
@@ -2503,7 +2397,8 @@
     "path": "partner-built/zoom-plugin/skills/video-sdk/react-native",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/partner-built/zoom-plugin/skills/video-sdk/react-native"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/partner-built/zoom-plugin/skills/video-sdk/react-native",
+    "stars": 38862
    },
    "files": [
     {
@@ -2663,7 +2558,8 @@
     "path": "skills/rust-engineer",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/rust-engineer"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/rust-engineer",
+    "stars": 36
    },
    "files": [
     {
@@ -2713,7 +2609,8 @@
     "path": "skills/cloud-architect",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/cloud-architect"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/cloud-architect",
+    "stars": 36
    },
    "files": [
     {
@@ -2761,7 +2658,8 @@
     "path": "skills/docker-expert",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/docker-expert"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/docker-expert",
+    "stars": 36
    },
    "files": [
     {
@@ -2809,7 +2707,8 @@
     "path": "skills/kubernetes-specialist",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/kubernetes-specialist"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/kubernetes-specialist",
+    "stars": 36
    },
    "files": [
     {
@@ -2865,7 +2764,8 @@
     "path": "skills/security-audit",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/cloudflare/security-audit-skill/tree/ff8913ca900023b4b50b7d0db54fb9c321d7d29f/skills/security-audit"
+    "url": "https://github.com/cloudflare/security-audit-skill/tree/ff8913ca900023b4b50b7d0db54fb9c321d7d29f/skills/security-audit",
+    "stars": 91757
    },
    "files": [
     {
@@ -4392,7 +4292,8 @@
     "path": "skills/ai-engineer",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/ai-engineer"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/ai-engineer",
+    "stars": 36
    },
    "files": [
     {
@@ -4442,7 +4343,8 @@
     "path": "skills/data-engineer",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/data-engineer"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/data-engineer",
+    "stars": 36
    },
    "files": [
     {
@@ -4492,7 +4394,8 @@
     "path": "skills/llm-architect",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/llm-architect"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/llm-architect",
+    "stars": 36
    },
    "files": [
     {
@@ -4547,7 +4450,8 @@
     "path": "skills/brainstorming",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming"
+    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/brainstorming",
+    "stars": 347160
    },
    "files": [
     {
@@ -4715,11 +4619,12 @@
    "source": {
     "source_id": "every-compound-engineering",
     "repo": "EveryInc/compound-engineering-plugin",
-    "commit": "8a3dd33352e844d03bb2059e27fa23cf552313f6",
+    "commit": "11dc80f7fcdab434fd32267c1f7b0ecfc5102f80",
     "path": "skills/ce-plan",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/EveryInc/compound-engineering-plugin/tree/8a3dd33352e844d03bb2059e27fa23cf552313f6/skills/ce-plan"
+    "url": "https://github.com/EveryInc/compound-engineering-plugin/tree/11dc80f7fcdab434fd32267c1f7b0ecfc5102f80/skills/ce-plan",
+    "stars": 26613
    },
    "files": [
     {
@@ -4809,8 +4714,8 @@
     },
     {
      "path": "references/deepening-workflow.md",
-     "size": 21078,
-     "sha256": "981fee7260a510671d5d47e93e9a1fd90b397cf0937612107f6619ed0e204e4b"
+     "size": 21246,
+     "sha256": "5e92ce76582eec27876e78e03451acb6cedb293ae54c3f67842c125c75c79e2c"
     },
     {
      "path": "references/final-review.md",
@@ -4844,8 +4749,8 @@
     },
     {
      "path": "references/plan-handoff.md",
-     "size": 23611,
-     "sha256": "6dd8b40e7e88ea45c2b4892c86fbaa31f3641e48dab168220c7881da6dcbacf5"
+     "size": 23317,
+     "sha256": "602eb4bb4214cc2ffcda89b4526e8c82803e7fe8857bb09bcaa872b2b87f2be3"
     },
     {
      "path": "references/plan-sections.md",
@@ -4864,8 +4769,8 @@
     },
     {
      "path": "references/research.md",
-     "size": 26760,
-     "sha256": "0d2423b8cf3749fec25990790ede1e803b08d145b62832e11120ebee83b0833c"
+     "size": 27413,
+     "sha256": "63d79e7d9dd435273de540d5165f6f1dbe43ee1122d8a0036ea6b871408d0c59"
     },
     {
      "path": "references/resume.md",
@@ -4908,7 +4813,7 @@
      "sha256": "4f55271a3cc6447d5b8249646e8ff865ea8b60505a94462fa6d85448c3b4fa3a"
     }
    ],
-   "manifest_hash": "f2aa41207d242edd0a4b00da526e3c6e929ebe7cf209c9c35bb08fd8fb179034",
+   "manifest_hash": "ee22d772aae64c2ecad1eedf9e0508672438e6a842934e17c7509b12f08cd0e1",
    "scan": {
     "status": "warn",
     "findings": [
@@ -4987,7 +4892,7 @@
      "darwin"
     ]
    },
-   "total_size": 580091,
+   "total_size": 580618,
    "context_chars": 243,
    "license": "MIT"
   },
@@ -5016,17 +4921,18 @@
    "source": {
     "source_id": "planning-with-files",
     "repo": "OthmanAdi/planning-with-files",
-    "commit": "9aad6a45c050258d7d90aee304f18338f073f45a",
+    "commit": "178e099a3c2116f28d5cfd48d4eb76c6a612634f",
     "path": "skills/planning-with-files",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/OthmanAdi/planning-with-files/tree/9aad6a45c050258d7d90aee304f18338f073f45a/skills/planning-with-files"
+    "url": "https://github.com/OthmanAdi/planning-with-files/tree/178e099a3c2116f28d5cfd48d4eb76c6a612634f/skills/planning-with-files",
+    "stars": 28923
    },
    "files": [
     {
      "path": "SKILL.md",
      "size": 15625,
-     "sha256": "bf832bbe6e98c1951a66fa3790e10629492ead68e463175e20c34bfe1c916371"
+     "sha256": "bdeedc44957d37388e9f2c1d2fc39aabe4862ffa4501b91d8e28179c51aa1efe"
     },
     {
      "path": "evals/planning-with-files.eval.yaml",
@@ -5140,8 +5046,8 @@
     },
     {
      "path": "scripts/session-catchup.py",
-     "size": 46884,
-     "sha256": "8612297b2a818f84e598adcaa4eaf6cc257a8bce2a9ba26cfe6860ee4647c837"
+     "size": 51114,
+     "sha256": "d343b35db75c8a66d80b8be5827294d328638814bb5676d901f1a1a597f2744e"
     },
     {
      "path": "scripts/set-active-plan.ps1",
@@ -5204,7 +5110,7 @@
      "sha256": "d72accd76c71951e44e9dcb6d16b8f4a0a2797f96aa3f0fdf153af54a5f93a8d"
     }
    ],
-   "manifest_hash": "f31cc3052e3d1c629a19e272b6e9057f239b7c94232a504e2ec2c7f7f5897cb1",
+   "manifest_hash": "c2911906979f354e2e2344c2a86d5f6736f44d1f31814614b4d4bf670df3d3ee",
    "scan": {
     "status": "warn",
     "findings": [
@@ -5286,7 +5192,7 @@
      "darwin"
     ]
    },
-   "total_size": 778483,
+   "total_size": 782713,
    "context_chars": 719,
    "license": "MIT"
   },
@@ -5313,7 +5219,8 @@
     "path": "skills/writing-plans",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans"
+    "url": "https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills/writing-plans",
+    "stars": 347160
    },
    "files": [
     {
@@ -5370,7 +5277,8 @@
     "path": "skills/docx",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/docx"
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/docx",
+    "stars": 214402
    },
    "files": [
     {
@@ -6780,7 +6688,8 @@
     "path": "document-skills/pdf",
     "license": "Proprietary. LICENSE.txt has complete terms",
     "trust": "scanned",
-    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/document-skills/pdf"
+    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/document-skills/pdf",
+    "stars": 5
    },
    "files": [
     {
@@ -6930,7 +6839,8 @@
     "path": "skills/powerpoint-generation",
     "license": "unknown",
     "trust": "scanned",
-    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/powerpoint-generation"
+    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/powerpoint-generation",
+    "stars": 23
    },
    "files": [
     {
@@ -6987,7 +6897,8 @@
     "path": "skills/pptx",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/pptx"
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/pptx",
+    "stars": 214402
    },
    "files": [
     {
@@ -8281,7 +8192,8 @@
     "path": "skills/xlsx",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/xlsx"
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/xlsx",
+    "stars": 214402
    },
    "files": [
     {
@@ -9547,7 +9459,8 @@
     "path": "canvas-design",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/canvas-design"
+    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/canvas-design",
+    "stars": 5
    },
    "files": [
     {
@@ -10360,11 +10273,12 @@
    "source": {
     "source_id": "ui-ux-pro-max",
     "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-    "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+    "commit": "4904191fb2b6a56c90d6b8cd10c50462a578dd29",
     "path": ".claude/skills/design",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6/.claude/skills/design"
+    "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/4904191fb2b6a56c90d6b8cd10c50462a578dd29/.claude/skills/design",
+    "stars": 178247
    },
    "files": [
     {
@@ -10509,8 +10423,8 @@
     },
     {
      "path": "scripts/cip/generate.py",
-     "size": 21132,
-     "sha256": "2160ec9cfd4ebcf1827ed45773a26d809aac7d6475b079b9a2804fd5c3784782"
+     "size": 21875,
+     "sha256": "ac67bd31a1040b9914377f0881e4806be28b425d6bc8fb3e11b653780d090347"
     },
     {
      "path": "scripts/cip/render-html.py",
@@ -10524,8 +10438,8 @@
     },
     {
      "path": "scripts/icon/generate.py",
-     "size": 19035,
-     "sha256": "d7838665ce203a33a0c694286921cefccdab9ea0f79b95f7345a08dc6050f013"
+     "size": 19630,
+     "sha256": "162f89f014cf20ae30b4e171ab6ce578ef73ea25a90f00f05d50010103153f3e"
     },
     {
      "path": "scripts/logo/core.py",
@@ -10554,8 +10468,8 @@
     },
     {
      "path": "scripts/tests/test_cip_generate.py",
-     "size": 4996,
-     "sha256": "a05ee545cb1459e10304de400c37d6413b997aed8d514e295eb8f3bc19039c5c"
+     "size": 6671,
+     "sha256": "d1484676d9b36ad91d3d44a8ab088a90cda8c5dd5bbfa82711d34850cc90c028"
     },
     {
      "path": "scripts/tests/test_cip_render_html.py",
@@ -10586,9 +10500,14 @@
      "path": "scripts/tests/test_icon_generate.py",
      "size": 7024,
      "sha256": "38827ffe793d4c89cb418d2e4af5f3ec66e0e67141c9355fce893c8c00f9faa6"
+    },
+    {
+     "path": "scripts/tests/test_icon_generate_batch.py",
+     "size": 2542,
+     "sha256": "c76d82398e1757f829da05c6777583dfabd5933c7747344b1ca718a51d26644e"
     }
    ],
-   "manifest_hash": "01ea8dc6b19c0ddef9d3cf1b9d52285b3632502e7642424928c4fd3a2d38eeec",
+   "manifest_hash": "d2954a84c96e795e1cf5ccfbce6ca07f615c98a0e817de0ab000b2b3e997af06",
    "scan": {
     "status": "warn",
     "findings": [
@@ -10805,7 +10724,7 @@
      {
       "severity": "warning",
       "code": "SCRIPTS_PRESENT",
-      "message": "Навык содержит 17 файл(ов)-скриптов: scripts/cip/core.py, scripts/cip/generate.py, scripts/cip/render-html.py, scripts/cip/search.py, scripts/icon/generate.py, scripts/logo/core.py …. Проверьте их перед использованием."
+      "message": "Навык содержит 18 файл(ов)-скриптов: scripts/cip/core.py, scripts/cip/generate.py, scripts/cip/render-html.py, scripts/cip/search.py, scripts/icon/generate.py, scripts/logo/core.py …. Проверьте их перед использованием."
      }
     ]
    },
@@ -10833,7 +10752,7 @@
      "darwin"
     ]
    },
-   "total_size": 325815,
+   "total_size": 331370,
    "context_chars": 652,
    "license": "MIT"
   },
@@ -10859,7 +10778,8 @@
     "path": "design/skills/design-system",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/design-system"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/design-system",
+    "stars": 38862
    },
    "files": [
     {
@@ -10914,7 +10834,8 @@
     "path": "skills/frontend-design",
     "license": "Apache-2.0 (modified; see UPSTREAMS.json)",
     "trust": "verified",
-    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/frontend-design"
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/frontend-design",
+    "stars": 568
    },
    "files": [
     {
@@ -10989,7 +10910,8 @@
     "path": "theme-factory",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/theme-factory"
+    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/theme-factory",
+    "stars": 5
    },
    "files": [
     {
@@ -11118,7 +11040,8 @@
     "path": "skills/web-design-guidelines",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines"
+    "url": "https://github.com/vercel-labs/agent-skills/tree/18e8440f8e9eebe072fe1617bf19af957e942a97/skills/web-design-guidelines",
+    "stars": 36648
    },
    "files": [
     {
@@ -11206,7 +11129,8 @@
     "path": "content-research-writer",
     "license": "unknown",
     "trust": "scanned",
-    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/content-research-writer"
+    "url": "https://github.com/jamait/awesome-opencode-skills/tree/2ca2efb7e78db5fd73c9db25d295c526b51ece81/content-research-writer",
+    "stars": 5
    },
    "files": [
     {
@@ -11282,7 +11206,8 @@
     "path": "packages/core/skills/deep-research",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/omagents/omagents/tree/7df1db109a1e8045a51e74a3b14b745cfdba5bca/packages/core/skills/deep-research"
+    "url": "https://github.com/omagents/omagents/tree/7df1db109a1e8045a51e74a3b14b745cfdba5bca/packages/core/skills/deep-research",
+    "stars": 330
    },
    "files": [
     {
@@ -11541,7 +11466,8 @@
     "path": "skills/last30days",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/mvanhorn/last30days-skill/tree/9b89f81a79a0669066d2fcb3345424435c377040/skills/last30days"
+    "url": "https://github.com/mvanhorn/last30days-skill/tree/9b89f81a79a0669066d2fcb3345424435c377040/skills/last30days",
+    "stars": 89423
    },
    "files": [
     {
@@ -14065,7 +13991,8 @@
     "path": "skills/market-researcher",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/market-researcher"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/market-researcher",
+    "stars": 36
    },
    "files": [
     {
@@ -14114,7 +14041,8 @@
     "path": "skills/research-analyst",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/research-analyst"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/research-analyst",
+    "stars": 36
    },
    "files": [
     {
@@ -14162,7 +14090,8 @@
     "path": "skills/product-manager",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/product-manager"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/product-manager",
+    "stars": 36
    },
    "files": [
     {
@@ -14216,7 +14145,8 @@
     "path": ".opencode/skills/github-integration",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/open-hax/opencode-skills/tree/d91bad1eda762044c6416d31f93bc7566b530043/.opencode/skills/github-integration"
+    "url": "https://github.com/open-hax/opencode-skills/tree/d91bad1eda762044c6416d31f93bc7566b530043/.opencode/skills/github-integration",
+    "stars": 7
    },
    "files": [
     {
@@ -14272,7 +14202,8 @@
     "path": "skills/1c-bsl-validate",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsl-validate"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsl-validate",
+    "stars": 3
    },
    "files": [
     {
@@ -14359,7 +14290,8 @@
     "path": "skills/1c-bsp-api",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsp-api"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-bsp-api",
+    "stars": 3
    },
    "files": [
     {
@@ -14441,7 +14373,8 @@
     "path": "skills/1c-cf-init",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-cf-init"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-cf-init",
+    "stars": 3
    },
    "files": [
     {
@@ -14555,7 +14488,8 @@
     "path": "skills/1c-code-review",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-code-review"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-code-review",
+    "stars": 3
    },
    "files": [
     {
@@ -15072,7 +15006,8 @@
     "path": "skills/1c-config-router",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-config-router"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-config-router",
+    "stars": 3
    },
    "files": [
     {
@@ -15125,7 +15060,8 @@
     "path": "skills/1c-form-compile",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-form-compile"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-form-compile",
+    "stars": 3
    },
    "files": [
     {
@@ -15247,7 +15183,8 @@
     "path": "skills/1c-meta-compile",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-meta-compile"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-meta-compile",
+    "stars": 3
    },
    "files": [
     {
@@ -15410,7 +15347,8 @@
     "path": "skills/1c-skd-compile",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-skd-compile"
+    "url": "https://github.com/IliasNizamutdinov/opencode_1c_rules_skills/tree/4eb31b47b3ab2278ecd0b2e0e489b96c57eec68d/skills/1c-skd-compile",
+    "stars": 3
    },
    "files": [
     {
@@ -15541,7 +15479,8 @@
     "path": "skills/ai-governance-auditor",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/ai-governance-auditor"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/ai-governance-auditor",
+    "stars": 36
    },
    "files": [
     {
@@ -15592,7 +15531,8 @@
     "path": ".opencode/skills/find-skills",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/open-hax/opencode-skills/tree/d91bad1eda762044c6416d31f93bc7566b530043/.opencode/skills/find-skills"
+    "url": "https://github.com/open-hax/opencode-skills/tree/d91bad1eda762044c6416d31f93bc7566b530043/.opencode/skills/find-skills",
+    "stars": 7
    },
    "files": [
     {
@@ -15671,7 +15611,8 @@
     "path": "skills/mcp-builder",
     "license": "Apache-2.0 (modified; see UPSTREAMS.json)",
     "trust": "verified",
-    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/mcp-builder"
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/mcp-builder",
+    "stars": 568
    },
    "files": [
     {
@@ -15722,7 +15663,8 @@
     "path": "skills/skill-creator",
     "license": "Apache-2.0 (modified; see UPSTREAMS.json)",
     "trust": "verified",
-    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/skill-creator"
+    "url": "https://github.com/waybarrios/opencode-power-pack/tree/c3328ad1633c1561026532f29b718a2380bc52ee/skills/skill-creator",
+    "stars": 568
    },
    "files": [
     {
@@ -15771,7 +15713,8 @@
     "path": "modules/personal-branding/vi/28-community-building",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/vi/28-community-building"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/vi/28-community-building",
+    "stars": 780
    },
    "files": [
     {
@@ -15819,7 +15762,8 @@
     "path": "skills/azure-databricks-platform-architect",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/azure-databricks-platform-architect"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/azure-databricks-platform-architect",
+    "stars": 36
    },
    "files": [
     {
@@ -15869,7 +15813,8 @@
     "path": "skills/azure-infra-engineer",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/azure-infra-engineer"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/azure-infra-engineer",
+    "stars": 36
    },
    "files": [
     {
@@ -15918,7 +15863,8 @@
     "path": "skills/azure-messaging-workflows",
     "license": "unknown",
     "trust": "scanned",
-    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/azure-messaging-workflows"
+    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/azure-messaging-workflows",
+    "stars": 23
    },
    "files": [
     {
@@ -15986,7 +15932,8 @@
     "path": "skills/azure-observability-workflows",
     "license": "unknown",
     "trust": "scanned",
-    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/azure-observability-workflows"
+    "url": "https://github.com/composio-community/opencode-skills/tree/5076f6673e5bf8b1f46dc5e934d1e3dd37250e10/skills/azure-observability-workflows",
+    "stars": 23
    },
    "files": [
     {
@@ -16043,7 +15990,8 @@
     "path": "skills/vi/39-content-audit",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/39-content-audit"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/39-content-audit",
+    "stars": 780
    },
    "files": [
     {
@@ -16091,7 +16039,8 @@
     "path": "skills/en/39-content-audit-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/39-content-audit-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/39-content-audit-global",
+    "stars": 780
    },
    "files": [
     {
@@ -16140,7 +16089,8 @@
     "path": "skills/vi/68-cro-audit-trang",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/68-cro-audit-trang"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/68-cro-audit-trang",
+    "stars": 780
    },
    "files": [
     {
@@ -16191,7 +16141,8 @@
     "path": "plugins/ui-design/skills/accessibility-compliance",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/ui-design/skills/accessibility-compliance"
+    "url": "https://github.com/wshobson/agents/tree/6bd882757248cbe78282d8625b61fec169bf3045/plugins/ui-design/skills/accessibility-compliance",
+    "stars": 44357
    },
    "files": [
     {
@@ -16326,7 +16277,8 @@
     "path": "design/skills/accessibility-review",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/accessibility-review"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/design/skills/accessibility-review",
+    "stars": 38862
    },
    "files": [
     {
@@ -16374,7 +16326,8 @@
     "path": "skills/accessibility-tester",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/accessibility-tester"
+    "url": "https://github.com/jshsakura/awesome-opencode-skills/tree/fbab15b6c5fd42d226682bd706ce291c454cc0bf/skills/accessibility-tester",
+    "stars": 36
    },
    "files": [
     {
@@ -16424,7 +16377,8 @@
     "path": "skills/en/03-performance-eval-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/03-performance-eval-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/03-performance-eval-global",
+    "stars": 780
    },
    "files": [
     {
@@ -16494,7 +16448,8 @@
     "path": "skills/vi/19-ab-test-setup",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/19-ab-test-setup"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/19-ab-test-setup",
+    "stars": 780
    },
    "files": [
     {
@@ -16558,7 +16513,8 @@
     "path": "skills/en/19-ab-test-setup-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/19-ab-test-setup-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/19-ab-test-setup-global",
+    "stars": 780
    },
    "files": [
     {
@@ -16612,7 +16568,8 @@
     "path": "pm-data-analytics/skills/ab-test-analysis",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-data-analytics/skills/ab-test-analysis"
+    "url": "https://github.com/phuryn/pm-skills/tree/9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef/pm-data-analytics/skills/ab-test-analysis",
+    "stars": 29175
    },
    "files": [
     {
@@ -16684,7 +16641,8 @@
     "path": "skills/vi/38-seeding-plan",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/38-seeding-plan"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/38-seeding-plan",
+    "stars": 780
    },
    "files": [
     {
@@ -16731,7 +16689,8 @@
     "path": "skills/vi/40-next-content-plan",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/40-next-content-plan"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/40-next-content-plan",
+    "stars": 780
    },
    "files": [
     {
@@ -16779,7 +16738,8 @@
     "path": "skills/en/40-next-content-plan-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/40-next-content-plan-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/40-next-content-plan-global",
+    "stars": 780
    },
    "files": [
     {
@@ -16829,7 +16789,8 @@
     "path": "data/skills/create-viz",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/create-viz"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/data/skills/create-viz",
+    "stars": 38862
    },
    "files": [
     {
@@ -16879,7 +16840,8 @@
     "path": "skills/doc-coauthoring",
     "license": "unknown",
     "trust": "scanned",
-    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/doc-coauthoring"
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/doc-coauthoring",
+    "stars": 214402
    },
    "files": [
     {
@@ -16937,7 +16899,8 @@
     "path": "skills/vi/04-script-video",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/04-script-video"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/04-script-video",
+    "stars": 780
    },
    "files": [
     {
@@ -16986,7 +16949,8 @@
     "path": "skills/en/01-content-calendar-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/01-content-calendar-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/01-content-calendar-global",
+    "stars": 780
    },
    "files": [
     {
@@ -17039,7 +17003,8 @@
     "path": "modules/personal-branding/vi/26-thought-leadership-content",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/vi/26-thought-leadership-content"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/vi/26-thought-leadership-content",
+    "stars": 780
    },
    "files": [
     {
@@ -17092,7 +17057,8 @@
     "path": "modules/personal-branding/en/26-thought-leadership-content-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/en/26-thought-leadership-content-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/modules/personal-branding/en/26-thought-leadership-content-global",
+    "stars": 780
    },
    "files": [
     {
@@ -17141,7 +17107,8 @@
     "path": "skills/vi/36-content-brief",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/36-content-brief"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/36-content-brief",
+    "stars": 780
    },
    "files": [
     {
@@ -17191,7 +17158,8 @@
     "path": "skills/en/36-content-brief-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/36-content-brief-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/36-content-brief-global",
+    "stars": 780
    },
    "files": [
     {
@@ -17241,7 +17209,8 @@
     "path": "skills/vi/44-brief-video-editor",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/44-brief-video-editor"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/44-brief-video-editor",
+    "stars": 780
    },
    "files": [
     {
@@ -17289,7 +17258,8 @@
     "path": "skills/vi/51-audience-research",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/51-audience-research"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/51-audience-research",
+    "stars": 780
    },
    "files": [
     {
@@ -17338,7 +17308,8 @@
     "path": "skills/en/51-audience-research-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/51-audience-research-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/51-audience-research-global",
+    "stars": 780
    },
    "files": [
     {
@@ -17389,7 +17360,8 @@
     "path": "sales/skills/account-research",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/sales/skills/account-research"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/sales/skills/account-research",
+    "stars": 38862
    },
    "files": [
     {
@@ -17439,7 +17411,8 @@
     "path": "skills/vi/00-ke-hoach-mkt",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/00-ke-hoach-mkt"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/vi/00-ke-hoach-mkt",
+    "stars": 780
    },
    "files": [
     {
@@ -17489,7 +17462,8 @@
     "path": "skills/en/00-marketing-plan-global",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/00-marketing-plan-global"
+    "url": "https://github.com/minhnv0807/ai-business-skills/tree/4ef06ff9aa8bf5b6d065da9547e486991acab54d/skills/en/00-marketing-plan-global",
+    "stars": 780
    },
    "files": [
     {
@@ -17547,7 +17521,8 @@
     "path": "skills/ce-code-review",
     "license": "MIT",
     "trust": "community",
-    "url": "https://github.com/kswisse/opencode-skill-pack/tree/69b4799031371ffdd4861a6437a2912a51f6eb11/skills/ce-code-review"
+    "url": "https://github.com/kswisse/opencode-skill-pack/tree/69b4799031371ffdd4861a6437a2912a51f6eb11/skills/ce-code-review",
+    "stars": 4
    },
    "files": [
     {
@@ -17860,7 +17835,8 @@
     "path": "engineering/skills/code-review",
     "license": "Apache-2.0",
     "trust": "verified",
-    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/engineering/skills/code-review"
+    "url": "https://github.com/anthropics/knowledge-work-plugins/tree/cda82fc853026cda5cfac488ea6d931cf5c89859/engineering/skills/code-review",
+    "stars": 38862
    },
    "files": [
     {
@@ -17914,7 +17890,8 @@
     "path": "templates/packs/skills/code-review-and-quality",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/weisser-dev/awesome-opencode/tree/8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4/templates/packs/skills/code-review-and-quality"
+    "url": "https://github.com/weisser-dev/awesome-opencode/tree/8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4/templates/packs/skills/code-review-and-quality",
+    "stars": 61
    },
    "files": [
     {
@@ -18050,7 +18027,8 @@
     "path": "templates/packs/skills/frontend-ui-engineering",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/weisser-dev/awesome-opencode/tree/8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4/templates/packs/skills/frontend-ui-engineering"
+    "url": "https://github.com/weisser-dev/awesome-opencode/tree/8e0793ac55b5b1ebbc979bfaf5e6fe21492783c4/templates/packs/skills/frontend-ui-engineering",
+    "stars": 61
    },
    "files": [
     {
@@ -18143,7 +18121,8 @@
     "path": "skills/test-driven-development",
     "license": "MIT",
     "trust": "verified",
-    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/test-driven-development"
+    "url": "https://github.com/addyosmani/agent-skills/tree/abeb209c43eb9fff62ab078d48c16d8d11d6257c/skills/test-driven-development",
+    "stars": 127985
    },
    "files": [
     {
@@ -18206,7 +18185,8 @@
     "path": "skills/webapp-testing",
     "license": "Complete terms in LICENSE.txt",
     "trust": "scanned",
-    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/webapp-testing"
+    "url": "https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/webapp-testing",
+    "stars": 214402
    },
    "files": [
     {
@@ -18330,7 +18310,8 @@
     "path": "skills/react-best-practices",
     "license": "MIT",
     "trust": "community",
-    "url": "https://github.com/kswisse/opencode-skill-pack/tree/69b4799031371ffdd4861a6437a2912a51f6eb11/skills/react-best-practices"
+    "url": "https://github.com/kswisse/opencode-skill-pack/tree/69b4799031371ffdd4861a6437a2912a51f6eb11/skills/react-best-practices",
+    "stars": 4
    },
    "files": [
     {
@@ -18752,7 +18733,8 @@
     "path": "community/react-native",
     "license": "MIT",
     "trust": "scanned",
-    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/community/react-native"
+    "url": "https://github.com/Gentleman-Programming/Gentleman-Skills/tree/c8036a37893679dc5e942484975405d39689c63b/community/react-native",
+    "stars": 685
    },
    "files": [
     {

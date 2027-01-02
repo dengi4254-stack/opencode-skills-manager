@@ -104,6 +104,31 @@ fn resolve_commit_http(agent: &ureq::Agent, repo: &str, git_ref: &str) -> Option
     }
 }
 
+/// GitHub stars for a repository. Returns None on network/rate-limit errors;
+/// callers fall back to the previous catalog value or show "—".
+pub fn fetch_repo_stars(agent: &ureq::Agent, repo: &str) -> Option<u32> {
+    let url = format!("https://api.github.com/repos/{repo}");
+    let token = std::env::var("GITHUB_TOKEN")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .or_else(|| std::env::var("GH_TOKEN").ok().filter(|s| !s.trim().is_empty()));
+    let mut req = agent
+        .get(&url)
+        .set("User-Agent", "ocsm-manager/0.5")
+        .set("Accept", "application/vnd.github+json");
+    if let Some(t) = token {
+        req = req.set("Authorization", &format!("Bearer {}", t.trim()));
+    }
+    let resp = req.call().ok()?;
+    let mut body = String::new();
+    resp.into_reader()
+        .take(256 * 1024)
+        .read_to_string(&mut body)
+        .ok()?;
+    let v: serde_json::Value = serde_json::from_str(&body).ok()?;
+    v.get("stargazers_count").and_then(|x| x.as_u64()).map(|n| n.min(u32::MAX as u64) as u32)
+}
+
 pub fn resolve_commit_for_app(agent: &ureq::Agent, repo: &str, git_ref: &str) -> Result<String> {
     if git_ref.len() == 40 && git_ref.chars().all(|c| c.is_ascii_hexdigit()) {
         return Ok(git_ref.to_ascii_lowercase());
@@ -272,6 +297,7 @@ pub fn index_github_source(
         fs::write(&marker, format!("{commit}\n{files}\n"))?;
     }
     let license = detect_license(&root);
+    let stars = fetch_repo_stars(&agent, &repo);
     let opts = DiscoveryOptions {
         source_id: "custom".into(),
         repo: repo.clone(),
@@ -286,6 +312,7 @@ pub fn index_github_source(
         } else {
             Some(license.clone())
         },
+        stars,
     };
     let outcome = discover_skills(&root, &opts);
     let rejected = outcome.rejected.len();
@@ -310,4 +337,75 @@ pub fn index_github_source(
         skills,
         rejected,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::Write;
+
+    fn build_tar_gz(path: &Path, body: impl FnOnce(&mut tar::Builder<flate2::write::GzEncoder<fs::File>>)) {
+        let file = fs::File::create(path).unwrap();
+        let enc = flate2::write::GzEncoder::new(file, flate2::Compression::default());
+        let mut builder = tar::Builder::new(enc);
+        body(&mut builder);
+        let enc = builder.into_inner().unwrap();
+        let mut file = enc.finish().unwrap();
+        file.flush().unwrap();
+    }
+
+    #[test]
+    fn extract_skips_symlinks_and_strips_top_directory() {
+        let d = tempfile::tempdir().unwrap();
+        let archive = d.path().join("repo.tar.gz");
+        build_tar_gz(&archive, |b| {
+            let mut h = tar::Header::new_gnu();
+            h.set_size(4);
+            h.set_mode(0o644);
+            h.set_cksum();
+            b.append_data(&mut h, "repo-sha123/skills/demo/SKILL.md", &b"body"[..])
+                .unwrap();
+            let mut link = tar::Header::new_gnu();
+            link.set_entry_type(tar::EntryType::Symlink);
+            link.set_size(0);
+            link.set_mode(0o777);
+            b.append_link(&mut link, "repo-sha123/skills/demo/link", "/etc/passwd")
+                .unwrap();
+            let mut evil = tar::Header::new_gnu();
+            evil.set_size(4);
+            evil.set_mode(0o644);
+            let _ = evil.set_path("repo-sha123/../../evil.txt");
+            b.append_data(&mut evil, "repo-sha123/../../evil.txt", &b"evil"[..])
+                .ok();
+        });
+        let dest = d.path().join("out");
+        let count = extract_tar_gz(&archive, &dest).unwrap();
+        assert_eq!(count, 1);
+        assert_eq!(
+            fs::read_to_string(dest.join("skills/demo/SKILL.md")).unwrap(),
+            "body"
+        );
+        assert!(!dest.join("skills/demo/link").exists());
+        assert!(!d.path().join("evil.txt").exists());
+    }
+
+    #[test]
+    fn detects_common_licenses_and_unknown() {
+        let d = tempfile::tempdir().unwrap();
+        assert_eq!(detect_license(d.path()), "unknown");
+        fs::write(d.path().join("LICENSE"), "MIT License\nPermission is hereby granted...").unwrap();
+        assert_eq!(detect_license(d.path()), "MIT");
+        fs::write(d.path().join("LICENSE"), "Apache License Version 2.0").unwrap();
+        assert_eq!(detect_license(d.path()), "Apache-2.0");
+        fs::write(d.path().join("LICENSE"), "Some proprietary text").unwrap();
+        assert_eq!(detect_license(d.path()), "custom");
+    }
+
+    #[test]
+    fn normalize_repo_rejects_unsafe_input() {
+        assert_eq!(normalize_repo("https://github.com/Owner/Repo.git").unwrap(), "Owner/Repo");
+        assert!(normalize_repo("owner/repo/extra").is_err());
+        assert!(normalize_repo("owner/re po").is_err());
+        assert!(normalize_repo("owner/../evil").is_err());
+    }
 }

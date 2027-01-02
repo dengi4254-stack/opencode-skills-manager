@@ -83,15 +83,9 @@ pub fn parse_skill_md(raw: &str) -> Result<ParsedSkillMd, FrontmatterError> {
         disable_model_invocation = truthy(v);
     }
     if let Some(meta) = get_ci(map, "metadata").and_then(|v| v.as_mapping()) {
-        for key in ["opencode/autoinvoke", "opencode.autoinvoke", "autoinvoke"] {
-            if let Some(v) = get_ci(meta, key) {
-                if key == "opencode/autoinvoke" {
-                    // Explicit false hides the skill from automatic discovery.
-                    if !truthy(v) {
-                        disable_model_invocation = true;
-                    }
-                }
-            }
+        // OpenCode V2: metadata.opencode/autoinvoke wins over disable-model-invocation.
+        if let Some(v) = get_ci(meta, "opencode/autoinvoke") {
+            disable_model_invocation = !truthy(v);
         }
     }
 
@@ -146,6 +140,16 @@ mod tests {
         let p = parse_skill_md(raw).unwrap();
         assert!(p.disable_model_invocation);
         assert_eq!(p.body.trim(), "Body");
+    }
+
+    #[test]
+    fn autoinvoke_overrides_disable_model_invocation() {
+        let raw = "---\nname: X\ndescription: Y\ndisable-model-invocation: true\nmetadata:\n  opencode/autoinvoke: true\n---\nBody";
+        assert!(!parse_skill_md(raw).unwrap().disable_model_invocation);
+        let raw = "---\nname: X\ndescription: Y\ndisable-model-invocation: true\nmetadata:\n  opencode/autoinvoke: false\n---\nBody";
+        assert!(parse_skill_md(raw).unwrap().disable_model_invocation);
+        let raw = "---\nname: X\ndescription: Y\ndisable-model-invocation: true\n---\nBody";
+        assert!(parse_skill_md(raw).unwrap().disable_model_invocation);
     }
 
     #[test]
