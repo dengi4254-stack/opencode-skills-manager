@@ -22,8 +22,20 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.4.0
-- Артефакт: `OpenCode.Skills.Manager_0.4.0_x64-setup.exe` (4 648 354 байта), SHA-256 `5c3430705ccd00b4a729c24cd72fb12bd270d765eef312d7b1015d89b2b6429f`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.5.0
+- Артефакт: `OpenCode.Skills.Manager_0.5.0_x64-setup.exe` (4 647 824 байта), SHA-256 `e3d976027ae89838eb38363a07e5410df7281b77d29fb8cdd2961554b904d76e`.
+
+## Версия 0.5.0 — Этап 1
+- [x] Междисковые операции `C:` ↔ `D:` для бэкапа/восстановления (fallback copy+delete) и тест на реальном `D:`.
+- [x] Атомарная запись `state.json`, `settings.json`, `custom_sources.json`, журнала, боковых файлов копий и кэша каталога.
+- [x] Индексор падает при ошибке источника и не подписывает неполный каталог; lock-файл коммитов между двумя проходами сборки.
+- [x] Частичное сохранение обновлённых пользовательских источников при ошибке одного из них.
+- [x] Пути OpenCode V2 (`.opencode/skill`, плоские `<id>.md`, `%ProgramData%\opencode\skills` только чтение) и исправленный приоритет `opencode/autoinvoke`.
+- [x] Тесты индексора (tar.gz, symlink/zip-slip, лицензии, репозитории), тесты core — 30 + 1 `ignored` (пройден вручную на `D:`), 3 теста индексора.
+- [x] Звёзды GitHub у каждого навыка и источника: 43/43 источников, 1845/1845 записей; показ в карточках, списке, деталях, установленных и таблице источников.
+- [x] Запрос UAC при запуске release-приложения с безопасным продолжением при отказе и флагами `--no-elevate` / `OCSM_NO_ELEVATE=1`.
+- [x] CI, Rebuild catalog (с lock-файлом), Release workflow — успешно; релиз v0.5.0 опубликован, установщик установлен и запущен.
+- [x] Отчёт: `docs/development/STAGE_1_REPORT.md`.
 
 ## Версия 0.4.0
 - [x] Менеджер резервных копий: отдельный экран, поиск, фильтр по области, состав файлов, предпросмотр `SKILL.md`, восстановление и удаление копий.
