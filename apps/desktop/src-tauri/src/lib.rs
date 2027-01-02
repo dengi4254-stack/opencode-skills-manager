@@ -25,6 +25,8 @@ use tauri::State;
 
 const BUNDLED_CATALOG: &str = include_str!("../../../../catalog-dist/catalog.json");
 const BUNDLED_SIGNATURE: &str = include_str!("../../../../catalog-dist/catalog.json.sig");
+const BUNDLED_MCP_CATALOG: &str = include_str!("../../../../catalog-dist/mcp-catalog.json");
+const BUNDLED_MCP_SIGNATURE: &str = include_str!("../../../../catalog-dist/mcp-catalog.json.sig");
 const CATALOG_PUBLIC_KEY_B64: &str = "8I3rtKn7M9DpyV3jzVrlwpxS91RB1C+HnkqY75F+Gmk=";
 
 // Public GitHub repository of the project.
@@ -471,6 +473,34 @@ impl Backend {
             ocsm_core::atomic_write_string(&cache_sig, BUNDLED_SIGNATURE.trim())
                 .map_err(|e| e.to_string())?;
         }
+        // MCP catalog: verify bundled signature and prefer a newer valid cache.
+        verify_signature(
+            BUNDLED_MCP_CATALOG.as_bytes(),
+            BUNDLED_MCP_SIGNATURE,
+            CATALOG_PUBLIC_KEY_B64,
+        )
+        .map_err(|e| format!("встроенный каталог MCP повреждён: {e}"))?;
+        let bundled_mcp: ocsm_opencode::McpCatalog = serde_json::from_str(BUNDLED_MCP_CATALOG)
+            .map_err(|e| format!("встроенный каталог MCP некорректен: {e}"))?;
+        let mcp_cache_path = data_dir.join("cache").join("mcp-catalog.json");
+        let mcp_sig_path = data_dir.join("cache").join("mcp-catalog.json.sig");
+        let cached_mcp = fs::read_to_string(&mcp_cache_path).ok().zip(fs::read_to_string(&mcp_sig_path).ok());
+        let cached_mcp = cached_mcp.and_then(|(raw, sig)| {
+            if verify_signature(raw.as_bytes(), sig.trim(), CATALOG_PUBLIC_KEY_B64).is_err() {
+                return None;
+            }
+            serde_json::from_str::<ocsm_opencode::McpCatalog>(&raw).ok()
+        });
+        let write_mcp_bundle = match &cached_mcp {
+            None => true,
+            Some(c) => c.generated_at < bundled_mcp.generated_at,
+        };
+        if write_mcp_bundle {
+            ocsm_core::atomic_write_string(&mcp_cache_path, BUNDLED_MCP_CATALOG)
+                .map_err(|e| e.to_string())?;
+            ocsm_core::atomic_write_string(&mcp_sig_path, BUNDLED_MCP_SIGNATURE.trim())
+                .map_err(|e| e.to_string())?;
+        }
         let agent = ureq::AgentBuilder::new()
             .timeout_read(std::time::Duration::from_secs(90))
             .timeout_connect(std::time::Duration::from_secs(20))
@@ -520,6 +550,64 @@ impl Backend {
             .map_err(|e| format!("не удалось прочитать каталог: {e}"))?;
         cat.validate_basic()?;
         Ok(cat)
+    }
+
+    fn load_mcp_catalog(&self) -> Result<ocsm_opencode::McpCatalog, String> {
+        let cache = self.data_dir.join("cache").join("mcp-catalog.json");
+        let sig = self.data_dir.join("cache").join("mcp-catalog.json.sig");
+        if let Some((raw, signature)) = fs::read_to_string(&cache).ok().zip(fs::read_to_string(&sig).ok()) {
+            if verify_signature(raw.as_bytes(), signature.trim(), CATALOG_PUBLIC_KEY_B64).is_ok() {
+                if let Ok(cat) = serde_json::from_str::<ocsm_opencode::McpCatalog>(&raw) {
+                    if !cat.generated_at.is_empty() {
+                        return Ok(cat);
+                    }
+                }
+            }
+        }
+        verify_signature(
+            BUNDLED_MCP_CATALOG.as_bytes(),
+            BUNDLED_MCP_SIGNATURE,
+            CATALOG_PUBLIC_KEY_B64,
+        )?;
+        serde_json::from_str(BUNDLED_MCP_CATALOG).map_err(|e| e.to_string())
+    }
+
+    fn refresh_mcp_catalog_sync(&self) -> Result<ocsm_opencode::McpCatalog, String> {
+        let settings = self.load_settings();
+        let base = settings.catalog_base_url.trim().trim_end_matches('/').to_string();
+        if base.is_empty() {
+            return Err("URL каталога не настроен. Укажите его в настройках приложения.".into());
+        }
+        let ts = unix_secs();
+        let raw = fetch_bytes(&self.agent, &format!("{base}/mcp-catalog.json?ts={ts}"), 2 * 1024 * 1024)?;
+        let raw_str = String::from_utf8(raw.clone()).map_err(|_| "каталог MCP не в UTF-8".to_string())?;
+        let sig = fetch_text(&self.agent, &format!("{base}/mcp-catalog.json.sig?ts={ts}"), 4096)?;
+        verify_signature(&raw, &sig, CATALOG_PUBLIC_KEY_B64)?;
+        let catalog: ocsm_opencode::McpCatalog =
+            serde_json::from_str(&raw_str).map_err(|e| format!("некорректный JSON каталога MCP: {e}"))?;
+        if catalog.generated_at.trim().is_empty() || catalog.servers.is_empty() {
+            return Err("каталог MCP пуст или не содержит даты сборки".into());
+        }
+        if let Ok(existing) = self.load_mcp_catalog() {
+            if !existing.generated_at.is_empty() && catalog.generated_at < existing.generated_at {
+                return Err(format!(
+                    "на сервере старая версия каталога MCP ({} < {}); попробуйте позже",
+                    catalog.generated_at, existing.generated_at
+                ));
+            }
+        }
+        let cache = self.data_dir.join("cache");
+        fs::create_dir_all(&cache).map_err(|e| e.to_string())?;
+        ocsm_core::atomic_write(&cache.join("mcp-catalog.json"), &raw)
+            .map_err(|e| format!("не удалось сохранить каталог MCP: {e}"))?;
+        ocsm_core::atomic_write_string(&cache.join("mcp-catalog.json.sig"), sig.trim())
+            .map_err(|e| e.to_string())?;
+        self.add_activity(
+            "catalog",
+            &format!("Каталог MCP обновлён: {} серверов", catalog.servers.len()),
+            None,
+        );
+        Ok(catalog)
     }
 
     fn custom_state_path(&self) -> PathBuf {
@@ -2104,8 +2192,16 @@ async fn delete_file_backup(backend: State<'_, Backend>, id: String) -> Result<(
 }
 
 #[tauri::command]
-fn get_mcp_catalog() -> Result<ocsm_opencode::McpCatalog, String> {
-    Ok(ocsm_opencode::mcp_catalog())
+fn get_mcp_catalog(backend: State<'_, Backend>) -> Result<ocsm_opencode::McpCatalog, String> {
+    backend.load_mcp_catalog()
+}
+
+#[tauri::command]
+async fn refresh_mcp_catalog(backend: State<'_, Backend>) -> Result<ocsm_opencode::McpCatalog, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.refresh_mcp_catalog_sync())
+        .await
+        .map_err(|e| format!("внутренняя ошибка обновления каталога MCP: {e}"))?
 }
 
 #[tauri::command(rename_all = "snake_case")]
@@ -2485,6 +2581,7 @@ pub fn run() {
             restore_file_backup,
             delete_file_backup,
             get_mcp_catalog,
+            refresh_mcp_catalog,
             read_mcp_server,
             save_mcp_server,
             delete_mcp_server,

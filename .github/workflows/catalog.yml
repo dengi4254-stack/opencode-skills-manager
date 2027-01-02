@@ -66,6 +66,11 @@ jobs:
             --file catalog-dist/catalog.json \
             --key "$CATALOG_SIGNING_KEY" \
             --out catalog-dist/catalog.json.sig
+          python3 scripts/build_mcp_catalog.py
+          cargo run -q -p ocsm-indexer -- sign \
+            --file catalog-dist/mcp-catalog.json \
+            --key "$CATALOG_SIGNING_KEY" \
+            --out catalog-dist/mcp-catalog.json.sig
       - name: Build Russian skill list files
         run: |
           python3 scripts/build_skills_docs.py \

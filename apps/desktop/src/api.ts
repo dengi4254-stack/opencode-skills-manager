@@ -94,6 +94,7 @@ export const api = {
   restoreFileBackup: (id: string) => call<RestoreFileOutcome>("restore_file_backup", { id }),
   deleteFileBackup: (id: string) => call<void>("delete_file_backup", { id }),
   getMcpCatalog: () => call<McpCatalog>("get_mcp_catalog"),
+  refreshMcpCatalog: () => call<McpCatalog>("refresh_mcp_catalog"),
   readMcpServer: (projectPath: string | null, scope: string, name: string) =>
     call<McpServerInput>("read_mcp_server", { project_path: projectPath, scope, name }),
   saveMcpServer: (args: {

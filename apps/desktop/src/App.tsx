@@ -869,6 +869,7 @@ export default function App() {
     if (settings?.autoRefreshCatalog && settings.catalogBaseUrl.trim()) {
       autoTried.current = true;
       void refreshCatalog(true);
+      void api.refreshMcpCatalog().then((cat) => setMcpCatalog(cat)).catch(() => undefined);
     }
   }, [loading, settings, refreshCatalog]);
 
@@ -1873,6 +1874,16 @@ export default function App() {
         pushToast("success", `MCP «${m.name}» удалён · резервная копия конфигурации сохранена`);
       },
     });
+  };
+
+  const refreshMcpCatalogNow = async (silent = false) => {
+    try {
+      const cat = await api.refreshMcpCatalog();
+      setMcpCatalog(cat);
+      if (!silent) pushToast("success", `Каталог MCP обновлён: ${cat.servers.length} серверов, подпись подтверждена`);
+    } catch (e) {
+      if (!silent) pushToast("error", `Не удалось обновить каталог MCP: ${String(e)}`);
+    }
   };
 
   const runMcpDiagnostics = async () => {
@@ -3437,6 +3448,9 @@ export default function App() {
               lead="Каталог известных MCP-серверов со звёздами GitHub и управление mcp.servers в opencode.json(c). Серверы не запускаются при просмотре; секреты хранятся только как ссылки {env:...} или {file:...}."
               actions={
                 <>
+                  <button className="btn" onClick={() => void refreshMcpCatalogNow()}>
+                    <RefreshCw size={15} /> Обновить каталог MCP
+                  </button>
                   <button className="btn accent" onClick={() => setBridgeOpen(true)}>
                     <Sparkles size={15} /> Подключить OpenCode
                   </button>

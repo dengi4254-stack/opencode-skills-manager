@@ -42,7 +42,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.10.0",
+  version: "0.11.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -728,6 +728,9 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       return out(undefined);
     }
     case "get_mcp_catalog":
+      return out(mockMcpCatalog);
+    case "refresh_mcp_catalog":
+      mockMcpCatalog.generatedAt = now();
       return out(mockMcpCatalog);
     case "read_mcp_server": {
       const name = String(args.name);
