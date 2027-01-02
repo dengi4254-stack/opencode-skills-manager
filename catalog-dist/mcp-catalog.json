@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T12:46:06Z",
+  "generatedAt": "2027-01-02T12:56:33Z",
   "servers": [
     {
       "id": "context7",
@@ -374,7 +374,7 @@
       "description": "Управление Chrome и отладка веб-страниц через DevTools Protocol.",
       "repo": "ChromeDevTools/chrome-devtools-mcp",
       "repoUrl": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
-      "stars": 65155,
+      "stars": 65157,
       "license": "Apache-2.0",
       "category": "browser",
       "kind": "local",
