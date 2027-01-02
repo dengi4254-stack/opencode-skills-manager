@@ -62,7 +62,10 @@ import {
   type InstallPlan,
   type InstalledSkill,
   type InstalledView,
+  type InventoryMcp,
   type InventoryReport,
+  type McpCatalog,
+  type McpServerInput,
   type PromptBundle,
   type ScanFinding,
   type Settings,
@@ -251,7 +254,57 @@ function backupScopeLabel(b: BackupView): string {
 function fileBackupKindLabel(kind: string): string {
   if (kind === "agent") return "Агент";
   if (kind === "rule") return "Правила";
+  if (kind === "config") return "Конфигурация MCP";
   return kind;
+}
+
+interface McpEditorState {
+  mode: "catalog" | "form";
+  scope: "global" | "project";
+  originalName: string | null;
+  input: McpServerInput;
+  loading: boolean;
+  busy: boolean;
+  error: string | null;
+}
+
+function emptyMcpInput(): McpServerInput {
+  return {
+    name: "",
+    kind: "local",
+    disabled: false,
+    codemode: true,
+    pool: undefined,
+    protocol: undefined,
+    command: [],
+    cwd: undefined,
+    url: undefined,
+    oauth: false,
+    env: [],
+    headers: [],
+  };
+}
+
+function mcpInputPreview(input: McpServerInput): string {
+  const obj: Record<string, unknown> = { type: input.kind };
+  if (input.kind === "local") {
+    obj.command = input.command.map((s) => s.trim()).filter(Boolean);
+    if (input.cwd?.trim()) obj.cwd = input.cwd.trim();
+    if (input.env.length) {
+      obj.environment = Object.fromEntries(input.env.filter((e) => e.name.trim()).map((e) => [e.name.trim(), e.value]));
+    }
+  } else {
+    obj.url = input.url?.trim() ?? "";
+    if (input.headers.length) {
+      obj.headers = Object.fromEntries(input.headers.filter((h) => h.name.trim()).map((h) => [h.name.trim(), h.value]));
+    }
+    if (!input.oauth) obj.oauth = false;
+  }
+  if (input.disabled) obj.disabled = true;
+  if (!input.codemode) obj.codemode = false;
+  if (input.pool !== undefined) obj.pool = input.pool;
+  if (input.protocol?.trim()) obj.protocol = input.protocol.trim();
+  return JSON.stringify(obj, null, 2);
 }
 
 function fileBackupActionLabel(action: string): string {
@@ -482,6 +535,10 @@ export default function App() {
   const [fileBackups, setFileBackups] = useState<FileBackupInfo[]>([]);
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [agentNewId, setAgentNewId] = useState("");
+  const [mcpCatalog, setMcpCatalog] = useState<McpCatalog | null>(null);
+  const [mcpEditor, setMcpEditor] = useState<McpEditorState | null>(null);
+  const [mcpDiagOutput, setMcpDiagOutput] = useState<string | null>(null);
+  const [mcpDiagBusy, setMcpDiagBusy] = useState(false);
 
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
@@ -1502,6 +1559,189 @@ export default function App() {
         pushToast("success", "Резервная копия файла удалена");
       },
     });
+  };
+
+  // ---- MCP management --------------------------------------------------------
+  const openMcpCatalog = async (scope: "global" | "project") => {
+    if (scope === "project" && !requireProject()) return;
+    try {
+      const cat = mcpCatalog ?? (await api.getMcpCatalog());
+      setMcpCatalog(cat);
+      setMcpEditor({
+        mode: "catalog",
+        scope,
+        originalName: null,
+        input: emptyMcpInput(),
+        loading: false,
+        busy: false,
+        error: null,
+      });
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const openMcpManual = (scope: "global" | "project") => {
+    if (scope === "project" && !requireProject()) return;
+    setMcpEditor({
+      mode: "form",
+      scope,
+      originalName: null,
+      input: emptyMcpInput(),
+      loading: false,
+      busy: false,
+      error: null,
+    });
+  };
+
+  const openMcpEdit = async (m: InventoryMcp) => {
+    const scope: "global" | "project" = m.scope === "project" ? "project" : "global";
+    setMcpEditor({
+      mode: "form",
+      scope,
+      originalName: m.name,
+      input: emptyMcpInput(),
+      loading: true,
+      busy: false,
+      error: null,
+    });
+    try {
+      const input = await api.readMcpServer(inventoryProject.trim() || null, scope, m.name);
+      setMcpEditor((prev) => (prev ? { ...prev, input, loading: false } : prev));
+    } catch (e) {
+      setMcpEditor((prev) => (prev ? { ...prev, loading: false, error: String(e) } : prev));
+    }
+  };
+
+  const configureFromCatalog = async (id: string) => {
+    if (!mcpEditor || !mcpCatalog) return;
+    const entry = mcpCatalog.servers.find((s) => s.id === id);
+    if (!entry) return;
+    const scope = mcpEditor.scope;
+    const project = inventoryProject.trim() || null;
+    const existing = inventory?.mcp.find((m) => m.name === entry.id && m.scope === scope);
+    if (existing) {
+      try {
+        const input = await api.readMcpServer(project, scope, entry.id);
+        setMcpEditor({ ...mcpEditor, mode: "form", originalName: entry.id, input, loading: false, error: null });
+      } catch (e) {
+        setMcpEditor({ ...mcpEditor, error: String(e) });
+      }
+      return;
+    }
+    const input: McpServerInput = {
+      name: entry.id,
+      kind: entry.kind,
+      disabled: false,
+      codemode: true,
+      pool: undefined,
+      protocol: undefined,
+      command: [...entry.command],
+      cwd: undefined,
+      url: entry.url,
+      oauth: entry.oauth,
+      env: entry.env.map((e) => ({ name: e.name, value: `{env:${e.name}}` })),
+      headers: [],
+    };
+    setMcpEditor({ ...mcpEditor, mode: "form", originalName: null, input, loading: false, error: null });
+  };
+
+  const patchMcpInput = (patch: Partial<McpServerInput>) => {
+    setMcpEditor((prev) => (prev ? { ...prev, input: { ...prev.input, ...patch } } : prev));
+  };
+
+  const patchMcpKv = (field: "env" | "headers", idx: number, key: "name" | "value", value: string) => {
+    setMcpEditor((prev) => {
+      if (!prev) return prev;
+      const list = prev.input[field].map((item, i) => (i === idx ? { ...item, [key]: value } : item));
+      return { ...prev, input: { ...prev.input, [field]: list } };
+    });
+  };
+
+  const addMcpKv = (field: "env" | "headers") => {
+    setMcpEditor((prev) =>
+      prev
+        ? { ...prev, input: { ...prev.input, [field]: [...prev.input[field], { name: "", value: "" }] } }
+        : prev,
+    );
+  };
+
+  const removeMcpKv = (field: "env" | "headers", idx: number) => {
+    setMcpEditor((prev) =>
+      prev
+        ? { ...prev, input: { ...prev.input, [field]: prev.input[field].filter((_, i) => i !== idx) } }
+        : prev,
+    );
+  };
+
+  const saveMcp = async () => {
+    if (!mcpEditor || mcpEditor.busy) return;
+    setMcpEditor((prev) => (prev ? { ...prev, busy: true, error: null } : prev));
+    const project = mcpEditor.scope === "project" ? inventoryProject.trim() || null : null;
+    try {
+      await api.saveMcpServer({
+        project_path: project,
+        scope: mcpEditor.scope,
+        original_name: mcpEditor.originalName,
+        input: mcpEditor.input,
+      });
+      pushToast("success", `MCP «${mcpEditor.input.name.trim()}» сохранён · резервная копия конфигурации создана`);
+      setMcpEditor(null);
+      await reloadAfterChange();
+      setInventoryNonce((n) => n + 1);
+    } catch (e) {
+      setMcpEditor((prev) => (prev ? { ...prev, busy: false, error: String(e) } : prev));
+    }
+  };
+
+  const toggleMcpDisabled = async (m: InventoryMcp) => {
+    const scope = m.scope === "project" ? "project" : "global";
+    try {
+      await api.setMcpDisabled(inventoryProject.trim() || null, scope, m.name, !m.disabled);
+      pushToast("success", `MCP «${m.name}» ${m.disabled ? "включён" : "отключён"}`);
+      await reloadAfterChange();
+      setInventoryNonce((n) => n + 1);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const requestDeleteMcp = (m: InventoryMcp) => {
+    const scope = m.scope === "project" ? "project" : "global";
+    setConfirmState({
+      title: `Удалить MCP-сервер «${m.name}»?`,
+      confirmLabel: "Удалить MCP",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Запись <b className="mono">{m.name}</b> будет удалена из <b className="mono">{m.configPath}</b>.
+          </p>
+          <div className="notice warning">
+            <AlertTriangle size={16} />
+            <span>Перед изменением создаётся резервная копия opencode.json(c); её можно восстановить на странице «Резервные копии».</span>
+          </div>
+        </div>
+      ),
+      action: async () => {
+        await api.deleteMcpServer(inventoryProject.trim() || null, scope, m.name);
+        await reloadAfterChange();
+        setInventoryNonce((n) => n + 1);
+        pushToast("success", `MCP «${m.name}» удалён · резервная копия конфигурации сохранена`);
+      },
+    });
+  };
+
+  const runMcpDiagnostics = async () => {
+    setMcpDiagBusy(true);
+    try {
+      const output = await api.runMcpDiagnostics(inventoryProject.trim() || null);
+      setMcpDiagOutput(output);
+    } catch (e) {
+      setMcpDiagOutput(String(e));
+    } finally {
+      setMcpDiagBusy(false);
+    }
   };
 
   // ---- Settings & updates ---------------------------------------------------
@@ -2869,6 +3109,42 @@ export default function App() {
 
                 {checkTab === "mcp" && (
                   <div className="check-panel" role="tabpanel">
+                    <div className="check-actions">
+                      <button className="btn accent small" onClick={() => void openMcpCatalog("global")}>
+                        <Plus size={14} /> Каталог MCP
+                      </button>
+                      <button className="btn small" onClick={() => openMcpManual("global")}>
+                        <Plus size={14} /> Вручную (глобально)
+                      </button>
+                      <button
+                        className="btn small"
+                        onClick={() => openMcpManual("project")}
+                        disabled={!inventoryProject.trim()}
+                        title={!inventoryProject.trim() ? "Сначала выберите проект" : undefined}
+                      >
+                        <Plus size={14} /> Вручную (проект)
+                      </button>
+                      <button className="btn small" onClick={() => void runMcpDiagnostics()} disabled={mcpDiagBusy}>
+                        {mcpDiagBusy ? <LoaderCircle size={14} className="spin" /> : <ShieldCheck size={14} />}
+                        Диагностика OpenCode
+                      </button>
+                    </div>
+                    {mcpDiagOutput && (
+                      <div className="panel mcp-diag-panel">
+                        <div className="panel-head">
+                          <div>
+                            <h3>Диагностика OpenCode CLI</h3>
+                            <p>Вывод <code className="mono">opencode mcp list --standalone</code>. Запускается только по кнопке и может подключиться к MCP-серверам.</p>
+                          </div>
+                          <button className="icon-plain" onClick={() => setMcpDiagOutput(null)} aria-label="Скрыть вывод диагностики">
+                            <X size={15} />
+                          </button>
+                        </div>
+                        <pre className="backup-preview" tabIndex={0} aria-label="Вывод диагностики MCP">
+                          {mcpDiagOutput}
+                        </pre>
+                      </div>
+                    )}
                     {inventory.mcp.length === 0 ? (
                       <EmptyState
                         icon={<Globe size={28} />}
@@ -2912,10 +3188,29 @@ export default function App() {
                                 ))}
                               </ul>
                             )}
+                            {m.scope !== "system" && (
+                              <div className="check-item-actions">
+                                <button className="btn small" onClick={() => void openMcpEdit(m)}>
+                                  <SettingsIcon size={14} /> Изменить
+                                </button>
+                                <button className="btn small" onClick={() => void toggleMcpDisabled(m)}>
+                                  {m.disabled ? <CheckCircle2 size={14} /> : <X size={14} />}
+                                  {m.disabled ? "Включить" : "Отключить"}
+                                </button>
+                                <button className="btn small danger-ghost" onClick={() => requestDeleteMcp(m)}>
+                                  <Trash2 size={14} /> Удалить
+                                </button>
+                              </div>
+                            )}
                           </article>
                         ))}
                       </div>
                     )}
+                    <p className="hint-line">
+                      Серверы не запускаются при просмотре. Секреты храните только как{" "}
+                      <code>{"{env:ИМЯ}"}</code> или <code>{"{file:путь}"}</code>; литеральные секретные значения не
+                      записываются. Перед изменением создаётся резервная копия opencode.json(c).
+                    </p>
                   </div>
                 )}
 
@@ -3946,6 +4241,290 @@ export default function App() {
               Исходная резервная копия останется на месте. Если по этому пути уже установлен навык, его текущая
               версия также будет сохранена в резервных копиях.
             </p>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- MCP catalog / editor modal ---------------- */}
+      {mcpEditor && (
+        <Modal
+          title={mcpEditor.mode === "catalog" ? "Каталог MCP-серверов" : mcpEditor.originalName ? `MCP: ${mcpEditor.originalName}` : "Новый MCP-сервер"}
+          subtitle={
+            mcpEditor.mode === "catalog"
+              ? "Известные MCP-серверы с репозиторием, лицензией и числом звёзд. Настройка создаёт запись mcp.servers с резервной копией."
+              : "Изменяется только раздел mcp.servers в opencode.json(c); резервная копия создаётся автоматически."
+          }
+          onClose={() => {
+            if (!mcpEditor.busy) setMcpEditor(null);
+          }}
+          busy={mcpEditor.busy}
+          width={880}
+          footer={
+            mcpEditor.mode === "catalog" ? (
+              <button className="btn" onClick={() => setMcpEditor(null)}>
+                Закрыть
+              </button>
+            ) : (
+              <>
+                <button className="btn" onClick={() => setMcpEditor(null)} disabled={mcpEditor.busy}>
+                  Отмена
+                </button>
+                <button className="btn accent" onClick={() => void saveMcp()} disabled={mcpEditor.loading || mcpEditor.busy}>
+                  {mcpEditor.busy ? <LoaderCircle size={15} className="spin" /> : <Save size={15} />}
+                  Сохранить MCP
+                </button>
+              </>
+            )
+          }
+        >
+          <div className="editor-modal mcp-editor">
+            {mcpEditor.mode === "catalog" ? (
+              <>
+                <div className="scope-row">
+                  <span className="field-label">Куда добавить</span>
+                  <div className="filters">
+                    <button
+                      className={mcpEditor.scope === "global" ? "on" : ""}
+                      onClick={() => setMcpEditor((prev) => (prev ? { ...prev, scope: "global" } : prev))}
+                    >
+                      Глобально
+                    </button>
+                    <button
+                      className={mcpEditor.scope === "project" ? "on" : ""}
+                      disabled={!inventoryProject.trim()}
+                      onClick={() => setMcpEditor((prev) => (prev ? { ...prev, scope: "project" } : prev))}
+                    >
+                      В проект
+                    </button>
+                  </div>
+                  {mcpEditor.scope === "project" && <span className="mono muted small-path">{inventoryProject}</span>}
+                </div>
+                {mcpEditor.error && (
+                  <div className="notice danger" role="alert">
+                    <AlertTriangle size={16} />
+                    <span>{mcpEditor.error}</span>
+                  </div>
+                )}
+                <div className="check-list">
+                  {(mcpCatalog?.servers ?? []).map((s) => (
+                    <article className="check-item" key={s.id}>
+                      <div className="check-item-head">
+                        <h4>{s.name}</h4>
+                        <span className="tag">{s.kind === "local" ? "локальный" : "удалённый"}</span>
+                        <StarsBadge stars={s.stars} compact />
+                        <span className="tag">{s.license}</span>
+                      </div>
+                      <p>{s.description}</p>
+                      <div className="check-meta">
+                        <span className="mono">{s.repo}</span>
+                        {s.env.map((e) => (
+                          <span key={e.name} className="tag mono">
+                            {e.name}
+                          </span>
+                        ))}
+                      </div>
+                      {s.notes && <div className="check-meta">{s.notes}</div>}
+                      <div className="check-item-actions">
+                        <button className="btn small" onClick={() => void openExternal(s.repoUrl)}>
+                          <ExternalLink size={14} /> Репозиторий
+                        </button>
+                        <button className="btn accent small" onClick={() => void configureFromCatalog(s.id)}>
+                          <Plus size={14} /> Настроить
+                        </button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            ) : mcpEditor.loading ? (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Читаем MCP-сервер из конфигурации…
+              </div>
+            ) : (
+              <>
+                {mcpEditor.error && (
+                  <div className="notice danger" role="alert">
+                    <AlertTriangle size={16} />
+                    <span>{mcpEditor.error}</span>
+                  </div>
+                )}
+                <div className="mcp-form-grid">
+                  <label className="field">
+                    Имя сервера
+                    <input
+                      className="input mono"
+                      value={mcpEditor.input.name}
+                      onChange={(e) => patchMcpInput({ name: e.target.value })}
+                      placeholder="context7"
+                    />
+                  </label>
+                  <div className="field">
+                    <span className="field-label">Тип подключения</span>
+                    <div className="filters">
+                      <button
+                        className={mcpEditor.input.kind === "local" ? "on" : ""}
+                        onClick={() => patchMcpInput({ kind: "local" })}
+                      >
+                        Локальный (stdio)
+                      </button>
+                      <button
+                        className={mcpEditor.input.kind === "remote" ? "on" : ""}
+                        onClick={() =>
+                          patchMcpInput({
+                            kind: "remote",
+                            oauth: mcpEditor.input.oauth,
+                          })
+                        }
+                      >
+                        Удалённый (HTTP)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                {mcpEditor.input.kind === "local" ? (
+                  <>
+                    <label className="field">
+                      Команда и аргументы (по одному в строке)
+                      <textarea
+                        className="input mono mcp-small-textarea"
+                        rows={4}
+                        value={mcpEditor.input.command.join("\n")}
+                        onChange={(e) => patchMcpInput({ command: e.target.value.split("\n") })}
+                        placeholder={"npx\n-y\n@playwright/mcp@latest"}
+                      />
+                    </label>
+                    <label className="field">
+                      Рабочая папка (cwd, необязательно)
+                      <input
+                        className="input mono"
+                        value={mcpEditor.input.cwd ?? ""}
+                        onChange={(e) => patchMcpInput({ cwd: e.target.value })}
+                        placeholder="."
+                      />
+                    </label>
+                    <div className="kv-editor">
+                      <div className="kv-editor-head">
+                        <span className="field-label">Переменные окружения</span>
+                        <button className="btn small" type="button" onClick={() => addMcpKv("env")}>
+                          <Plus size={13} /> Добавить
+                        </button>
+                      </div>
+                      {mcpEditor.input.env.map((kv, i) => (
+                        <div className="kv-row" key={i}>
+                          <input
+                            className="input mono"
+                            placeholder="API_KEY"
+                            aria-label={`Имя переменной ${i + 1}`}
+                            value={kv.name}
+                            onChange={(e) => patchMcpKv("env", i, "name", e.target.value)}
+                          />
+                          <input
+                            className="input mono"
+                            placeholder="{env:API_KEY}"
+                            aria-label={`Значение переменной ${i + 1}`}
+                            value={kv.value}
+                            onChange={(e) => patchMcpKv("env", i, "value", e.target.value)}
+                          />
+                          <button
+                            className="icon-plain danger"
+                            type="button"
+                            aria-label={`Удалить переменную ${i + 1}`}
+                            onClick={() => removeMcpKv("env", i)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                      {mcpEditor.input.env.length === 0 && <p className="hint-line">Переменные окружения не заданы.</p>}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <label className="field">
+                      URL сервера (Streamable HTTP)
+                      <input
+                        className="input mono"
+                        value={mcpEditor.input.url ?? ""}
+                        onChange={(e) => patchMcpInput({ url: e.target.value })}
+                        placeholder="https://mcp.example.com/mcp"
+                      />
+                    </label>
+                    <label className="check-inline">
+                      <input
+                        type="checkbox"
+                        checked={mcpEditor.input.oauth}
+                        onChange={(e) => patchMcpInput({ oauth: e.target.checked })}
+                      />
+                      <span>Использовать OAuth (по умолчанию для удалённых серверов). Снимите флажок для API-ключа в заголовке.</span>
+                    </label>
+                    <div className="kv-editor">
+                      <div className="kv-editor-head">
+                        <span className="field-label">HTTP-заголовки</span>
+                        <button className="btn small" type="button" onClick={() => addMcpKv("headers")}>
+                          <Plus size={13} /> Добавить
+                        </button>
+                      </div>
+                      {mcpEditor.input.headers.map((kv, i) => (
+                        <div className="kv-row" key={i}>
+                          <input
+                            className="input mono"
+                            placeholder="Authorization"
+                            aria-label={`Имя заголовка ${i + 1}`}
+                            value={kv.name}
+                            onChange={(e) => patchMcpKv("headers", i, "name", e.target.value)}
+                          />
+                          <input
+                            className="input mono"
+                            placeholder="Bearer {env:TOKEN}"
+                            aria-label={`Значение заголовка ${i + 1}`}
+                            value={kv.value}
+                            onChange={(e) => patchMcpKv("headers", i, "value", e.target.value)}
+                          />
+                          <button
+                            className="icon-plain danger"
+                            type="button"
+                            aria-label={`Удалить заголовок ${i + 1}`}
+                            onClick={() => removeMcpKv("headers", i)}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      ))}
+                      {mcpEditor.input.headers.length === 0 && <p className="hint-line">Заголовки не заданы.</p>}
+                    </div>
+                  </>
+                )}
+                <div className="mcp-flags">
+                  <label className="check-inline">
+                    <input
+                      type="checkbox"
+                      checked={!mcpEditor.input.disabled}
+                      onChange={(e) => patchMcpInput({ disabled: !e.target.checked })}
+                    />
+                    <span>Сервер включён (не disabled)</span>
+                  </label>
+                  <label className="check-inline">
+                    <input
+                      type="checkbox"
+                      checked={mcpEditor.input.codemode}
+                      onChange={(e) => patchMcpInput({ codemode: e.target.checked })}
+                    />
+                    <span>Code Mode</span>
+                  </label>
+                </div>
+                <details className="restore-preview">
+                  <summary>Предпросмотр JSON, который будет записан</summary>
+                  <pre className="backup-preview" tabIndex={0} aria-label="Предпросмотр MCP-сервера">
+                    {mcpInputPreview(mcpEditor.input)}
+                  </pre>
+                </details>
+                <p className="hint-line">
+                  Область: {mcpEditor.scope === "project" ? `проект ${inventoryProject}` : "глобально"} ·{" "}
+                  <code>opencode.json(c)</code>. Секретные значения указывайте только как{" "}
+                  <code>{"{env:ИМЯ}"}</code> или <code>{"{file:путь}"}</code>; литеральные секреты отклоняются.
+                </p>
+              </>
+            )}
           </div>
         </Modal>
       )}

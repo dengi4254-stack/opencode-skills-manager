@@ -372,6 +372,55 @@ export interface ToolStatus {
   version?: string;
 }
 
+export interface McpCatalogEnv {
+  name: string;
+  description: string;
+  required: boolean;
+}
+
+export interface McpCatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  repo: string;
+  repoUrl: string;
+  stars?: number;
+  license: string;
+  kind: string;
+  command: string[];
+  url?: string;
+  oauth: boolean;
+  env: McpCatalogEnv[];
+  docsUrl: string;
+  notes?: string;
+}
+
+export interface McpCatalog {
+  schemaVersion: number;
+  generatedAt: string;
+  servers: McpCatalogEntry[];
+}
+
+export interface McpKeyValue {
+  name: string;
+  value: string;
+}
+
+export interface McpServerInput {
+  name: string;
+  kind: string;
+  disabled: boolean;
+  codemode: boolean;
+  pool?: boolean;
+  protocol?: string;
+  command: string[];
+  cwd?: string;
+  url?: string;
+  oauth: boolean;
+  env: McpKeyValue[];
+  headers: McpKeyValue[];
+}
+
 export interface FileBackupInfo {
   id: string;
   kind: string;
