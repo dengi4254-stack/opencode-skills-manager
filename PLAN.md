@@ -22,8 +22,18 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.6.0
-- Артефакт: `OpenCode.Skills.Manager_0.6.0_x64-setup.exe` (4 750 670 байт), SHA-256 `c2fefa81e4e5a7f13b1069cd00d60da4b160396b1a7d6eafde9815a7306ce92c`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.7.0
+- Артефакт: `OpenCode.Skills.Manager_0.7.0_x64-setup.exe` (4 819 407 байт), SHA-256 `30d9ba9a2477c9207b222336e8b84725418d80b0091c85cddb8a6a35e5f623bc`.
+
+## Версия 0.7.0 — Этап 3
+- [x] Сервис управляемых файлов `ocsm-opencode::manage`: разрешённые корни `agents/` и `AGENTS.md`, проверка путей, ID агентов, валидация frontmatter/permissions.
+- [x] Транзакции файлов: резервная копия → атомарная запись → откат; `file_backups` с метаданными, восстановление с сохранением текущей версии, откат создания (удаление файла).
+- [x] 7 Tauri-команд: чтение, сохранение и удаление агентов/правил, список/восстановление/удаление файловых копий.
+- [x] Интерфейс: создание/редактирование/удаление файловых агентов, управление AGENTS.md, 4 шаблона правил, diff-предпросмотр, ошибки валидации, раздел «Копии правил и агентов» на странице резервных копий.
+- [x] Совместимость с OpenCode 2.6.7 подтверждена: `opencode --standalone debug agents` в изолированном `OPENCODE_CONFIG_DIR` видит созданного агента `reviewer`.
+- [x] Тесты: `ocsm-opencode` 8 + 1 ignored, core 30 + 1 ignored, indexer 3, desktop 6 + 2 ignored, Vitest 8, Playwright 5 + axe 0 нарушений.
+- [x] CI и Release workflow успешно; релиз v0.7.0 опубликован, установщик установлен и запущен.
+- [x] Отчёт: `docs/development/STAGE_3_REPORT.md`.
 
 ## Версия 0.6.0 — Этап 2
 - [x] Новый крейт `ocsm-opencode`: JSONC-парсер, чтение глобальной/проектной/системной конфигурации OpenCode (только чтение).
