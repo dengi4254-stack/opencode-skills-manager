@@ -372,6 +372,32 @@ export interface ToolStatus {
   version?: string;
 }
 
+export interface FileBackupInfo {
+  id: string;
+  kind: string;
+  action: string;
+  targetPath: string;
+  scope: string;
+  projectPath?: string;
+  createdAt: string;
+  existed: boolean;
+  sizeBefore?: number;
+  sizeAfter?: number;
+  hasPrevious: boolean;
+}
+
+export interface RestoreFileOutcome {
+  targetPath: string;
+  backupId?: string;
+  removed: boolean;
+}
+
+export interface SavedFileOutcome {
+  path: string;
+  backupId: string;
+  created: boolean;
+}
+
 export interface CategoryDef {
   id: string;
   title: string;

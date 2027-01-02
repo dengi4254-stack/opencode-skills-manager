@@ -5,6 +5,7 @@ import type {
   BackupView,
   Catalog,
   CatalogPayload,
+  FileBackupInfo,
   InstallOutcome,
   InstallPlan,
   InstalledSkill,
@@ -14,6 +15,8 @@ import type {
   RefreshOutcome,
   RemoveOutcome,
   RestoreBackupOutcome,
+  RestoreFileOutcome,
+  SavedFileOutcome,
   ScanFinding,
   Settings,
   SkillEntry,
@@ -32,7 +35,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.6.0",
+  version: "0.7.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -85,6 +88,34 @@ for (const id of ["test-driven-development", "brainstorming"]) {
 }
 const sec = primary("security-audit");
 if (sec) installed["security-audit"] = makeInstalled(sec, "global", "old-hash-for-update-demo");
+
+const mockManagedFiles: Record<string, string> = {
+  "C:\\Users\\Дмитрий\\.config\\opencode\\agents\\reviewer.md":
+    "---\ndescription: Проверяет изменения без редактирования файлов.\nmode: subagent\nmodel: opencode/gpt-5#high\npermissions:\n  - action: edit\n    resource: \"*\"\n    effect: deny\n---\n\nПроверяй изменения и сообщай о находках.",
+};
+const mockFileBackups: FileBackupInfo[] = [];
+const mockFileBackupPrevious: Record<string, string | undefined> = {};
+let mockFileBackupSeq = 0;
+
+function mockFileBackup(kind: string, action: string, target: string, scope: string, project?: string | null): FileBackupInfo {
+  const previous = mockManagedFiles[target];
+  const id = `mock-${Date.now()}-${++mockFileBackupSeq}`;
+  mockFileBackupPrevious[id] = previous;
+  const info: FileBackupInfo = {
+    id,
+    kind,
+    action,
+    targetPath: target,
+    scope,
+    projectPath: project ?? undefined,
+    createdAt: now(),
+    existed: previous !== undefined,
+    sizeBefore: previous?.length,
+    hasPrevious: previous !== undefined,
+  };
+  mockFileBackups.unshift(info);
+  return info;
+}
 
 let activity: ActivityEntry[] = [
   { time: "2027-01-01T09:15:00Z", kind: "install", message: "Установлен навык test-driven-development (глобально)", skillId: "test-driven-development" },
@@ -546,6 +577,72 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       return out({ available: false, current: appInfo.version });
     case "get_opencode_inventory":
       return out(mockInventory(args.project_path ? String(args.project_path) : null));
+    case "read_managed_file": {
+      const p = String(args.path);
+      if (!(p in mockManagedFiles)) throw new Error("Файл не найден");
+      return out(mockManagedFiles[p]);
+    }
+    case "save_agent_file": {
+      const scope = String(args.scope || "global");
+      const project = args.project_path ? String(args.project_path) : null;
+      const id = args.id ? String(args.id) : null;
+      let target = args.existing_path ? String(args.existing_path) : "";
+      if (!target) {
+        if (!id) throw new Error("Укажите ID агента");
+        target =
+          scope === "project" && project
+            ? `${project}\\.opencode\\agents\\${id}.md`
+            : `C:\\Users\\Дмитрий\\.config\\opencode\\agents\\${id}.md`;
+      }
+      if (!args.existing_path && target in mockManagedFiles) throw new Error("Агент с таким ID уже существует");
+      const created = !(target in mockManagedFiles);
+      const backup = mockFileBackup("agent", created ? "create" : "update", target, scope, project);
+      mockManagedFiles[target] = String(args.content);
+      const res: SavedFileOutcome = { path: target, backupId: backup.id, created };
+      return out(res);
+    }
+    case "save_rule_file": {
+      const scope = String(args.scope || "global");
+      const project = args.project_path ? String(args.project_path) : null;
+      const target = scope === "project" && project ? `${project}\\AGENTS.md` : "C:\\Users\\Дмитрий\\.config\\opencode\\AGENTS.md";
+      const created = !(target in mockManagedFiles);
+      const backup = mockFileBackup("rule", created ? "create" : "update", target, scope, project);
+      mockManagedFiles[target] = String(args.content);
+      const res: SavedFileOutcome = { path: target, backupId: backup.id, created };
+      return out(res);
+    }
+    case "delete_managed_file": {
+      const target = String(args.path);
+      if (!(target in mockManagedFiles)) throw new Error("Файл не найден");
+      const backup = mockFileBackup(String(args.kind || "agent"), "delete", target, String(args.scope || "global"), args.project_path ? String(args.project_path) : null);
+      delete mockManagedFiles[target];
+      return out(backup);
+    }
+    case "list_file_backups":
+      return out([...mockFileBackups]);
+    case "restore_file_backup": {
+      const id = String(args.id);
+      const b = mockFileBackups.find((x) => x.id === id);
+      if (!b) throw new Error("Резервная копия не найдена");
+      const current = mockManagedFiles[b.targetPath];
+      const newBackup = mockFileBackup(b.kind, "restore-replace", b.targetPath, b.scope, b.projectPath);
+      const prev = mockFileBackupPrevious[id];
+      let removed = false;
+      if (prev !== undefined) mockManagedFiles[b.targetPath] = prev;
+      else {
+        delete mockManagedFiles[b.targetPath];
+        removed = true;
+      }
+      void current;
+      const res: RestoreFileOutcome = { targetPath: b.targetPath, backupId: newBackup.id, removed };
+      return out(res);
+    }
+    case "delete_file_backup": {
+      const id = String(args.id);
+      const idx = mockFileBackups.findIndex((x) => x.id === id);
+      if (idx >= 0) mockFileBackups.splice(idx, 1);
+      return out(undefined);
+    }
     case "check_environment":
       return out([
         { id: "git", name: "Git", found: true, version: "git version 2.51.0.windows.1" },

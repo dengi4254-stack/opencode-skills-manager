@@ -41,6 +41,37 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
   expect(checkResults.violations).toEqual([]);
 });
 
+test("agent and AGENTS.md editors save with backup, diff preview and history", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Проверка и безопасность", exact: true }).click();
+  await page.getByRole("tab", { name: /^Agents/ }).click();
+
+  const reviewer = page.locator("article.check-item", { hasText: "reviewer" }).first();
+  await reviewer.getByRole("button", { name: "Редактировать" }).click();
+  const agentDialog = page.getByRole("dialog", { name: "Редактирование агента" });
+  await expect(agentDialog).toBeVisible();
+  const area = agentDialog.getByRole("textbox", { name: "Содержимое Markdown" });
+  await expect(area).toHaveValue(/Проверяй изменения/);
+  await area.fill((await area.inputValue()) + "\nДополнительная строка.");
+  await agentDialog.getByText(/Предпросмотр изменений/).click();
+  await expect(agentDialog.locator(".diff-preview")).toContainText("+ Дополнительная строка.");
+  await agentDialog.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("сохранён");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page.getByRole("tab", { name: /^Правила/ }).click();
+  await page.getByRole("button", { name: "Глобальный AGENTS.md" }).click();
+  const ruleDialog = page.getByRole("dialog", { name: "Глобальные правила (AGENTS.md)" });
+  await expect(ruleDialog).toBeVisible();
+  await ruleDialog.getByRole("button", { name: "Базовые правила" }).click();
+  await ruleDialog.getByRole("button", { name: "Сохранить", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("Правила сохранены");
+
+  await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Копии правил и агентов" })).toBeVisible();
+  await expect(page.getByText("Правила", { exact: true }).last()).toBeVisible();
+});
+
 test("backup manager previews, restores and deletes backups", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Резервные копии", exact: true }).click();

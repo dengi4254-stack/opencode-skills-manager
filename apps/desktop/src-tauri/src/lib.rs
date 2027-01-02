@@ -651,6 +651,10 @@ impl Backend {
         self.data_dir.join("backups")
     }
 
+    fn backup_data_dir(&self) -> PathBuf {
+        self.data_dir.clone()
+    }
+
     fn state_path(&self) -> PathBuf {
         self.data_dir.join("state.json")
     }
@@ -1767,6 +1771,97 @@ async fn get_opencode_inventory(
     .map_err(|e| format!("внутренняя ошибка инвентаризации: {e}"))?
 }
 
+#[tauri::command(rename_all = "snake_case")]
+async fn read_managed_file(
+    path: String,
+    project_path: Option<String>,
+    kind: String,
+) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::read_managed_file(&path, project_path.as_deref(), &kind)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка чтения файла: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn save_agent_file(
+    backend: State<'_, Backend>,
+    project_path: Option<String>,
+    scope: String,
+    existing_path: Option<String>,
+    id: Option<String>,
+    content: String,
+) -> Result<ocsm_opencode::SavedFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::save_agent_file(
+            &data_dir,
+            project_path.as_deref(),
+            &scope,
+            existing_path.as_deref(),
+            id.as_deref(),
+            &content,
+        )
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка сохранения агента: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn save_rule_file(
+    backend: State<'_, Backend>,
+    project_path: Option<String>,
+    scope: String,
+    content: String,
+) -> Result<ocsm_opencode::SavedFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::save_rule_file(&data_dir, project_path.as_deref(), &scope, &content)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка сохранения правил: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn delete_managed_file(
+    backend: State<'_, Backend>,
+    path: String,
+    project_path: Option<String>,
+    kind: String,
+) -> Result<ocsm_opencode::FileBackupInfo, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::delete_managed_file(&data_dir, &path, &kind, project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка удаления файла: {e}"))?
+}
+
+#[tauri::command]
+fn list_file_backups(backend: State<'_, Backend>) -> Result<Vec<ocsm_opencode::FileBackupInfo>, String> {
+    Ok(ocsm_opencode::list_file_backups(&backend.backup_data_dir()))
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn restore_file_backup(
+    backend: State<'_, Backend>,
+    id: String,
+) -> Result<ocsm_opencode::RestoreFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || ocsm_opencode::restore_file_backup(&data_dir, &id))
+        .await
+        .map_err(|e| format!("внутренняя ошибка восстановления файла: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn delete_file_backup(backend: State<'_, Backend>, id: String) -> Result<(), String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || ocsm_opencode::delete_file_backup(&data_dir, &id))
+        .await
+        .map_err(|e| format!("внутренняя ошибка удаления копии: {e}"))?
+}
+
 #[tauri::command]
 async fn check_environment() -> Result<Vec<ocsm_opencode::ToolStatus>, String> {
     tauri::async_runtime::spawn_blocking(ocsm_opencode::check_environment)
@@ -1896,6 +1991,13 @@ pub fn run() {
             restore_backup,
             delete_backup,
             get_opencode_inventory,
+            read_managed_file,
+            save_agent_file,
+            save_rule_file,
+            delete_managed_file,
+            list_file_backups,
+            restore_file_backup,
+            delete_file_backup,
             check_environment,
             open_folder
         ])

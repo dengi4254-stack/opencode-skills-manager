@@ -1,6 +1,7 @@
 pub mod envcheck;
 pub mod inventory;
 pub mod jsonc;
+pub mod manage;
 
 pub use envcheck::{check_environment, ToolStatus};
 pub use inventory::{
@@ -8,3 +9,8 @@ pub use inventory::{
     RuleInfo, SkillInfo,
 };
 pub use jsonc::{load_jsonc, parse_jsonc, strip_jsonc};
+pub use manage::{
+    delete_file_backup, delete_managed_file, editable_agent_paths, list_file_backups,
+    read_managed_file, restore_file_backup, save_agent_file, save_rule_file,
+    validate_agent_source, FileBackupInfo, RestoreFileOutcome, SavedFileOutcome,
+};

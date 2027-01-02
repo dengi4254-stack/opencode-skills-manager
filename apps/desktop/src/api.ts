@@ -8,6 +8,7 @@ import type {
   BackupView,
   CatalogPayload,
   CustomSourceOutcome,
+  FileBackupInfo,
   InstallOutcome,
   InstallPlan,
   InstalledView,
@@ -16,6 +17,8 @@ import type {
   RefreshOutcome,
   RemoveOutcome,
   RestoreBackupOutcome,
+  RestoreFileOutcome,
+  SavedFileOutcome,
   Settings,
   ToolStatus,
 } from "./types";
@@ -67,6 +70,22 @@ export const api = {
   getOpencodeInventory: (projectPath?: string | null) =>
     call<InventoryReport>("get_opencode_inventory", { project_path: projectPath || null }),
   checkEnvironment: () => call<ToolStatus[]>("check_environment"),
+  readManagedFile: (path: string, projectPath: string | null, kind: string) =>
+    call<string>("read_managed_file", { path, project_path: projectPath, kind }),
+  saveAgentFile: (args: {
+    project_path: string | null;
+    scope: string;
+    existing_path: string | null;
+    id: string | null;
+    content: string;
+  }) => call<SavedFileOutcome>("save_agent_file", args),
+  saveRuleFile: (args: { project_path: string | null; scope: string; content: string }) =>
+    call<SavedFileOutcome>("save_rule_file", args),
+  deleteManagedFile: (path: string, projectPath: string | null, kind: string) =>
+    call<FileBackupInfo>("delete_managed_file", { path, project_path: projectPath, kind }),
+  listFileBackups: () => call<FileBackupInfo[]>("list_file_backups"),
+  restoreFileBackup: (id: string) => call<RestoreFileOutcome>("restore_file_backup", { id }),
+  deleteFileBackup: (id: string) => call<void>("delete_file_backup", { id }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
 };
 

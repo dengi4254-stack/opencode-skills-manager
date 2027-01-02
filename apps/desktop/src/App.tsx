@@ -58,6 +58,7 @@ import {
   type Catalog,
   type CatalogPayload,
   type CustomSourceMeta,
+  type FileBackupInfo,
   type InstallPlan,
   type InstalledSkill,
   type InstalledView,
@@ -91,6 +92,113 @@ interface ConfirmState {
   confirmLabel: string;
   danger?: boolean;
   action: () => Promise<void>;
+}
+
+interface EditorState {
+  kind: "agent" | "rule";
+  mode: "create" | "edit";
+  scope: "global" | "project";
+  path?: string;
+  title: string;
+  content: string;
+  original: string;
+  loading: boolean;
+  busy: boolean;
+  error: string | null;
+}
+
+const AGENT_TEMPLATE = `---
+description: Кратко опишите, для чего нужен агент и когда его вызывать
+mode: subagent
+permissions:
+  - action: edit
+    resource: "*"
+    effect: deny
+---
+
+Опишите роль агента, правила работы и формат отчёта.`;
+
+const RULE_TEMPLATES: Array<{ id: string; label: string; text: string }> = [
+  {
+    id: "base",
+    label: "Базовые правила",
+    text: `# Правила проекта
+
+- Сначала прочитай существующий код и документацию, затем предлагай изменения.
+- Не меняй чужие файлы и конфигурацию без явной необходимости.
+- После изменений запускай проверки и тесты проекта.
+- В ответе кратко перечисляй изменённые файлы и результаты проверок.
+`,
+  },
+  {
+    id: "web",
+    label: "Веб-разработка",
+    text: `# Правила веб-проекта
+
+- Соблюдай доступность (WCAG 2.2 AA): семантика, клавиатура, контраст, focus-видимые элементы.
+- Проверяй адаптивность и состояния загрузки/ошибок/пустых данных.
+- Запускай сборку, линтер и тесты фронтенда после изменений.
+- Не добавляй новые зависимости без необходимости.
+`,
+  },
+  {
+    id: "1c",
+    label: "1С:Предприятие",
+    text: `# Правила разработки 1С
+
+- Не изменяй конфигурацию и внешние обработки без явного подтверждения.
+- Соблюдай стандарты разработки 1С и именование объектов.
+- Для запросов проверяй производительность и использование индексов.
+- Изменения в модулях сопровождай проверкой синтаксиса BSL.
+`,
+  },
+  {
+    id: "rust",
+    label: "Rust и Windows",
+    text: `# Правила Rust/Windows-проекта
+
+- Соблюдай rustfmt и устраняй предупреждения clippy.
+- Не используй unwrap/expect в production-коде без обоснования.
+- Запускай cargo test после изменений; проверяй междисковые сценарии на Windows.
+- Не коммить секреты, ключи подписи и локальные файлы.
+`,
+  },
+];
+
+function buildLineDiff(oldText: string, newText: string): Array<{ kind: "same" | "add" | "del"; text: string }> {
+  const a = oldText.replace(/\r\n/g, "\n").split("\n");
+  const b = newText.replace(/\r\n/g, "\n").split("\n");
+  const n = a.length;
+  const m = b.length;
+  if (n * m > 250000) {
+    return [
+      ...a.map((text) => ({ kind: "del" as const, text })),
+      ...b.map((text) => ({ kind: "add" as const, text })),
+    ];
+  }
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const out: Array<{ kind: "same" | "add" | "del"; text: string }> = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      out.push({ kind: "same", text: a[i] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      out.push({ kind: "del", text: a[i++] });
+    } else {
+      out.push({ kind: "add", text: b[j++] });
+    }
+  }
+  while (i < n) out.push({ kind: "del", text: a[i++] });
+  while (j < m) out.push({ kind: "add", text: b[j++] });
+  return out;
 }
 
 const PAGE_HINTS: Record<ViewId, string> = {
@@ -138,6 +246,20 @@ function backupScopeLabel(b: BackupView): string {
   if (b.scope === "project") return "Проект";
   if (b.scope === "global") return "Глобально";
   return "Назначение не указано";
+}
+
+function fileBackupKindLabel(kind: string): string {
+  if (kind === "agent") return "Агент";
+  if (kind === "rule") return "Правила";
+  return kind;
+}
+
+function fileBackupActionLabel(action: string): string {
+  if (action === "create") return "Создание";
+  if (action === "update") return "Изменение";
+  if (action === "delete") return "Удаление";
+  if (action === "restore-replace") return "Замена при восстановлении";
+  return action;
 }
 
 function trustClass(t: TrustLevel): string {
@@ -356,6 +478,11 @@ export default function App() {
   const [tools, setTools] = useState<ToolStatus[] | null>(null);
   const [toolsBusy, setToolsBusy] = useState(false);
 
+  // File-based agents/rules editing and their backups
+  const [fileBackups, setFileBackups] = useState<FileBackupInfo[]>([]);
+  const [editor, setEditor] = useState<EditorState | null>(null);
+  const [agentNewId, setAgentNewId] = useState("");
+
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
@@ -363,13 +490,14 @@ export default function App() {
   const autoTried = useRef(false);
 
   const reloadAfterChange = useCallback(async () => {
-    const [payload, inst, act, info, s, bks] = await Promise.all([
+    const [payload, inst, act, info, s, bks, fbs] = await Promise.all([
       api.getCatalog(),
       api.getInstalled(),
       api.getActivity(),
       api.getAppInfo(),
       api.getSettings(),
       api.listBackups(),
+      api.listFileBackups(),
     ]);
     setCatalog(payload.catalog);
     setCustomSources(payload.customSources);
@@ -378,18 +506,20 @@ export default function App() {
     setAppInfo(info);
     setSettings(s);
     setBackups(bks);
+    setFileBackups(fbs);
   }, []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [info, payload, inst, act, s, bks] = await Promise.all([
+      const [info, payload, inst, act, s, bks, fbs] = await Promise.all([
         api.getAppInfo(),
         api.getCatalog(),
         api.getInstalled(),
         api.getActivity(),
         api.getSettings(),
         api.listBackups(),
+        api.listFileBackups(),
       ]);
       setAppInfo(info);
       setCatalog(payload.catalog);
@@ -398,6 +528,7 @@ export default function App() {
       setActivity(act);
       setSettings(s);
       setBackups(bks);
+      setFileBackups(fbs);
       setLoadError(null);
     } catch (e) {
       setLoadError(String(e));
@@ -1170,6 +1301,207 @@ export default function App() {
     } finally {
       setToolsBusy(false);
     }
+  };
+
+  // ---- Agents / rules editing ------------------------------------------------
+  const requireProject = (): string | null => {
+    const p = inventoryProject.trim();
+    if (!p) {
+      pushToast("info", "Сначала выберите папку проекта в разделе «Проверка»");
+      return null;
+    }
+    return p;
+  };
+
+  const openAgentCreate = (scope: "global" | "project") => {
+    if (scope === "project" && !requireProject()) return;
+    setAgentNewId("");
+    setEditor({
+      kind: "agent",
+      mode: "create",
+      scope,
+      title: scope === "project" ? "Новый агент проекта" : "Новый глобальный агент",
+      content: AGENT_TEMPLATE,
+      original: "",
+      loading: false,
+      busy: false,
+      error: null,
+    });
+  };
+
+  const openAgentEdit = async (path: string, scope: string) => {
+    const scopeNorm: "global" | "project" = scope === "project" ? "project" : "global";
+    setEditor({
+      kind: "agent",
+      mode: "edit",
+      scope: scopeNorm,
+      path,
+      title: "Редактирование агента",
+      content: "",
+      original: "",
+      loading: true,
+      busy: false,
+      error: null,
+    });
+    try {
+      const text = await api.readManagedFile(path, inventoryProject.trim() || null, "agent");
+      setEditor((prev) => (prev ? { ...prev, content: text, original: text, loading: false } : prev));
+    } catch (e) {
+      setEditor((prev) => (prev ? { ...prev, loading: false, error: String(e) } : prev));
+    }
+  };
+
+  const rulePathFor = (scope: "global" | "project"): string => {
+    const sep = inventory?.globalConfigDir.includes("\\") ? "\\" : "/";
+    if (scope === "project") {
+      const p = inventoryProject.trim();
+      return `${p}${sep}AGENTS.md`;
+    }
+    return `${inventory?.globalConfigDir ?? ""}${sep}AGENTS.md`;
+  };
+
+  const openRuleEdit = async (scope: "global" | "project") => {
+    if (scope === "project" && !requireProject()) return;
+    const path = rulePathFor(scope);
+    setEditor({
+      kind: "rule",
+      mode: "edit",
+      scope,
+      path,
+      title: scope === "project" ? "Правила проекта (AGENTS.md)" : "Глобальные правила (AGENTS.md)",
+      content: "",
+      original: "",
+      loading: true,
+      busy: false,
+      error: null,
+    });
+    try {
+      const text = await api.readManagedFile(path, inventoryProject.trim() || null, "rule");
+      setEditor((prev) => (prev ? { ...prev, content: text, original: text, loading: false, mode: "edit" } : prev));
+    } catch (e) {
+      const message = String(e);
+      if (message.includes("не найден")) {
+        // New file: keep the editor open with a ready template.
+        setEditor((prev) =>
+          prev
+            ? { ...prev, content: RULE_TEMPLATES[0].text, original: "", loading: false, mode: "create" }
+            : prev,
+        );
+      } else {
+        setEditor((prev) => (prev ? { ...prev, loading: false, error: message } : prev));
+      }
+    }
+  };
+
+  const saveEditor = async () => {
+    if (!editor || editor.busy) return;
+    const project = inventoryProject.trim() || null;
+    setEditor((prev) => (prev ? { ...prev, busy: true, error: null } : prev));
+    try {
+      if (editor.kind === "agent") {
+        const id = editor.mode === "create" ? agentNewId.trim() : null;
+        if (editor.mode === "create" && !id) throw new Error("Укажите ID агента");
+        await api.saveAgentFile({
+          project_path: editor.scope === "project" ? project : null,
+          scope: editor.scope,
+          existing_path: editor.mode === "edit" ? editor.path ?? null : null,
+          id,
+          content: editor.content,
+        });
+        pushToast("success", `Агент ${id ?? ""} сохранён · резервная копия создана`.replace(/\s+/g, " "));
+      } else {
+        await api.saveRuleFile({
+          project_path: editor.scope === "project" ? project : null,
+          scope: editor.scope,
+          content: editor.content,
+        });
+        pushToast("success", "Правила сохранены · резервная копия создана");
+      }
+      setEditor(null);
+      await reloadAfterChange();
+      setInventoryNonce((n) => n + 1);
+    } catch (e) {
+      setEditor((prev) => (prev ? { ...prev, busy: false, error: String(e) } : prev));
+    }
+  };
+
+  const requestDeleteManaged = (path: string, kind: "agent" | "rule", label: string) => {
+    setConfirmState({
+      title: `Удалить ${kind === "agent" ? "агента" : "правила"}?`,
+      confirmLabel: "Удалить",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Файл <b className="mono">{path}</b> будет удалён. Перед удалением содержимое сохранится в резервной копии.
+          </p>
+          <div className="notice warning">
+            <AlertTriangle size={16} />
+            <span>OpenCode перестанет видеть этот {kind === "agent" ? "агент" : "файл правил"} после перезапуска или новой сессии.</span>
+          </div>
+        </div>
+      ),
+      action: async () => {
+        await api.deleteManagedFile(path, inventoryProject.trim() || null, kind);
+        await reloadAfterChange();
+        setInventoryNonce((n) => n + 1);
+        pushToast("success", `${label} удалён · резервная копия сохранена`);
+      },
+    });
+  };
+
+  const requestRestoreFileBackup = (b: FileBackupInfo) => {
+    setConfirmState({
+      title: "Восстановить файл из резервной копии?",
+      confirmLabel: "Восстановить",
+      body: (
+        <div className="confirm-body">
+          <p>
+            Файл <b className="mono">{b.targetPath}</b> будет приведён к состоянию из копии ({fileBackupActionLabel(b.action)}).
+          </p>
+          {b.action === "create" || !b.existed ? (
+            <div className="notice warning">
+              <AlertTriangle size={16} />
+              <span>Копия была создана перед созданием файла: восстановление удалит этот файл.</span>
+            </div>
+          ) : (
+            <div className="notice info">
+              <Info size={16} />
+              <span>Текущее содержимое файла сначала будет сохранено в новую резервную копию.</span>
+            </div>
+          )}
+        </div>
+      ),
+      action: async () => {
+        const res = await api.restoreFileBackup(b.id);
+        await reloadAfterChange();
+        setInventoryNonce((n) => n + 1);
+        pushToast(
+          "success",
+          res.removed ? `Файл удалён при откате: ${res.targetPath}` : `Файл восстановлен: ${res.targetPath}`,
+        );
+      },
+    });
+  };
+
+  const requestDeleteFileBackup = (b: FileBackupInfo) => {
+    setConfirmState({
+      title: "Удалить резервную копию файла?",
+      confirmLabel: "Удалить копию",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>
+            Копия файла <b className="mono">{b.targetPath}</b> от {formatDate(b.createdAt)} будет удалена без возможности восстановления.
+          </p>
+        </div>
+      ),
+      action: async () => {
+        await api.deleteFileBackup(b.id);
+        await reloadAfterChange();
+        pushToast("success", "Резервная копия файла удалена");
+      },
+    });
   };
 
   // ---- Settings & updates ---------------------------------------------------
@@ -2243,6 +2575,42 @@ export default function App() {
                 )}
               </>
             )}
+            {fileBackups.length > 0 && (
+              <div className="panel file-backups-panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Копии правил и агентов</h3>
+                    <p>Создаются перед каждым изменением AGENTS.md или файла агента. Восстановление тоже сохраняет текущую версию.</p>
+                  </div>
+                </div>
+                <div className="check-list">
+                  {fileBackups.map((b) => (
+                    <div className="check-item" key={b.id}>
+                      <div className="check-item-head">
+                        <h4 className="check-rule-kind">{fileBackupKindLabel(b.kind)}</h4>
+                        <span className="tag">{fileBackupActionLabel(b.action)}</span>
+                        <span className="meta">{formatDate(b.createdAt)}</span>
+                        {b.sizeBefore !== undefined && <span className="meta">{formatBytes(b.sizeBefore)}</span>}
+                      </div>
+                      <div className="check-path mono">{b.targetPath}</div>
+                      <div className="check-item-actions">
+                        <button className="btn small" onClick={() => requestRestoreFileBackup(b)}>
+                          <RotateCcw size={14} /> Восстановить
+                        </button>
+                        <button
+                          className="icon-plain danger"
+                          title="Удалить резервную копию файла"
+                          aria-label={`Удалить резервную копию файла ${b.targetPath}`}
+                          onClick={() => requestDeleteFileBackup(b)}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -2434,6 +2802,19 @@ export default function App() {
 
                 {checkTab === "agents" && (
                   <div className="check-panel" role="tabpanel">
+                    <div className="check-actions">
+                      <button className="btn accent small" onClick={() => openAgentCreate("global")}>
+                        <Plus size={14} /> Новый глобальный агент
+                      </button>
+                      <button
+                        className="btn small"
+                        onClick={() => openAgentCreate("project")}
+                        disabled={!inventoryProject.trim()}
+                        title={!inventoryProject.trim() ? "Сначала выберите проект" : undefined}
+                      >
+                        <Plus size={14} /> Агент проекта
+                      </button>
+                    </div>
                     {inventory.agents.length === 0 ? (
                       <EmptyState
                         icon={<Sparkles size={28} />}
@@ -2463,6 +2844,22 @@ export default function App() {
                             </div>
                             <div className="check-path mono">{a.path}</div>
                             {a.error && <div className="check-error">{a.error}</div>}
+                            {a.origin === "file" && a.scope !== "system" && (
+                              <div className="check-item-actions">
+                                <button className="btn small" onClick={() => void openAgentEdit(a.path, a.scope)}>
+                                  <FileText size={14} /> Редактировать
+                                </button>
+                                <button
+                                  className="btn small danger-ghost"
+                                  onClick={() => requestDeleteManaged(a.path, "agent", `Агент ${a.id}`)}
+                                >
+                                  <Trash2 size={14} /> Удалить
+                                </button>
+                              </div>
+                            )}
+                            {a.origin === "config" && (
+                              <div className="check-meta">Агент задан в opencode.json(c) — редактирование в конфигурации пока не поддерживается.</div>
+                            )}
                           </article>
                         ))}
                       </div>
@@ -2524,6 +2921,19 @@ export default function App() {
 
                 {checkTab === "rules" && (
                   <div className="check-panel" role="tabpanel">
+                    <div className="check-actions">
+                      <button className="btn accent small" onClick={() => void openRuleEdit("global")}>
+                        <FileText size={14} /> Глобальный AGENTS.md
+                      </button>
+                      <button
+                        className="btn small"
+                        onClick={() => void openRuleEdit("project")}
+                        disabled={!inventoryProject.trim()}
+                        title={!inventoryProject.trim() ? "Сначала выберите проект" : undefined}
+                      >
+                        <FileText size={14} /> AGENTS.md проекта
+                      </button>
+                    </div>
                     {inventory.rules.length === 0 ? (
                       <EmptyState
                         icon={<FileText size={28} />}
@@ -2551,10 +2961,31 @@ export default function App() {
                             </div>
                             <div className="check-path mono">{r.path}</div>
                             {r.detail && <div className="check-meta">{r.detail}</div>}
+                            {r.kind === "agents_md" && r.source === "auto" && (r.scope === "global" || r.scope === "project") && (
+                              <div className="check-item-actions">
+                                <button
+                                  className="btn small"
+                                  onClick={() => void openRuleEdit(r.scope === "project" ? "project" : "global")}
+                                >
+                                  <FileText size={14} /> Редактировать
+                                </button>
+                                <button
+                                  className="btn small danger-ghost"
+                                  onClick={() => requestDeleteManaged(r.path, "rule", "AGENTS.md")}
+                                >
+                                  <Trash2 size={14} /> Удалить
+                                </button>
+                              </div>
+                            )}
                           </article>
                         ))}
                       </div>
                     )}
+                    <p className="hint-line">
+                      Управление доступно для AGENTS.md (глобального и проектного). Записи instructions из
+                      opencode.json(c) и CLAUDE.md пока показываются только для просмотра. Шаблоны правил доступны в
+                      редакторе.
+                    </p>
                   </div>
                 )}
 
@@ -3515,6 +3946,142 @@ export default function App() {
               Исходная резервная копия останется на месте. Если по этому пути уже установлен навык, его текущая
               версия также будет сохранена в резервных копиях.
             </p>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Agent / rule editor modal ---------------- */}
+      {editor && (
+        <Modal
+          title={editor.title}
+          subtitle={
+            editor.kind === "agent"
+              ? "Файловый Markdown-агент OpenCode. Перед сохранением проверяются frontmatter и permissions."
+              : "Правила OpenCode (AGENTS.md). Перед сохранением создаётся резервная копия."
+          }
+          onClose={() => {
+            if (!editor.busy) setEditor(null);
+          }}
+          busy={editor.busy}
+          width={860}
+          footer={
+            <>
+              <button className="btn" onClick={() => setEditor(null)} disabled={editor.busy}>
+                Отмена
+              </button>
+              <button
+                className="btn accent"
+                onClick={() => void saveEditor()}
+                disabled={
+                  editor.loading ||
+                  editor.busy ||
+                  !editor.content.trim() ||
+                  (editor.kind === "agent" && editor.mode === "create" && !agentNewId.trim())
+                }
+              >
+                {editor.busy ? <LoaderCircle size={15} className="spin" /> : <Save size={15} />}
+                Сохранить
+              </button>
+            </>
+          }
+        >
+          <div className="editor-modal">
+            {editor.loading ? (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Читаем файл…
+              </div>
+            ) : (
+              <>
+                {editor.error && (
+                  <div className="notice danger" role="alert">
+                    <AlertTriangle size={16} />
+                    <span>{editor.error}</span>
+                  </div>
+                )}
+                {editor.kind === "agent" && editor.mode === "create" && (
+                  <div className="editor-row">
+                    <label className="field">
+                      ID агента
+                      <input
+                        className="input mono"
+                        placeholder="reviewer или team/reviewer"
+                        value={agentNewId}
+                        onChange={(e) => setAgentNewId(e.target.value)}
+                      />
+                    </label>
+                    <span className="hint-line">
+                      Файл:{" "}
+                      <code className="mono">
+                        {editor.scope === "project" ? "<проект>/.opencode/agents/" : "~/.config/opencode/agents/"}
+                        {agentNewId.trim() || "<id>"}.md
+                      </code>
+                    </span>
+                  </div>
+                )}
+                {editor.kind === "agent" && editor.mode === "edit" && editor.path && (
+                  <div className="check-project">
+                    <FileText size={14} />
+                    <span className="mono">{editor.path}</span>
+                  </div>
+                )}
+                {editor.kind === "rule" && (
+                  <div className="editor-templates">
+                    <span className="field-label">Шаблон правил</span>
+                    <div className="button-row">
+                      {RULE_TEMPLATES.map((t) => (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className="btn small"
+                          onClick={() => setEditor((prev) => (prev ? { ...prev, content: t.text } : prev))}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="hint-line">
+                      Вставка шаблона заменит текст в редакторе; изменения можно посмотреть ниже и отменить до
+                      сохранения.
+                    </p>
+                  </div>
+                )}
+                <label className="field editor-field">
+                  Содержимое Markdown
+                  <textarea
+                    className="input mono editor-textarea"
+                    value={editor.content}
+                    onChange={(e) => setEditor((prev) => (prev ? { ...prev, content: e.target.value } : prev))}
+                    spellCheck={false}
+                    rows={18}
+                    aria-label="Содержимое Markdown"
+                  />
+                </label>
+                {(() => {
+                  const diff = buildLineDiff(editor.original, editor.content);
+                  const changed = diff.filter((l) => l.kind !== "same").length;
+                  return (
+                    <details className="restore-preview editor-diff">
+                      <summary>Предпросмотр изменений ({changed} строк)</summary>
+                      <pre className="diff-preview" tabIndex={0} aria-label="Предпросмотр изменений">
+                        {diff.map((l, i) => (
+                          <span key={i} className={`diff-line ${l.kind}`}>
+                            {l.kind === "add" ? "+ " : l.kind === "del" ? "- " : "  "}
+                            {l.text}
+                            {"\n"}
+                          </span>
+                        ))}
+                      </pre>
+                    </details>
+                  );
+                })()}
+                <p className="hint-line">
+                  Перед сохранением создаётся резервная копия.{" "}
+                  {editor.kind === "agent"
+                    ? "Агент должен содержать корректный frontmatter с description и mode; поддерживаются permissions, model, disabled, hidden."
+                    : "AGENTS.md загружается OpenCode как инструкции; изменения вступят в силу после перезапуска или новой сессии."}
+                </p>
+              </>
+            )}
           </div>
         </Modal>
       )}
