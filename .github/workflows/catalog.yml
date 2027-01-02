@@ -47,7 +47,8 @@ jobs:
             --translations catalog/translations.json \
             --out catalog-dist \
             --cache .catalog-cache \
-            --version "$VERSION"
+            --version "$VERSION" \
+            --lock-out .catalog-cache/build-lock.json
           # New skills may appear after sources are updated. Translate them
           # automatically (best effort) and rebuild from the same snapshots.
           python3 scripts/translate_catalog.py --input catalog-dist/catalog.json \
@@ -59,6 +60,7 @@ jobs:
             --out catalog-dist \
             --cache .catalog-cache \
             --version "$VERSION" \
+            --lock-in .catalog-cache/build-lock.json \
             --skip-fetch
           cargo run -q -p ocsm-indexer -- sign \
             --file catalog-dist/catalog.json \

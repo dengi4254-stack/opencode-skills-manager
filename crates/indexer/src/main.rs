@@ -41,6 +41,12 @@ enum Cmd {
         version: Option<String>,
         #[arg(long)]
         skip_fetch: bool,
+        /// Write the resolved source commits to a JSON lock file.
+        #[arg(long)]
+        lock_out: Option<PathBuf>,
+        /// Reuse commits from a lock file instead of resolving branches again.
+        #[arg(long)]
+        lock_in: Option<PathBuf>,
     },
     /// Sign a file with Ed25519 (base64 key)
     Sign {
@@ -225,8 +231,16 @@ fn cache_root(cache: &Path, source_id: &str, commit: &str) -> PathBuf {
     cache.join(source_id).join(commit)
 }
 
-fn ensure_snapshot(source: &SourceConfig, cache: &Path, skip_fetch: bool) -> Result<(String, PathBuf)> {
-    let commit = resolve_commit(&source.repo, &source.git_ref)?;
+fn ensure_snapshot(
+    source: &SourceConfig,
+    cache: &Path,
+    skip_fetch: bool,
+    locked_commit: Option<&str>,
+) -> Result<(String, PathBuf)> {
+    let commit = match locked_commit {
+        Some(c) if is_hex_sha(c) => c.to_ascii_lowercase(),
+        _ => resolve_commit(&source.repo, &source.git_ref)?,
+    };
     let root = cache_root(cache, &source.id, &commit);
     let marker = root.join(".ocsm-extracted");
     if marker.exists() {
@@ -276,7 +290,16 @@ fn build_catalog(
     only: Option<&str>,
     version: Option<&str>,
     skip_fetch: bool,
+    lock_in: Option<&Path>,
+    lock_out: Option<&Path>,
 ) -> Result<Catalog> {
+    let locked_commits: BTreeMap<String, String> = match lock_in {
+        Some(p) => serde_json::from_str(&fs::read_to_string(p).with_context(|| {
+            format!("чтение lock-файла {}", p.display())
+        })?)
+        .with_context(|| format!("разбор lock-файла {}", p.display()))?,
+        None => BTreeMap::new(),
+    };
     let sources_file = load_sources(sources_path)?;
     let overrides = load_overrides(overrides_path)?;
     let translations = load_translations(translations_path)?;
@@ -325,13 +348,16 @@ fn build_catalog(
     let mut invalid_excluded = 0usize;
     let mut duplicate_candidates = 0usize;
     let mut source_order: BTreeMap<String, usize> = BTreeMap::new();
+    let mut resolved_commits: BTreeMap<String, String> = BTreeMap::new();
 
     for (idx, source) in &enabled {
         println!("[{}] {} ({})", idx + 1, source.id, source.repo);
         // A failed source must fail the build: a signed catalog silently missing
         // skills would look valid to every installed app.
-        let (commit, root) = ensure_snapshot(source, cache, skip_fetch)
+        let locked = locked_commits.get(&source.id).map(String::as_str);
+        let (commit, root) = ensure_snapshot(source, cache, skip_fetch, locked)
             .with_context(|| format!("не удалось получить источник {}", source.id))?;
+        resolved_commits.insert(source.id.clone(), commit.clone());
         let license = source
             .license
             .clone()
@@ -432,6 +458,13 @@ fn build_catalog(
             skill_count: kept,
             stars,
         });
+    }
+
+    if let Some(path) = lock_out {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(path, serde_json::to_vec_pretty(&resolved_commits)?)?;
     }
 
     // Group by ID, rank variants, keep at most MAX_VARIANTS_PER_ID.
@@ -624,6 +657,8 @@ fn main() -> Result<()> {
             only,
             version,
             skip_fetch,
+            lock_out,
+            lock_in,
         } => {
             build_catalog(
                 &sources,
@@ -634,6 +669,8 @@ fn main() -> Result<()> {
                 only.as_deref(),
                 version.as_deref(),
                 skip_fetch,
+                lock_in.as_deref(),
+                lock_out.as_deref(),
             )?;
         }
         Cmd::Sign { file, key, out } => sign_file(&file, &key, &out)?,
