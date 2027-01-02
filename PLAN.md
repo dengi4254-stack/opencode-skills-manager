@@ -22,8 +22,17 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.5.0
-- Артефакт: `OpenCode.Skills.Manager_0.5.0_x64-setup.exe` (4 647 824 байта), SHA-256 `e3d976027ae89838eb38363a07e5410df7281b77d29fb8cdd2961554b904d76e`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.6.0
+- Артефакт: `OpenCode.Skills.Manager_0.6.0_x64-setup.exe` (4 750 670 байт), SHA-256 `c2fefa81e4e5a7f13b1069cd00d60da4b160396b1a7d6eafde9815a7306ce92c`.
+
+## Версия 0.6.0 — Этап 2
+- [x] Новый крейт `ocsm-opencode`: JSONC-парсер, чтение глобальной/проектной/системной конфигурации OpenCode (только чтение).
+- [x] Инвентаризация Skills (плоские `.md`, `.opencode/skill`, явные `skills` из конфигурации, приоритеты и дубликаты), Agents (файлы, legacy-каталоги, JSONC, встроенные ID), MCP (`mcp.servers` и V1, маскирование секретов, предупреждения), правил (`AGENTS.md`/`CLAUDE.md`/`instructions`, эвристика дублей строк).
+- [x] Раздел «Проверка и безопасность»: сводка, вкладки, проблемы с файлами и рекомендациями, конфигурация, зависимости и проверка окружения по кнопке.
+- [x] Tauri-команды `get_opencode_inventory`, `check_environment`; реальный read-only smoke на конфигурации пользователя: 1 конфиг, 5 навыков, 1 MCP, 0 проблем.
+- [x] Тесты: `ocsm-opencode` 5 + 1 ignored (smoke), core 30 + 1 ignored, indexer 3, backend 6 + 2 ignored, Vitest 8, Playwright 4 + axe 0 нарушений (включая раздел «Проверка»).
+- [x] CI, Release workflow успешно; релиз v0.6.0 опубликован, установщик скачан, установлен и запущен.
+- [x] Отчёт: `docs/development/STAGE_2_REPORT.md`.
 
 ## Версия 0.5.0 — Этап 1
 - [x] Междисковые операции `C:` ↔ `D:` для бэкапа/восстановления (fallback copy+delete) и тест на реальном `D:`.
