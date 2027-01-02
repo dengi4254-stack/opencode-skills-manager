@@ -22,8 +22,17 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.8.1
-- Артефакт: `OpenCode.Skills.Manager_0.8.1_x64-setup.exe` (4 896 295 байт), SHA-256 `5dc2b8eee3344559b83ade6834437eaabfcc58ecdc4ce96d3314947db813f9dc`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.9.0
+- Артефакт: `OpenCode.Skills.Manager_0.9.0_x64-setup.exe` (5 031 364 байта), SHA-256 `82efee879907f8c0c466d7a4b2c3fb518c1ce7e2ac466e26bfae0f851e46e690`.
+
+## Версия 0.9.0 — Этап 5
+- [x] Профили (`profiles.rs`): снимок текущего состояния Skills/Agents/AGENTS.md/MCP глобально или в проект, CRUD, копия, экспорт/импорт JSON, история запусков, откат через бэкапы.
+- [x] Локальная библиотека (`library.rs`): импорт папки и установленного навыка, заметки/теги, поиск/категории, офлайн-установка через ядро, экспорт/импорт JSON-бандла, удаление.
+- [x] Отдельная страница MCP с поиском, категориями, звёздами, настройкой и списком настроенных серверов.
+- [x] Фильтр навыков по звёздам (100+/1 000+/10 000+) в каталоге и списке.
+- [x] Тесты: `ocsm-opencode` 16 + 1 ignored, core 30 + 1 ignored, indexer 3, desktop 6 + 2 ignored, Vitest 8, Playwright 7 + axe 0 нарушений.
+- [x] CI/Release успешно; релиз v0.9.0 опубликован, установщик установлен и запущен.
+- [x] Отчёт: `docs/development/STAGE_5_REPORT.md`.
 
 ## Версия 0.8.1
 - [x] MCP вынесен отдельной кнопкой «MCP» в верхнюю навигацию и открывает вкладку MCP сразу; уточнена подсказка иконки проверки.
