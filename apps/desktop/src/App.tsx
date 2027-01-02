@@ -61,10 +61,12 @@ import {
   type InstallPlan,
   type InstalledSkill,
   type InstalledView,
+  type InventoryReport,
   type PromptBundle,
   type ScanFinding,
   type Settings,
   type SkillEntry,
+  type ToolStatus,
   type TrustLevel,
   type ViewId,
 } from "./types";
@@ -99,9 +101,31 @@ const PAGE_HINTS: Record<ViewId, string> = {
   profiles: "Наборы",
   sources: "Источники",
   backups: "Резервные копии",
+  check: "Проверка и безопасность",
   activity: "Журнал",
   settings: "Настройки",
 };
+
+type CheckTab = "issues" | "skills" | "agents" | "mcp" | "rules" | "config" | "env";
+
+function inventoryScopeLabel(scope: string): string {
+  if (scope === "project") return "Проект";
+  if (scope === "system") return "Система";
+  if (scope === "global") return "Глобально";
+  return scope;
+}
+
+function inventoryOriginLabel(origin: string): string {
+  if (origin === "opencode") return "OpenCode";
+  if (origin === "claude") return "совместимость Claude";
+  if (origin === "agents") return "совместимость Agents";
+  if (origin === "system") return "системный";
+  if (origin === "config") return "конфигурация";
+  if (origin === "file") return "файл";
+  if (origin === "legacy") return "устаревший каталог";
+  if (origin === "builtin") return "встроенный";
+  return origin;
+}
 
 function backupReasonLabel(reason: string): string {
   if (reason === "install") return "Перед установкой";
@@ -322,6 +346,16 @@ export default function App() {
   const [restoreBusy, setRestoreBusy] = useState(false);
   const [restoreError, setRestoreError] = useState<string | null>(null);
 
+  // OpenCode inventory / compatibility check
+  const [inventory, setInventory] = useState<InventoryReport | null>(null);
+  const [inventoryLoading, setInventoryLoading] = useState(false);
+  const [inventoryError, setInventoryError] = useState<string | null>(null);
+  const [inventoryProject, setInventoryProject] = useState("");
+  const [inventoryNonce, setInventoryNonce] = useState(0);
+  const [checkTab, setCheckTab] = useState<CheckTab>("issues");
+  const [tools, setTools] = useState<ToolStatus[] | null>(null);
+  const [toolsBusy, setToolsBusy] = useState(false);
+
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
   const [appUpdate, setAppUpdate] = useState<AppUpdateInfo | null>(null);
@@ -490,6 +524,17 @@ export default function App() {
   );
 
   const updates = useMemo(() => installed.filter((v) => v.updateAvailable), [installed]);
+  const installedDeps = useMemo(() => {
+    const runtimes = new Set<string>();
+    const env = new Set<string>();
+    for (const v of installed) {
+      const entry = uniqueById.get(v.installed.id);
+      if (!entry) continue;
+      entry.deps.runtimes.forEach((r) => runtimes.add(r));
+      entry.deps.env.forEach((e) => env.add(e));
+    }
+    return { runtimes: Array.from(runtimes).sort(), env: Array.from(env).sort() };
+  }, [installed, uniqueById]);
   const builtInSources = useMemo(
     () => (catalog?.sources ?? []).filter((s) => !s.id.startsWith("custom:")),
     [catalog],
@@ -1089,6 +1134,44 @@ export default function App() {
     });
   };
 
+  // ---- OpenCode inventory ---------------------------------------------------
+  useEffect(() => {
+    if (view !== "check") return;
+    let cancelled = false;
+    setInventoryLoading(true);
+    setInventoryError(null);
+    api
+      .getOpencodeInventory(inventoryProject.trim() || null)
+      .then((report) => {
+        if (!cancelled) setInventory(report);
+      })
+      .catch((e) => {
+        if (!cancelled) setInventoryError(String(e));
+      })
+      .finally(() => {
+        if (!cancelled) setInventoryLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, inventoryProject, inventoryNonce]);
+
+  const pickInventoryProject = async () => {
+    const dir = await pickDirectory("Выберите папку проекта OpenCode");
+    if (dir) setInventoryProject(dir);
+  };
+
+  const checkToolsNow = async () => {
+    setToolsBusy(true);
+    try {
+      setTools(await api.checkEnvironment());
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setToolsBusy(false);
+    }
+  };
+
   // ---- Settings & updates ---------------------------------------------------
   const patchSettings = (patch: Partial<Settings>) => {
     setSettings((prev) => (prev ? { ...prev, ...patch } : prev));
@@ -1215,6 +1298,14 @@ export default function App() {
             <i />
             {appInfo.opencode.detected ? `OpenCode ${ocVersion}` : "OpenCode не найден"} · глобально
           </div>
+          <button
+            className={`icon-btn${view === "check" ? " on" : ""}`}
+            title="Проверка и безопасность"
+            aria-label="Проверка и безопасность"
+            onClick={() => setView("check")}
+          >
+            <ListChecks size={16} />
+          </button>
           <button
             className={`icon-btn${view === "backups" ? " on" : ""}`}
             title="Резервные копии"
@@ -2152,6 +2243,424 @@ export default function App() {
                 )}
               </>
             )}
+          </section>
+        )}
+
+        {view === "check" && (
+          <section>
+            <PageHead
+              kicker="Проверка"
+              title="Совместимость и безопасность OpenCode"
+              lead="Только чтение: приложение показывает, какие Skills, Agents, MCP-серверы и правила видит OpenCode, где есть конфликты и потенциальные риски. Файлы не изменяются, команды MCP не запускаются."
+              actions={
+                <>
+                  <button className="btn" onClick={() => void pickInventoryProject()}>
+                    <FolderOpen size={15} /> {inventoryProject ? "Сменить проект" : "Добавить проект"}
+                  </button>
+                  {inventoryProject && (
+                    <button className="btn" onClick={() => setInventoryProject("")}>
+                      <X size={14} /> Только глобально
+                    </button>
+                  )}
+                  <button
+                    className="btn dark"
+                    onClick={() => setInventoryNonce((n) => n + 1)}
+                    disabled={inventoryLoading}
+                  >
+                    <RefreshCw size={15} className={inventoryLoading ? "spin" : ""} /> Проверить снова
+                  </button>
+                </>
+              }
+            />
+            {inventoryProject && (
+              <div className="check-project">
+                <FolderOpen size={14} /> Проект: <span className="mono">{inventoryProject}</span>
+              </div>
+            )}
+            {inventoryError && (
+              <div className="notice danger" role="alert">
+                <AlertTriangle size={16} />
+                <span>{inventoryError}</span>
+              </div>
+            )}
+            {inventoryLoading && !inventory ? (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Сканируем конфигурацию OpenCode…
+              </div>
+            ) : inventory ? (
+              <>
+                <div className="check-stats">
+                  <div className="check-stat">
+                    <span>Skills</span>
+                    <b>{inventory.stats.skills}</b>
+                  </div>
+                  <div className="check-stat">
+                    <span>Agents</span>
+                    <b>{inventory.stats.agents}</b>
+                  </div>
+                  <div className="check-stat">
+                    <span>MCP</span>
+                    <b>{inventory.stats.mcp}</b>
+                  </div>
+                  <div className="check-stat">
+                    <span>Правила</span>
+                    <b>{inventory.stats.rules}</b>
+                  </div>
+                  <div className={`check-stat${inventory.stats.critical ? " danger" : ""}`}>
+                    <span>Критичных</span>
+                    <b>{inventory.stats.critical}</b>
+                  </div>
+                  <div className={`check-stat${inventory.stats.warnings ? " warn" : ""}`}>
+                    <span>Предупреждений</span>
+                    <b>{inventory.stats.warnings}</b>
+                  </div>
+                  <div className="check-stat">
+                    <span>Информация</span>
+                    <b>{inventory.stats.info}</b>
+                  </div>
+                </div>
+                <div className="check-tabs filters" role="tablist" aria-label="Разделы проверки">
+                  {(
+                    [
+                      ["issues", "Проблемы", inventory.stats.critical + inventory.stats.warnings + inventory.stats.info],
+                      ["skills", "Skills", inventory.stats.skills],
+                      ["agents", "Agents", inventory.stats.agents],
+                      ["mcp", "MCP", inventory.stats.mcp],
+                      ["rules", "Правила", inventory.stats.rules],
+                      ["config", "Конфигурация", inventory.configFiles.length],
+                      ["env", "Зависимости", 0],
+                    ] as Array<[CheckTab, string, number]>
+                  ).map(([id, label, count]) => (
+                    <button
+                      key={id}
+                      role="tab"
+                      aria-selected={checkTab === id}
+                      className={checkTab === id ? "on" : ""}
+                      onClick={() => setCheckTab(id)}
+                    >
+                      {label}
+                      {count > 0 && <span className="n"> {count}</span>}
+                    </button>
+                  ))}
+                </div>
+
+                {checkTab === "issues" && (
+                  <div className="check-panel" role="tabpanel">
+                    {inventory.issues.length === 0 ? (
+                      <EmptyState
+                        icon={<CheckCircle2 size={28} />}
+                        title="Проблем не найдено"
+                        text="Проверены конфигурация, Skills, Agents, MCP и правила. Это статическая проверка: она не гарантирует безопасность содержимого компонентов."
+                      />
+                    ) : (
+                      <div className="issue-list">
+                        {inventory.issues.map((issue, idx) => (
+                          <div className={`issue-row ${issue.severity}`} key={`${issue.code}:${idx}`}>
+                            <div className="issue-ico" aria-hidden="true">
+                              {issue.severity === "critical" ? (
+                                <ShieldAlert size={16} />
+                              ) : issue.severity === "warning" ? (
+                                <AlertTriangle size={16} />
+                              ) : (
+                                <Info size={16} />
+                              )}
+                            </div>
+                            <div className="issue-main">
+                              <div className="issue-title">
+                                <b>
+                                  {issue.severity === "critical"
+                                    ? "Критическая проблема"
+                                    : issue.severity === "warning"
+                                      ? "Предупреждение"
+                                      : "Информация"}
+                                </b>
+                                <span className="tag mono">{issue.code}</span>
+                              </div>
+                              <p>{issue.message}</p>
+                              {issue.files.length > 0 && (
+                                <div className="issue-files">
+                                  {issue.files.map((f) => (
+                                    <div className="mono" key={f}>
+                                      {f}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {issue.suggestion && <small className="issue-fix">{issue.suggestion}</small>}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {checkTab === "skills" && (
+                  <div className="check-panel" role="tabpanel">
+                    {inventory.skills.length === 0 ? (
+                      <EmptyState
+                        icon={<Package size={28} />}
+                        title="Навыки не найдены"
+                        text="OpenCode не нашёл Skills в глобальных и проектных путях. Установите навыки или добавьте проект."
+                      />
+                    ) : (
+                      <div className="check-list">
+                        {inventory.skills.map((s, idx) => (
+                          <article className={`check-item${s.winner ? " active" : ""}`} key={`${s.path}:${idx}`}>
+                            <div className="check-item-head">
+                              <h4>{s.id}</h4>
+                              <span className="tag">{inventoryScopeLabel(s.scope)}</span>
+                              <span className="tag">{inventoryOriginLabel(s.origin)}</span>
+                              <span className="tag">{s.kind}</span>
+                              {s.winner ? (
+                                <span className="badge verified small">
+                                  <Check size={10} /> Активен
+                                </span>
+                              ) : (
+                                <span className="badge neutral small">Перекрыт</span>
+                              )}
+                              {!s.autoInvoke && <span className="badge scanned small">Скрыт от модели</span>}
+                              {!s.valid && <span className="badge warn small">Ошибка</span>}
+                            </div>
+                            <p>{s.description || "Описание отсутствует"}</p>
+                            <div className="check-path mono">{s.path}</div>
+                            {s.error && <div className="check-error">{s.error}</div>}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {checkTab === "agents" && (
+                  <div className="check-panel" role="tabpanel">
+                    {inventory.agents.length === 0 ? (
+                      <EmptyState
+                        icon={<Sparkles size={28} />}
+                        title="Пользовательские агенты не найдены"
+                        text="В глобальных и проектных каталогах agents/ и opencode.json(c) нет пользовательских агентов."
+                      />
+                    ) : (
+                      <div className="check-list">
+                        {inventory.agents.map((a, idx) => (
+                          <article className="check-item" key={`${a.path}:${a.id}:${idx}`}>
+                            <div className="check-item-head">
+                              <h4>{a.id}</h4>
+                              <span className="tag">{inventoryScopeLabel(a.scope)}</span>
+                              <span className="tag">{inventoryOriginLabel(a.origin)}</span>
+                              <span className="tag">режим: {a.mode}</span>
+                              {a.builtin && <span className="badge scanned small">Встроенный</span>}
+                              {a.legacy && <span className="badge warn small">V1-каталог</span>}
+                              {a.disabled && <span className="badge neutral small">Отключён</span>}
+                              {a.hidden && <span className="badge neutral small">Скрыт</span>}
+                              {!a.valid && <span className="badge warn small">Ошибка</span>}
+                            </div>
+                            <p>{a.description || "Описание отсутствует"}</p>
+                            <div className="check-meta">
+                              {a.model && <span className="mono">model: {a.model}</span>}
+                              <span>инструкции: {a.hasSystem ? "есть" : "нет"}</span>
+                              {a.permissionsCount > 0 && <span>правил доступа: {a.permissionsCount}</span>}
+                            </div>
+                            <div className="check-path mono">{a.path}</div>
+                            {a.error && <div className="check-error">{a.error}</div>}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {checkTab === "mcp" && (
+                  <div className="check-panel" role="tabpanel">
+                    {inventory.mcp.length === 0 ? (
+                      <EmptyState
+                        icon={<Globe size={28} />}
+                        title="MCP-серверы не настроены"
+                        text="В глобальной и проектной конфигурации нет записей mcp.servers. Команды не запускались."
+                      />
+                    ) : (
+                      <div className="check-list">
+                        {inventory.mcp.map((m, idx) => (
+                          <article className="check-item" key={`${m.configPath}:${m.name}:${idx}`}>
+                            <div className="check-item-head">
+                              <h4>{m.name}</h4>
+                              <span className="tag">{m.kind === "local" ? "локальный" : m.kind === "remote" ? "удалённый" : m.kind}</span>
+                              <span className="tag">{inventoryScopeLabel(m.scope)}</span>
+                              {m.disabled && <span className="badge neutral small">Отключён</span>}
+                              {m.legacy && <span className="badge warn small">V1-формат</span>}
+                              {m.warnings.length > 0 && (
+                                <span className="badge warn small">
+                                  <AlertTriangle size={10} /> {m.warnings.length} предупрежд.
+                                </span>
+                              )}
+                            </div>
+                            {m.command && (
+                              <div className="check-command mono">{m.command.join(" ")}</div>
+                            )}
+                            {m.url && <div className="check-command mono">{m.url}</div>}
+                            <div className="check-meta">
+                              <span>oauth: {m.oauth}</span>
+                              <span>codemode: {m.codemode ? "вкл" : "выкл"}</span>
+                              {m.cwd && <span className="mono">cwd: {m.cwd}</span>}
+                              {m.protocol && <span className="mono">protocol: {m.protocol}</span>}
+                              {m.pool !== undefined && <span>pool: {m.pool ? "да" : "нет"}</span>}
+                              {m.envNames.length > 0 && <span>env: {m.envNames.join(", ")}</span>}
+                              {m.headerNames.length > 0 && <span>заголовки: {m.headerNames.join(", ")}</span>}
+                            </div>
+                            <div className="check-path mono">{m.configPath}</div>
+                            {m.warnings.length > 0 && (
+                              <ul className="warning-list">
+                                {m.warnings.map((w, wi) => (
+                                  <li key={wi}>{w}</li>
+                                ))}
+                              </ul>
+                            )}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {checkTab === "rules" && (
+                  <div className="check-panel" role="tabpanel">
+                    {inventory.rules.length === 0 ? (
+                      <EmptyState
+                        icon={<FileText size={28} />}
+                        title="Правила и инструкции не найдены"
+                        text="Нет AGENTS.md, CLAUDE.md и записей instructions в конфигурации."
+                      />
+                    ) : (
+                      <div className="check-list">
+                        {inventory.rules.map((r, idx) => (
+                          <article className="check-item" key={`${r.path}:${idx}`}>
+                            <div className="check-item-head">
+                              <h4 className="check-rule-kind">
+                                {r.kind === "agents_md"
+                                  ? "AGENTS.md"
+                                  : r.kind === "claude_md"
+                                    ? "CLAUDE.md"
+                                    : "Инструкция"}
+                              </h4>
+                              <span className="tag">{inventoryScopeLabel(r.scope)}</span>
+                              <span className="tag">{r.source === "auto" ? "автообнаружение" : "из конфигурации"}</span>
+                              {r.exists === true && <span className="badge verified small">Файл найден</span>}
+                              {r.exists === false && <span className="badge warn small">Файл не найден</span>}
+                              {r.exists === undefined && <span className="badge scanned small">Не проверяется</span>}
+                              {r.sizeBytes !== undefined && <span className="meta">{formatBytes(r.sizeBytes)}</span>}
+                            </div>
+                            <div className="check-path mono">{r.path}</div>
+                            {r.detail && <div className="check-meta">{r.detail}</div>}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {checkTab === "config" && (
+                  <div className="check-panel" role="tabpanel">
+                    <div className="panel">
+                      <div className="panel-head">
+                        <div>
+                          <h3>Глобальная папка конфигурации</h3>
+                          <p className="mono break">{inventory.globalConfigDir}</p>
+                        </div>
+                      </div>
+                      {inventory.configFiles.length === 0 ? (
+                        <p className="hint-line">Файлы opencode.json(c) не найдены. OpenCode использует настройки по умолчанию.</p>
+                      ) : (
+                        <div className="check-list">
+                          {inventory.configFiles.map((c) => (
+                            <div className="check-item" key={c.path}>
+                              <div className="check-item-head">
+                                <span className="tag">{inventoryScopeLabel(c.scope)}</span>
+                                {c.valid ? (
+                                  <span className="badge verified small">
+                                    <Check size={10} /> Корректный JSON/JSONC
+                                  </span>
+                                ) : (
+                                  <span className="badge warn small">
+                                    <AlertTriangle size={10} /> Ошибка разбора
+                                  </span>
+                                )}
+                              </div>
+                              <div className="check-path mono">{c.path}</div>
+                              {c.error && <div className="check-error">{c.error}</div>}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <p className="hint-line">
+                        Учитываются глобальный opencode.json(c), проектные opencode.json(c) и .opencode/opencode.json(c),
+                        системный %ProgramData%\opencode — только чтение. Приложение не изменяет конфигурацию.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {checkTab === "env" && (
+                  <div className="check-panel" role="tabpanel">
+                    <div className="settings-grid">
+                      <div className="panel">
+                        <div className="panel-head">
+                          <div>
+                            <h3>Зависимости установленных Skills</h3>
+                            <p>Подсказки из каталога: что может понадобиться для работы навыков.</p>
+                          </div>
+                        </div>
+                        {installedDeps.runtimes.length === 0 && installedDeps.env.length === 0 ? (
+                          <p className="hint-line">Установленные навыки не требуют явно указанных программ или переменных окружения.</p>
+                        ) : (
+                          <div className="kv-list">
+                            <div className="kv">
+                              <span>Программы и среды</span>
+                              <b>{installedDeps.runtimes.length ? installedDeps.runtimes.join(", ") : "—"}</b>
+                            </div>
+                            <div className="kv">
+                              <span>Переменные окружения</span>
+                              <b className="mono break">{installedDeps.env.length ? installedDeps.env.join(", ") : "—"}</b>
+                            </div>
+                          </div>
+                        )}
+                        <p className="hint-line">
+                          Приложение не устанавливает зависимости. Проверка ниже запускает только фиксированный список
+                          безопасных команд версии.
+                        </p>
+                      </div>
+                      <div className="panel">
+                        <div className="panel-head">
+                          <div>
+                            <h3>Проверка окружения</h3>
+                            <p>Наличие программ в PATH. Ничего не устанавливается и не изменяется.</p>
+                          </div>
+                          <button className="btn small" onClick={() => void checkToolsNow()} disabled={toolsBusy}>
+                            {toolsBusy ? <LoaderCircle size={14} className="spin" /> : <RefreshCw size={14} />} Проверить
+                          </button>
+                        </div>
+                        {tools ? (
+                          <div className="tool-list">
+                            {tools.map((t) => (
+                              <div className="tool-row" key={t.id}>
+                                <span className={`tool-dot${t.found ? " ok" : ""}`} aria-hidden="true" />
+                                <b>{t.name}</b>
+                                <span className="mono">{t.found ? (t.version ?? "найдено") : "не найдено"}</span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="hint-line">Нажмите «Проверить», чтобы определить наличие Git, Node.js, Python, Rust, Docker, GitHub CLI и OpenCode.</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : !inventoryError ? (
+              <div className="inline-busy">
+                <LoaderCircle size={15} className="spin" /> Сканируем конфигурацию OpenCode…
+              </div>
+            ) : null}
           </section>
         )}
 

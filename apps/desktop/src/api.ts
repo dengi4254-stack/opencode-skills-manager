@@ -11,11 +11,13 @@ import type {
   InstallOutcome,
   InstallPlan,
   InstalledView,
+  InventoryReport,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
   RestoreBackupOutcome,
   Settings,
+  ToolStatus,
 } from "./types";
 
 export const isTauriApp = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -62,6 +64,9 @@ export const api = {
   restoreBackup: (name: string, scope: string, projectPath?: string | null) =>
     call<RestoreBackupOutcome>("restore_backup", { name, scope, project_path: projectPath || null }),
   deleteBackup: (name: string) => call<void>("delete_backup", { name }),
+  getOpencodeInventory: (projectPath?: string | null) =>
+    call<InventoryReport>("get_opencode_inventory", { project_path: projectPath || null }),
+  checkEnvironment: () => call<ToolStatus[]>("check_environment"),
   openFolder: (path: string) => call<void>("open_folder", { path }),
 };
 

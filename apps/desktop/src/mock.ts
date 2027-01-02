@@ -9,6 +9,7 @@ import type {
   InstallPlan,
   InstalledSkill,
   InstalledView,
+  InventoryReport,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
@@ -16,6 +17,7 @@ import type {
   ScanFinding,
   Settings,
   SkillEntry,
+  ToolStatus,
   TrustLevel,
 } from "./types";
 
@@ -30,7 +32,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.5.0",
+  version: "0.6.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -138,6 +140,168 @@ let backups: BackupView[] = [
 
 const clone = <T,>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
 const now = () => new Date().toISOString();
+
+function mockInventory(projectPath?: string | null): InventoryReport {
+  const globalConfig = "C:\\Users\\Дмитрий\\.config\\opencode\\opencode.json";
+  const proj = projectPath || null;
+  const skills: InventoryReport["skills"] = [
+    {
+      id: "frontend-ui-engineering",
+      displayName: "frontend-ui-engineering",
+      description: "Создаёт качественные доступные интерфейсы.",
+      scope: "global",
+      origin: "opencode",
+      path: "C:\\Users\\Дмитрий\\.config\\opencode\\skills\\frontend-ui-engineering\\SKILL.md",
+      kind: "directory",
+      valid: true,
+      autoInvoke: true,
+      precedence: 30,
+      winner: true,
+    },
+    {
+      id: "rust-engineer",
+      displayName: "rust-engineer",
+      description: "Экспертиза по Rust.",
+      scope: "global",
+      origin: "opencode",
+      path: "C:\\Users\\Дмитрий\\.config\\opencode\\skills\\rust-engineer\\SKILL.md",
+      kind: "directory",
+      valid: true,
+      autoInvoke: true,
+      precedence: 30,
+      winner: true,
+    },
+  ];
+  const agents: InventoryReport["agents"] = [
+    {
+      id: "build",
+      name: "build",
+      description: "Встроенный основной агент OpenCode.",
+      mode: "primary",
+      scope: "global",
+      path: "встроенный",
+      origin: "builtin",
+      legacy: false,
+      disabled: false,
+      hidden: false,
+      permissionsCount: 0,
+      hasSystem: false,
+      valid: true,
+      builtin: true,
+    },
+    {
+      id: "reviewer",
+      name: "reviewer",
+      description: "Проверяет изменения без редактирования файлов.",
+      mode: "subagent",
+      scope: "global",
+      path: "C:\\Users\\Дмитрий\\.config\\opencode\\agents\\reviewer.md",
+      origin: "file",
+      legacy: false,
+      model: "opencode/gpt-5#high",
+      disabled: false,
+      hidden: false,
+      permissionsCount: 1,
+      hasSystem: true,
+      valid: true,
+      builtin: false,
+    },
+  ];
+  const mcp: InventoryReport["mcp"] = [
+    {
+      name: "browse",
+      kind: "local",
+      scope: "global",
+      configPath: globalConfig,
+      disabled: false,
+      codemode: true,
+      command: ["C:\\Users\\Дмитрий\\.local\\bin\\browse.exe", "mcp"],
+      cwd: "C:\\Users\\Дмитрий",
+      envNames: ["OPENCODE_BROWSER_RUNTIME"],
+      headerNames: [],
+      oauth: "oauth",
+      pool: true,
+      legacy: false,
+      warnings: [],
+    },
+    {
+      name: "docs",
+      kind: "remote",
+      scope: "global",
+      configPath: globalConfig,
+      disabled: false,
+      codemode: true,
+      envNames: [],
+      url: "https://mcp.example.com/mcp",
+      headerNames: ["Authorization"],
+      oauth: "disabled",
+      legacy: false,
+      warnings: ["значение заголовка «Authorization» похоже на секрет и хранится в JSON без {env:...}/{file:...}"],
+    },
+  ];
+  const issues: InventoryReport["issues"] = [
+    {
+      severity: "warning",
+      code: "MCP_SECRET_IN_CONFIG",
+      message: "MCP: значение заголовка «Authorization» похоже на секрет и хранится в JSON без {env:...}/{file:...}. Значение не показывается.",
+      files: [globalConfig],
+      suggestion: "Замените значение ссылкой {env:ИМЯ} или {file:путь}.",
+    },
+    {
+      severity: "info",
+      code: "RULE_DUPLICATE_LINE",
+      message: "Повторяющаяся инструкция (строки 3). Текст не приводится; проверьте файлы правил.",
+      files: ["C:\\Users\\Дмитрий\\.config\\opencode\\AGENTS.md", "C:\\Users\\Дмитрий\\.config\\opencode\\INSTRUCTIONS.md"],
+    },
+  ];
+  const rules: InventoryReport["rules"] = [
+    {
+      path: "C:\\Users\\Дмитрий\\.config\\opencode\\AGENTS.md",
+      scope: "global",
+      kind: "agents_md",
+      source: "auto",
+      exists: true,
+      sizeBytes: 420,
+    },
+  ];
+  if (proj) {
+    skills.push({
+      id: "frontend-ui-engineering",
+      displayName: "frontend-ui-engineering",
+      description: "Создаёт качественные доступные интерфейсы.",
+      scope: "project",
+      origin: "opencode",
+      path: `${proj}\\.opencode\\skills\\frontend-ui-engineering\\SKILL.md`,
+      kind: "directory",
+      valid: true,
+      autoInvoke: true,
+      precedence: 60,
+      winner: true,
+    });
+    skills[0].winner = false;
+    issues.push({
+      severity: "warning",
+      code: "SKILL_DUPLICATE",
+      message: "Навык «frontend-ui-engineering» найден в 2 местах. OpenCode загрузит вариант с наибольшим приоритетом.",
+      files: [skills[0].path, skills[2].path],
+    });
+    rules.push({ path: `${proj}\\AGENTS.md`, scope: "project", kind: "agents_md", source: "auto", exists: true, sizeBytes: 180 });
+  }
+  const critical = issues.filter((i) => i.severity === "critical").length;
+  const warnings = issues.filter((i) => i.severity === "warning").length;
+  const info = issues.filter((i) => i.severity === "info").length;
+  return {
+    projectPath: proj ?? undefined,
+    globalConfigDir: "C:\\Users\\Дмитрий\\.config\\opencode",
+    configFiles: [{ path: globalConfig, scope: "global", valid: true }],
+    skills,
+    agents,
+    mcp,
+    rules,
+    issues,
+    stats: { skills: skills.length, agents: agents.length, mcp: mcp.length, rules: rules.length, critical, warnings, info },
+  };
+}
 
 function warningFindings(entry: SkillEntry): ScanFinding[] {
   return entry.scan.findings.filter((f) => f.severity === "warning");
@@ -380,6 +544,20 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       throw new Error("Сохранение файлов доступно только в настольном приложении");
     case "check_app_update":
       return out({ available: false, current: appInfo.version });
+    case "get_opencode_inventory":
+      return out(mockInventory(args.project_path ? String(args.project_path) : null));
+    case "check_environment":
+      return out([
+        { id: "git", name: "Git", found: true, version: "git version 2.51.0.windows.1" },
+        { id: "node", name: "Node.js", found: true, version: "v24.11.0" },
+        { id: "python", name: "Python", found: true, version: "Python 3.12.10" },
+        { id: "cargo", name: "Cargo", found: true, version: "cargo 1.93.0" },
+        { id: "pwsh", name: "PowerShell 7", found: false },
+        { id: "powershell", name: "Windows PowerShell", found: true, version: "5.1.26100.10248" },
+        { id: "docker", name: "Docker", found: false },
+        { id: "gh", name: "GitHub CLI", found: true, version: "gh version 2.85.0" },
+        { id: "opencode", name: "OpenCode", found: true, version: "opencode v2.6.7" },
+      ] as ToolStatus[]);
     case "open_folder":
       return out(undefined);
     default:

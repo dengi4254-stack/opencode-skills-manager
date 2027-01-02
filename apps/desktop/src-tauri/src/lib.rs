@@ -1751,6 +1751,29 @@ async fn delete_backup(backend: State<'_, Backend>, name: String) -> Result<(), 
         .map_err(|e| format!("внутренняя ошибка удаления копии: {e}"))?
 }
 
+#[tauri::command(rename_all = "snake_case")]
+async fn get_opencode_inventory(
+    project_path: Option<String>,
+) -> Result<ocsm_opencode::InventoryReport, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let path = project_path
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(std::path::Path::new);
+        ocsm_opencode::build_inventory(path)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка инвентаризации: {e}"))?
+}
+
+#[tauri::command]
+async fn check_environment() -> Result<Vec<ocsm_opencode::ToolStatus>, String> {
+    tauri::async_runtime::spawn_blocking(ocsm_opencode::check_environment)
+        .await
+        .map_err(|e| format!("внутренняя ошибка проверки окружения: {e}"))
+}
+
 #[tauri::command]
 fn open_folder(path: String) -> Result<(), String> {
     let p = PathBuf::from(&path);
@@ -1872,6 +1895,8 @@ pub fn run() {
             list_backups,
             restore_backup,
             delete_backup,
+            get_opencode_inventory,
+            check_environment,
             open_folder
         ])
         .run(tauri::generate_context!())

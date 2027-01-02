@@ -1,7 +1,7 @@
 export type TrustLevel = "verified" | "scanned" | "community";
 export type ScanStatus = "clean" | "warn" | "blocked";
 export type Severity = "info" | "warning" | "critical";
-export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "backups" | "activity" | "settings";
+export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "backups" | "check" | "activity" | "settings";
 
 export interface FileEntry {
   path: string;
@@ -263,6 +263,113 @@ export interface PromptBundle {
   powershell: string;
   target: string;
   skill_count: number;
+}
+
+export interface InventoryConfigFile {
+  path: string;
+  scope: string;
+  valid: boolean;
+  error?: string;
+}
+
+export interface InventorySkill {
+  id: string;
+  displayName: string;
+  description: string;
+  scope: string;
+  origin: string;
+  path: string;
+  kind: string;
+  valid: boolean;
+  autoInvoke: boolean;
+  precedence: number;
+  winner: boolean;
+  error?: string;
+}
+
+export interface InventoryAgent {
+  id: string;
+  name: string;
+  description: string;
+  mode: string;
+  scope: string;
+  path: string;
+  origin: string;
+  legacy: boolean;
+  model?: string;
+  disabled: boolean;
+  hidden: boolean;
+  permissionsCount: number;
+  hasSystem: boolean;
+  valid: boolean;
+  builtin: boolean;
+  error?: string;
+}
+
+export interface InventoryMcp {
+  name: string;
+  kind: string;
+  scope: string;
+  configPath: string;
+  disabled: boolean;
+  codemode: boolean;
+  command?: string[];
+  cwd?: string;
+  envNames: string[];
+  url?: string;
+  headerNames: string[];
+  oauth: string;
+  pool?: boolean;
+  protocol?: string;
+  legacy: boolean;
+  warnings: string[];
+}
+
+export interface InventoryRule {
+  path: string;
+  scope: string;
+  kind: string;
+  source: string;
+  exists?: boolean;
+  detail?: string;
+  sizeBytes?: number;
+}
+
+export interface InventoryIssue {
+  severity: "critical" | "warning" | "info" | string;
+  code: string;
+  message: string;
+  files: string[];
+  suggestion?: string;
+}
+
+export interface InventoryStats {
+  skills: number;
+  agents: number;
+  mcp: number;
+  rules: number;
+  critical: number;
+  warnings: number;
+  info: number;
+}
+
+export interface InventoryReport {
+  projectPath?: string;
+  globalConfigDir: string;
+  configFiles: InventoryConfigFile[];
+  skills: InventorySkill[];
+  agents: InventoryAgent[];
+  mcp: InventoryMcp[];
+  rules: InventoryRule[];
+  issues: InventoryIssue[];
+  stats: InventoryStats;
+}
+
+export interface ToolStatus {
+  id: string;
+  name: string;
+  found: boolean;
+  version?: string;
 }
 
 export interface CategoryDef {

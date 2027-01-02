@@ -2,7 +2,7 @@
 
 [package]
 name = "ocsm-desktop"
-version = "0.5.0"
+version = "0.6.0"
 description = "OpenCode Skills Manager"
 edition = "2021"
 license = "MIT"
@@ -26,6 +26,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ocsm-core = { path = "../../../crates/core" }
 ocsm-indexer = { path = "../../../crates/indexer" }
+ocsm-opencode = { path = "../../../crates/opencode" }
 ureq = { version = "2", default-features = false, features = ["tls"] }
 ed25519-dalek = "2"
 base64 = "0.22"

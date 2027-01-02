@@ -29,6 +29,16 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
 
   const backupResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(backupResults.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "Проверка и безопасность", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Совместимость и безопасность OpenCode" })).toBeVisible();
+  await expect(page.getByText("MCP_SECRET_IN_CONFIG").first()).toBeVisible();
+  await page.getByRole("tab", { name: /^MCP/ }).click();
+  await expect(page.getByRole("heading", { name: "docs", level: 4 })).toBeVisible();
+  await expect(page.getByText("Authorization", { exact: false }).first()).toBeVisible();
+
+  const checkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(checkResults.violations).toEqual([]);
 });
 
 test("backup manager previews, restores and deletes backups", async ({ page }) => {
