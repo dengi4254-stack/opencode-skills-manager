@@ -22,8 +22,13 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.8.0
-- Артефакт: `OpenCode.Skills.Manager_0.8.0_x64-setup.exe` (4 898 333 байта), SHA-256 `ab002378d00da782895e0ac8ea5f8dafcbdaca081854374a60b675c7f1865a57`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.8.1
+- Артефакт: `OpenCode.Skills.Manager_0.8.1_x64-setup.exe` (4 896 295 байт), SHA-256 `5dc2b8eee3344559b83ade6834437eaabfcc58ecdc4ce96d3314947db813f9dc`.
+
+## Версия 0.8.1
+- [x] MCP вынесен отдельной кнопкой «MCP» в верхнюю навигацию и открывает вкладку MCP сразу; уточнена подсказка иконки проверки.
+- [x] E2E-тест проверяет переход по кнопке MCP; Playwright 6, axe 0 нарушений.
+- [x] Релиз v0.8.1 опубликован, установщик скачан, установлен и запущен.
 
 ## Версия 0.8.0 — Этап 4
 - [x] Встроенный каталог MCP из 6 серверов со звёздами GitHub и лицензиями (Context7, Playwright, GitHub, Memory, Sequential Thinking, Sentry).
