@@ -11,6 +11,8 @@ import type {
   InstalledSkill,
   InstalledView,
   InventoryReport,
+  McpCatalog,
+  McpServerInput,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
@@ -35,7 +37,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.7.0",
+  version: "0.8.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -96,6 +98,64 @@ const mockManagedFiles: Record<string, string> = {
 const mockFileBackups: FileBackupInfo[] = [];
 const mockFileBackupPrevious: Record<string, string | undefined> = {};
 let mockFileBackupSeq = 0;
+
+const mockMcpCatalog: McpCatalog = {
+  schemaVersion: 1,
+  generatedAt: "2027-01-02T00:00:00Z",
+  servers: [
+    {
+      id: "context7",
+      name: "Context7",
+      description: "Актуальная документация библиотек и фреймворков по запросу.",
+      repo: "upstash/context7",
+      repoUrl: "https://github.com/upstash/context7",
+      stars: 67280,
+      license: "MIT",
+      kind: "remote",
+      command: [],
+      url: "https://mcp.context7.com/mcp",
+      oauth: true,
+      env: [],
+      docsUrl: "https://github.com/upstash/context7",
+      notes: "Удалённый MCP по Streamable HTTP.",
+    },
+    {
+      id: "playwright",
+      name: "Playwright MCP",
+      description: "Управление браузером для проверки веб-интерфейсов.",
+      repo: "microsoft/playwright-mcp",
+      repoUrl: "https://github.com/microsoft/playwright-mcp",
+      stars: 41772,
+      license: "Apache-2.0",
+      kind: "local",
+      command: ["npx", "-y", "@playwright/mcp@latest"],
+      oauth: false,
+      env: [],
+      docsUrl: "https://github.com/microsoft/playwright-mcp",
+      notes: "Требуется Node.js/npx.",
+    },
+  ],
+};
+
+const mockMcpServers: Record<string, McpServerInput> = {
+  browse: {
+    name: "browse",
+    kind: "local",
+    disabled: false,
+    codemode: true,
+    pool: true,
+    protocol: undefined,
+    command: ["C:\\Users\\Дмитрий\\.local\\bin\\browse.exe", "mcp"],
+    cwd: "C:\\Users\\Дмитрий",
+    url: undefined,
+    oauth: false,
+    env: [{ name: "OPENCODE_BROWSER_RUNTIME", value: "auto-update" }],
+    headers: [],
+  },
+};
+const mockMcpScope: Record<string, { scope: string; configPath: string }> = {
+  browse: { scope: "global", configPath: "C:\\Users\\Дмитрий\\.config\\opencode\\opencode.json" },
+};
 
 function mockFileBackup(kind: string, action: string, target: string, scope: string, project?: string | null): FileBackupInfo {
   const previous = mockManagedFiles[target];
@@ -643,6 +703,51 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       if (idx >= 0) mockFileBackups.splice(idx, 1);
       return out(undefined);
     }
+    case "get_mcp_catalog":
+      return out(mockMcpCatalog);
+    case "read_mcp_server": {
+      const name = String(args.name);
+      if (!mockMcpServers[name]) throw new Error("MCP-сервер не найден");
+      return out(mockMcpServers[name]);
+    }
+    case "save_mcp_server": {
+      const input = clone(args.input as McpServerInput);
+      const scope = String(args.scope || "global");
+      const original = args.original_name ? String(args.original_name) : null;
+      if (!input.name.trim()) throw new Error("Укажите имя MCP-сервера");
+      if (input.kind === "local" ? !input.command.length : !input.url) {
+        throw new Error(input.kind === "local" ? "Укажите команду" : "Укажите URL");
+      }
+      const configPath = "C:\\Users\\Дмитрий\\.config\\opencode\\opencode.json";
+      const created = !(input.name in mockMcpServers);
+      const backup = mockFileBackup("config", created ? "create" : "update", configPath, scope, null);
+      if (original && original !== input.name) delete mockMcpServers[original];
+      mockMcpServers[input.name] = input;
+      mockMcpScope[input.name] = { scope, configPath };
+      const res: SavedFileOutcome = { path: configPath, backupId: backup.id, created };
+      return out(res);
+    }
+    case "delete_mcp_server": {
+      const name = String(args.name);
+      const meta = mockMcpScope[name];
+      if (!meta || !mockMcpServers[name]) throw new Error("MCP-сервер не найден");
+      const backup = mockFileBackup("config", "update", meta.configPath, meta.scope, null);
+      delete mockMcpServers[name];
+      const res: SavedFileOutcome = { path: meta.configPath, backupId: backup.id, created: false };
+      return out(res);
+    }
+    case "set_mcp_disabled": {
+      const name = String(args.name);
+      const server = mockMcpServers[name];
+      const meta = mockMcpScope[name];
+      if (!server || !meta) throw new Error("MCP-сервер не найден");
+      server.disabled = !!args.disabled;
+      const backup = mockFileBackup("config", "update", meta.configPath, meta.scope, null);
+      const res: SavedFileOutcome = { path: meta.configPath, backupId: backup.id, created: false };
+      return out(res);
+    }
+    case "run_mcp_diagnostics":
+      return out("browse  connected\ncontext7  disabled");
     case "check_environment":
       return out([
         { id: "git", name: "Git", found: true, version: "git version 2.51.0.windows.1" },

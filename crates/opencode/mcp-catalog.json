@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2027-01-02T00:00:00Z",
+  "servers": [
+    {
+      "id": "context7",
+      "name": "Context7",
+      "description": "Актуальная документация библиотек и фреймворков по запросу: помогает модели не выдумывать API.",
+      "repo": "upstash/context7",
+      "repoUrl": "https://github.com/upstash/context7",
+      "stars": 67280,
+      "license": "MIT",
+      "kind": "remote",
+      "url": "https://mcp.context7.com/mcp",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/upstash/context7",
+      "notes": "Удалённый MCP по Streamable HTTP. Ключ не обязателен для базового использования."
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright MCP",
+      "description": "Управление браузером для проверки веб-интерфейсов: навигация, снимки страниц, клики и ввод.",
+      "repo": "microsoft/playwright-mcp",
+      "repoUrl": "https://github.com/microsoft/playwright-mcp",
+      "stars": 41772,
+      "license": "Apache-2.0",
+      "kind": "local",
+      "command": ["npx", "-y", "@playwright/mcp@latest"],
+      "env": [],
+      "docsUrl": "https://github.com/microsoft/playwright-mcp",
+      "notes": "Требуется Node.js/npx. При первом запуске Playwright может скачать браузер."
+    },
+    {
+      "id": "github",
+      "name": "GitHub MCP",
+      "description": "Работа с GitHub из OpenCode: репозитории, issues, pull requests и поиск по коду.",
+      "repo": "github/github-mcp-server",
+      "repoUrl": "https://github.com/github/github-mcp-server",
+      "stars": 35700,
+      "license": "MIT",
+      "kind": "remote",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/github/github-mcp-server",
+      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode (/mcps или opencode mcp auth github)."
+    },
+    {
+      "id": "memory",
+      "name": "Memory MCP",
+      "description": "Локальная графовая память для сохранения фактов и связей между сессиями агента.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93383,
+      "license": "См. репозиторий",
+      "kind": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Эталонный сервер MCP. Требуется Node.js/npx."
+    },
+    {
+      "id": "sequential-thinking",
+      "name": "Sequential Thinking MCP",
+      "description": "Пошаговое структурированное рассуждение для сложных многоэтапных задач.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93383,
+      "license": "См. репозиторий",
+      "kind": "local",
+      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Эталонный сервер MCP. Требуется Node.js/npx."
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry MCP",
+      "description": "Поиск ошибок и анализ инцидентов Sentry через MCP.",
+      "repo": "getsentry/sentry-mcp",
+      "repoUrl": "https://github.com/getsentry/sentry-mcp",
+      "stars": 1027,
+      "license": "См. репозиторий",
+      "kind": "remote",
+      "url": "https://mcp.sentry.dev/mcp",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/getsentry/sentry-mcp",
+      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode."
+    }
+  ]
+}

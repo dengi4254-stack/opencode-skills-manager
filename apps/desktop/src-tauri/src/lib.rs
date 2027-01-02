@@ -1863,6 +1863,86 @@ async fn delete_file_backup(backend: State<'_, Backend>, id: String) -> Result<(
 }
 
 #[tauri::command]
+fn get_mcp_catalog() -> Result<ocsm_opencode::McpCatalog, String> {
+    Ok(ocsm_opencode::mcp_catalog())
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn read_mcp_server(
+    project_path: Option<String>,
+    scope: String,
+    name: String,
+) -> Result<ocsm_opencode::McpServerInput, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::read_mcp_server(project_path.as_deref(), &scope, &name)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка чтения MCP: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn save_mcp_server(
+    backend: State<'_, Backend>,
+    project_path: Option<String>,
+    scope: String,
+    original_name: Option<String>,
+    input: ocsm_opencode::McpServerInput,
+) -> Result<ocsm_opencode::SavedFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::save_mcp_server(
+            &data_dir,
+            project_path.as_deref(),
+            &scope,
+            original_name.as_deref(),
+            &input,
+        )
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка сохранения MCP: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn delete_mcp_server(
+    backend: State<'_, Backend>,
+    project_path: Option<String>,
+    scope: String,
+    name: String,
+) -> Result<ocsm_opencode::SavedFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::delete_mcp_server(&data_dir, project_path.as_deref(), &scope, &name)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка удаления MCP: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn set_mcp_disabled(
+    backend: State<'_, Backend>,
+    project_path: Option<String>,
+    scope: String,
+    name: String,
+    disabled: bool,
+) -> Result<ocsm_opencode::SavedFileOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::set_mcp_disabled(&data_dir, project_path.as_deref(), &scope, &name, disabled)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка изменения MCP: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn run_mcp_diagnostics(project_path: Option<String>) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::run_mcp_diagnostics(project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка диагностики MCP: {e}"))?
+}
+
+#[tauri::command]
 async fn check_environment() -> Result<Vec<ocsm_opencode::ToolStatus>, String> {
     tauri::async_runtime::spawn_blocking(ocsm_opencode::check_environment)
         .await
@@ -1998,6 +2078,12 @@ pub fn run() {
             list_file_backups,
             restore_file_backup,
             delete_file_backup,
+            get_mcp_catalog,
+            read_mcp_server,
+            save_mcp_server,
+            delete_mcp_server,
+            set_mcp_disabled,
+            run_mcp_diagnostics,
             check_environment,
             open_folder
         ])

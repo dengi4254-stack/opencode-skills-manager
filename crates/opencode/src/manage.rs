@@ -332,7 +332,7 @@ fn validate_backup_id(id: &str) -> Result<(), String> {
     Ok(())
 }
 
-fn create_file_backup(
+pub(crate) fn create_file_backup(
     data_dir: &Path,
     kind: &str,
     action: &str,
@@ -571,6 +571,25 @@ fn verify_backup_target(info: &FileBackupInfo) -> Result<PathBuf, String> {
                 .any(|p| canonical_or_absolute(&p) == canonical_or_absolute(&target));
             if !allowed {
                 return Err("цель резервной копии не является разрешённым AGENTS.md".into());
+            }
+            Ok(target)
+        }
+        "config" => {
+            let mut allowed = Vec::new();
+            let cfg = config_dir();
+            allowed.push(cfg.join("opencode.json"));
+            allowed.push(cfg.join("opencode.jsonc"));
+            if let Some(p) = project.as_deref() {
+                allowed.push(p.join("opencode.json"));
+                allowed.push(p.join("opencode.jsonc"));
+                allowed.push(p.join(".opencode").join("opencode.json"));
+                allowed.push(p.join(".opencode").join("opencode.jsonc"));
+            }
+            if !allowed
+                .iter()
+                .any(|p| canonical_or_absolute(p) == canonical_or_absolute(&target))
+            {
+                return Err("цель резервной копии не является разрешённым opencode.json(c)".into());
             }
             Ok(target)
         }

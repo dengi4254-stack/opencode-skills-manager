@@ -72,6 +72,24 @@ test("agent and AGENTS.md editors save with backup, diff preview and history", a
   await expect(page.getByText("Правила", { exact: true }).last()).toBeVisible();
 });
 
+test("MCP catalog configures a server and saves a config backup", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Проверка и безопасность", exact: true }).click();
+  await page.getByRole("tab", { name: /^MCP/ }).click();
+  await page.getByRole("button", { name: "Каталог MCP" }).click();
+  const catalog = page.getByRole("dialog", { name: "Каталог MCP-серверов" });
+  await expect(catalog.getByRole("heading", { name: "Context7", level: 4 })).toBeVisible();
+  await catalog.getByRole("button", { name: "Настроить" }).first().click();
+  const form = page.getByRole("dialog", { name: "Новый MCP-сервер" });
+  await expect(form).toBeVisible();
+  await expect(form.locator(".backup-preview")).toContainText("https://mcp.context7.com/mcp");
+  await form.getByRole("button", { name: "Сохранить MCP" }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("MCP «context7» сохранён");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
+  await expect(page.getByText("Конфигурация MCP").first()).toBeVisible();
+});
+
 test("backup manager previews, restores and deletes backups", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Резервные копии", exact: true }).click();

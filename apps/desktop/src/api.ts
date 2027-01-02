@@ -13,6 +13,8 @@ import type {
   InstallPlan,
   InstalledView,
   InventoryReport,
+  McpCatalog,
+  McpServerInput,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
@@ -86,6 +88,21 @@ export const api = {
   listFileBackups: () => call<FileBackupInfo[]>("list_file_backups"),
   restoreFileBackup: (id: string) => call<RestoreFileOutcome>("restore_file_backup", { id }),
   deleteFileBackup: (id: string) => call<void>("delete_file_backup", { id }),
+  getMcpCatalog: () => call<McpCatalog>("get_mcp_catalog"),
+  readMcpServer: (projectPath: string | null, scope: string, name: string) =>
+    call<McpServerInput>("read_mcp_server", { project_path: projectPath, scope, name }),
+  saveMcpServer: (args: {
+    project_path: string | null;
+    scope: string;
+    original_name: string | null;
+    input: McpServerInput;
+  }) => call<SavedFileOutcome>("save_mcp_server", args),
+  deleteMcpServer: (projectPath: string | null, scope: string, name: string) =>
+    call<SavedFileOutcome>("delete_mcp_server", { project_path: projectPath, scope, name }),
+  setMcpDisabled: (projectPath: string | null, scope: string, name: string, disabled: boolean) =>
+    call<SavedFileOutcome>("set_mcp_disabled", { project_path: projectPath, scope, name, disabled }),
+  runMcpDiagnostics: (projectPath: string | null) =>
+    call<string>("run_mcp_diagnostics", { project_path: projectPath }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
 };
 
