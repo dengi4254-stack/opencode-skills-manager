@@ -1864,6 +1864,16 @@ export default function App() {
           <button className={view === "sources" ? "active" : ""} onClick={() => setView("sources")}>
             Источники <span className="n">{builtInSources.length}</span>
           </button>
+          <button
+            className={view === "check" && checkTab === "mcp" ? "active" : ""}
+            title="Управление MCP-серверами"
+            onClick={() => {
+              setView("check");
+              setCheckTab("mcp");
+            }}
+          >
+            MCP
+          </button>
         </nav>
         <div className="top-right">
           <div className={`status${appInfo.opencode.detected ? "" : " off"}`} title={appInfo.opencode.skillsDir}>
@@ -1872,7 +1882,7 @@ export default function App() {
           </div>
           <button
             className={`icon-btn${view === "check" ? " on" : ""}`}
-            title="Проверка и безопасность"
+            title="Проверка, агенты, правила и безопасность"
             aria-label="Проверка и безопасность"
             onClick={() => setView("check")}
           >
