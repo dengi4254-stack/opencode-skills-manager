@@ -5,6 +5,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 test("catalog and skill list have no automated WCAG A/AA violations", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { name: "MCP-серверы для OpenCode" })).toBeVisible();
+  await page.getByRole("button", { name: /^Каталог/ }).click();
   await expect(page.getByRole("heading", { name: /Хорошие навыки/ })).toBeVisible();
   await expect(page.getByText(/Многофазный аудит безопасности кода/i)).toBeVisible();
   await expect(page.locator(".stars-badge").first()).toBeVisible();
@@ -92,6 +94,9 @@ test("MCP catalog configures a server and saves a config backup", async ({ page 
   await page.getByRole("button", { name: "Все", exact: true }).click();
   const catalog = page.locator(".mcp-grid");
   await expect(catalog.getByRole("heading", { name: "Context7", level: 3 })).toBeVisible();
+  await page.getByLabel("Минимальное число звёзд MCP").selectOption("10000");
+  await expect(catalog.getByRole("heading", { name: "Neon MCP", level: 3 })).toHaveCount(0);
+  await page.getByLabel("Минимальное число звёзд MCP").selectOption("all");
   await catalog.getByRole("button", { name: "Настроить" }).first().click();
   const form = page.getByRole("dialog", { name: "Новый MCP-сервер" });
   await expect(form).toBeVisible();
@@ -101,6 +106,14 @@ test("MCP catalog configures a server and saves a config backup", async ({ page 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
   await expect(page.getByText("Конфигурация MCP").first()).toBeVisible();
+
+  // OpenCode helper skill installation for global/project.
+  await page.getByRole("button", { name: "MCP", exact: true }).click();
+  await page.getByRole("button", { name: "Подключить OpenCode" }).click();
+  const bridge = page.getByRole("dialog", { name: "Подключить OpenCode к Skills Manager" });
+  await expect(bridge).toBeVisible();
+  await bridge.getByRole("button", { name: "Установить глобально" }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("Помощник OpenCode установлен");
 });
 
 test("profiles apply with preview, record history and rollback; library tab opens", async ({ page }) => {
@@ -185,6 +198,7 @@ test("select a skill by Russian description, install it and export a prompt", as
 
 test("skill details open from the keyboard and close with Escape", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: /^Каталог/ }).click();
   const title = page.getByRole("button", { name: "security-audit", exact: true }).first();
   await title.focus();
   await page.keyboard.press("Enter");

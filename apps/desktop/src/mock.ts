@@ -42,7 +42,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.9.0",
+  version: "0.10.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -823,6 +823,14 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
       run.rolledBack = true;
       run.rolledBackAt = now();
       return out(run);
+    }
+    case "install_opencode_bridge": {
+      const scope = String(args.scope || "global");
+      const entry = primary("frontend-ui-engineering") ?? catalog.skills[0];
+      const inst = { ...makeInstalled(entry, scope), id: "opencode-skills-manager", display_name: "OpenCode Skills Manager", description: "Помощник OpenCode Skills Manager" };
+      installed[inst.id] = inst;
+      const res: InstallOutcome = { installed: inst, targetDir: inst.target_dir, warningsAccepted: true };
+      return out(res);
     }
     case "list_library":
       return out([...mockLibrary]);

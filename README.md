@@ -2,7 +2,7 @@
 
 Настольное приложение для Windows 10/11, которое помогает находить, безопасно устанавливать и обновлять навыки (Agent Skills) для [OpenCode](https://opencode.ai).
 
-![version](https://img.shields.io/badge/version-0.9.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
+![version](https://img.shields.io/badge/version-0.10.0-e45735) ![license](https://img.shields.io/badge/license-MIT-1c1917)
 
 ![OpenCode Skills Manager](docs/screenshot.png)
 
@@ -11,7 +11,7 @@
 Скачайте установщик из раздела [Releases](https://github.com/dengi4254-stack/opencode-skills-manager/releases/latest):
 
 ```text
-OpenCode.Skills.Manager_0.9.0_x64-setup.exe
+OpenCode.Skills.Manager_0.10.0_x64-setup.exe
 ```
 
 Установщик NSIS ставит приложение в профиль пользователя. После установки запустите **OpenCode Skills Manager** из меню «Пуск»: приложение сразу запросит повышение прав (UAC). Если отклонить запрос, оно продолжит работу в обычном режиме. Для автоматических сценариев предусмотрен флаг `--no-elevate` или переменная `OCSM_NO_ELEVATE=1`.

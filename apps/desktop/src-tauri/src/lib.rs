@@ -1556,6 +1556,106 @@ impl Backend {
         })
     }
 
+    fn install_opencode_bridge_sync(
+        &self,
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<InstallOutcome, String> {
+        let skill_md = include_str!("bridge/SKILL.md");
+        let script = include_str!("bridge/ocsm.ps1");
+        let staging = self
+            .data_dir
+            .join("staging")
+            .join(format!("opencode-skills-manager-{}", unix_nanos()));
+        fs::create_dir_all(staging.join("scripts")).map_err(|e| e.to_string())?;
+        fs::write(staging.join("SKILL.md"), skill_md).map_err(|e| e.to_string())?;
+        fs::write(staging.join("scripts").join("ocsm.ps1"), script).map_err(|e| e.to_string())?;
+        let files = vec![
+            ocsm_core::FileEntry {
+                path: "SKILL.md".into(),
+                size: skill_md.len() as u64,
+                sha256: sha256_hex(skill_md.as_bytes()),
+            },
+            ocsm_core::FileEntry {
+                path: "scripts/ocsm.ps1".into(),
+                size: script.len() as u64,
+                sha256: sha256_hex(script.as_bytes()),
+            },
+        ];
+        let manifest_hash = ocsm_core::installer::manifest_hash(&files);
+        let entry = SkillEntry {
+            id: "opencode-skills-manager".into(),
+            display_name: "OpenCode Skills Manager".into(),
+            description: "Lets OpenCode search the OpenCode Skills Manager catalog and install needed skills globally or into the current project using pinned commits and SHA-256 verification.".into(),
+            summary_ru: Some("Помощник OpenCode Skills Manager: ищет навыки в каталоге и устанавливает нужные глобально или в проект с проверкой SHA-256.".into()),
+            category: "meta".into(),
+            tags: vec!["opencode".into(), "skills".into(), "manager".into(), "builtin".into()],
+            trust: TrustLevel::Verified,
+            primary: true,
+            source: SourceRef {
+                source_id: "builtin".into(),
+                repo: "dengi4254-stack/opencode-skills-manager".into(),
+                commit: "builtin".into(),
+                path: String::new(),
+                license: "MIT".into(),
+                trust: TrustLevel::Verified,
+                url: "https://github.com/dengi4254-stack/opencode-skills-manager".into(),
+                stars: None,
+            },
+            files,
+            manifest_hash,
+            scan: ScanReport::default(),
+            deps: Default::default(),
+            total_size: (skill_md.len() + script.len()) as u64,
+            context_chars: 120,
+            license: Some("MIT".into()),
+        };
+        let (root, project, _conflicts) = self.target_info(scope, project_path)?;
+        let previous_record = load_state(&self.state_path())
+            .ok()
+            .and_then(|state| state.installs.get(&state_key(&root.join(&entry.id))).cloned());
+        let options = InstallOptions {
+            accept_warnings: true,
+            allow_external: false,
+            allow_modified: true,
+            backup_dir: self.backup_dir(),
+            scope: scope.to_string(),
+            project_path: project.clone(),
+            now: now_iso(),
+        };
+        let result = core_install(&entry, &staging, &root, &self.state_path(), &options);
+        let _ = fs::remove_dir_all(&staging);
+        let res = result.map_err(|e| e.to_string())?;
+        if let Some(b) = &res.backup_dir {
+            self.write_backup_sidecar(
+                b,
+                &BackupSidecar {
+                    id: entry.id.clone(),
+                    created_at: now_iso(),
+                    reason: "install".into(),
+                    scope: Some(scope.to_string()),
+                    project_path: project.as_ref().map(|p| p.to_string_lossy().to_string()),
+                    source: Some("OpenCode Skills Manager".into()),
+                    installed: previous_record,
+                },
+            );
+        }
+        self.add_activity(
+            "install",
+            &format!(
+                "Установлен помощник OpenCode ({})",
+                if scope == "project" { "проект" } else { "глобально" }
+            ),
+            Some(&entry.id),
+        );
+        Ok(InstallOutcome {
+            installed: res.installed,
+            backup_dir: res.backup_dir.map(|p| p.to_string_lossy().to_string()),
+            target_dir: res.target_dir.to_string_lossy().to_string(),
+            warnings_accepted: true,
+        })
+    }
+
     fn rollback_profile_run_sync(&self, run_id: &str) -> Result<ocsm_opencode::ProfileRun, String> {
         let run = ocsm_opencode::get_profile_run(&self.data_dir, run_id)?;
         if run.rolled_back {
@@ -2151,6 +2251,20 @@ async fn rollback_profile_run(
 }
 
 #[tauri::command(rename_all = "snake_case")]
+async fn install_opencode_bridge(
+    backend: State<'_, Backend>,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<InstallOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.install_opencode_bridge_sync(&scope, project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка установки помощника OpenCode: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
 fn list_library(backend: State<'_, Backend>) -> Result<Vec<ocsm_opencode::LibraryItem>, String> {
     Ok(ocsm_opencode::list_library(&backend.data_dir))
 }
@@ -2385,6 +2499,7 @@ pub fn run() {
             list_profile_runs,
             record_profile_run,
             rollback_profile_run,
+            install_opencode_bridge,
             list_library,
             import_library_folder,
             import_installed_to_library,

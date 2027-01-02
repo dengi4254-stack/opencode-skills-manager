@@ -1,111 +1,490 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-02T00:00:00Z",
+  "generatedAt": "2027-01-02T12:31:57Z",
   "servers": [
     {
       "id": "context7",
       "name": "Context7",
-      "description": "Актуальная документация библиотек и фреймворков по запросу: помогает модели не выдумывать API.",
+      "description": "Актуальная документация библиотек и фреймворков по запросу.",
       "repo": "upstash/context7",
       "repoUrl": "https://github.com/upstash/context7",
-      "stars": 67280,
+      "stars": 67281,
       "license": "MIT",
+      "category": "docs",
       "kind": "remote",
       "url": "https://mcp.context7.com/mcp",
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/upstash/context7",
-      "notes": "Удалённый MCP по Streamable HTTP. Ключ не обязателен для базового использования.",
-      "category": "docs"
+      "notes": "Удалённый MCP по Streamable HTTP."
     },
     {
       "id": "playwright",
       "name": "Playwright MCP",
-      "description": "Управление браузером для проверки веб-интерфейсов: навигация, снимки страниц, клики и ввод.",
+      "description": "Управление браузером: навигация, снимки страниц, клики и ввод.",
       "repo": "microsoft/playwright-mcp",
       "repoUrl": "https://github.com/microsoft/playwright-mcp",
-      "stars": 41772,
+      "stars": 41774,
       "license": "Apache-2.0",
+      "category": "browser",
       "kind": "local",
       "command": [
         "npx",
         "-y",
         "@playwright/mcp@latest"
       ],
+      "oauth": false,
       "env": [],
       "docsUrl": "https://github.com/microsoft/playwright-mcp",
-      "notes": "Требуется Node.js/npx. При первом запуске Playwright может скачать браузер.",
-      "category": "browser"
+      "notes": "Требуется Node.js/npx."
     },
     {
       "id": "github",
       "name": "GitHub MCP",
-      "description": "Работа с GitHub из OpenCode: репозитории, issues, pull requests и поиск по коду.",
+      "description": "Репозитории, issues, pull requests и поиск по коду GitHub.",
       "repo": "github/github-mcp-server",
       "repoUrl": "https://github.com/github/github-mcp-server",
-      "stars": 35700,
+      "stars": 35701,
       "license": "MIT",
+      "category": "dev",
       "kind": "remote",
       "url": "https://api.githubcopilot.com/mcp/",
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/github/github-mcp-server",
-      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode (/mcps или opencode mcp auth github).",
-      "category": "dev"
+      "notes": "OAuth-авторизация в OpenCode."
     },
     {
       "id": "memory",
       "name": "Memory MCP",
-      "description": "Локальная графовая память для сохранения фактов и связей между сессиями агента.",
+      "description": "Локальная графовая память между сессиями агента.",
       "repo": "modelcontextprotocol/servers",
       "repoUrl": "https://github.com/modelcontextprotocol/servers",
-      "stars": 93383,
+      "stars": 93384,
       "license": "См. репозиторий",
+      "category": "memory",
       "kind": "local",
       "command": [
         "npx",
         "-y",
         "@modelcontextprotocol/server-memory"
       ],
+      "oauth": false,
       "env": [],
       "docsUrl": "https://github.com/modelcontextprotocol/servers",
-      "notes": "Эталонный сервер MCP. Требуется Node.js/npx.",
-      "category": "memory"
+      "notes": "Требуется Node.js/npx."
     },
     {
       "id": "sequential-thinking",
       "name": "Sequential Thinking MCP",
-      "description": "Пошаговое структурированное рассуждение для сложных многоэтапных задач.",
+      "description": "Пошаговое структурированное рассуждение для сложных задач.",
       "repo": "modelcontextprotocol/servers",
       "repoUrl": "https://github.com/modelcontextprotocol/servers",
-      "stars": 93383,
+      "stars": 93384,
       "license": "См. репозиторий",
+      "category": "memory",
       "kind": "local",
       "command": [
         "npx",
         "-y",
         "@modelcontextprotocol/server-sequential-thinking"
       ],
+      "oauth": false,
       "env": [],
       "docsUrl": "https://github.com/modelcontextprotocol/servers",
-      "notes": "Эталонный сервер MCP. Требуется Node.js/npx.",
-      "category": "memory"
+      "notes": "Требуется Node.js/npx."
     },
     {
       "id": "sentry",
       "name": "Sentry MCP",
-      "description": "Поиск ошибок и анализ инцидентов Sentry через MCP.",
+      "description": "Поиск ошибок и анализ инцидентов Sentry.",
       "repo": "getsentry/sentry-mcp",
       "repoUrl": "https://github.com/getsentry/sentry-mcp",
       "stars": 1027,
       "license": "См. репозиторий",
+      "category": "monitoring",
       "kind": "remote",
       "url": "https://mcp.sentry.dev/mcp",
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/getsentry/sentry-mcp",
-      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode.",
-      "category": "monitoring"
+      "notes": "Удалённый сервер с OAuth."
+    },
+    {
+      "id": "filesystem",
+      "name": "Filesystem MCP",
+      "description": "Чтение и редактирование файлов в разрешённых каталогах.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "dev",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется Node.js/npx. Проверьте разрешённые каталоги."
+    },
+    {
+      "id": "fetch",
+      "name": "Fetch MCP",
+      "description": "Загрузка веб-страниц и преобразование в Markdown.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "web",
+      "kind": "local",
+      "command": [
+        "uvx",
+        "mcp-server-fetch"
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется uv (Python)."
+    },
+    {
+      "id": "git",
+      "name": "Git MCP",
+      "description": "Чтение состояния и истории Git-репозитория.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "dev",
+      "kind": "local",
+      "command": [
+        "uvx",
+        "mcp-server-git",
+        "--repository",
+        "."
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется uv (Python)."
+    },
+    {
+      "id": "time",
+      "name": "Time MCP",
+      "description": "Текущее время и преобразование часовых поясов.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "dev",
+      "kind": "local",
+      "command": [
+        "uvx",
+        "mcp-server-time"
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется uv (Python)."
+    },
+    {
+      "id": "everything",
+      "name": "Everything MCP",
+      "description": "Тестовый эталонный MCP-сервер для проверки подключения.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "dev",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-everything"
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется Node.js/npx."
+    },
+    {
+      "id": "postgres",
+      "name": "PostgreSQL MCP",
+      "description": "Доступ к PostgreSQL и выполнение запросов только на чтение.",
+      "repo": "modelcontextprotocol/servers",
+      "repoUrl": "https://github.com/modelcontextprotocol/servers",
+      "stars": 93384,
+      "license": "См. репозиторий",
+      "category": "databases",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-postgres"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "DATABASE_URL",
+          "description": "Строка подключения PostgreSQL",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/modelcontextprotocol/servers",
+      "notes": "Требуется Node.js/npx и доступ к базе."
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase MCP",
+      "description": "Работа с проектами Supabase: таблицы, миграции, логи.",
+      "repo": "supabase-community/supabase-mcp",
+      "repoUrl": "https://github.com/supabase-community/supabase-mcp",
+      "stars": 3079,
+      "license": "Apache-2.0",
+      "category": "databases",
+      "kind": "remote",
+      "url": "https://mcp.supabase.com/mcp",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/supabase-community/supabase-mcp",
+      "notes": "Удалённый сервер с OAuth."
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare MCP",
+      "description": "Документация и управление сервисами Cloudflare.",
+      "repo": "cloudflare/mcp-server-cloudflare",
+      "repoUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
+      "stars": 4568,
+      "license": "Apache-2.0",
+      "category": "cloud",
+      "kind": "remote",
+      "url": "https://mcp.cloudflare.com/mcp",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/cloudflare/mcp-server-cloudflare",
+      "notes": "Удалённый сервер с OAuth."
+    },
+    {
+      "id": "exa",
+      "name": "Exa Search MCP",
+      "description": "Семантический веб-поиск и исследование источников.",
+      "repo": "exa-labs/exa-mcp-server",
+      "repoUrl": "https://github.com/exa-labs/exa-mcp-server",
+      "stars": 5403,
+      "license": "MIT",
+      "category": "web",
+      "kind": "remote",
+      "url": "https://mcp.exa.ai/mcp",
+      "oauth": true,
+      "env": [
+        {
+          "name": "EXA_API_KEY",
+          "description": "Ключ Exa API",
+          "required": false
+        }
+      ],
+      "docsUrl": "https://github.com/exa-labs/exa-mcp-server",
+      "notes": "Для расширенного доступа может понадобиться EXA_API_KEY."
+    },
+    {
+      "id": "tavily",
+      "name": "Tavily MCP",
+      "description": "Веб-поиск и извлечение данных для агентов.",
+      "repo": "tavily-ai/tavily-mcp",
+      "repoUrl": "https://github.com/tavily-ai/tavily-mcp",
+      "stars": 2560,
+      "license": "MIT",
+      "category": "web",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "tavily-mcp"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "TAVILY_API_KEY",
+          "description": "Ключ Tavily API",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/tavily-ai/tavily-mcp",
+      "notes": "Требуется Node.js/npx и TAVILY_API_KEY."
+    },
+    {
+      "id": "firecrawl",
+      "name": "Firecrawl MCP",
+      "description": "Краулинг, парсинг и поиск по веб-сайтам.",
+      "repo": "mendableai/firecrawl-mcp-server",
+      "repoUrl": "https://github.com/mendableai/firecrawl-mcp-server",
+      "stars": 8201,
+      "license": "MIT",
+      "category": "web",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "firecrawl-mcp"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "FIRECRAWL_API_KEY",
+          "description": "Ключ Firecrawl API",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/mendableai/firecrawl-mcp-server",
+      "notes": "Требуется Node.js/npx и FIRECRAWL_API_KEY."
+    },
+    {
+      "id": "brave-search",
+      "name": "Brave Search MCP",
+      "description": "Веб-поиск и локальный поиск через Brave Search API.",
+      "repo": "brave/brave-search-mcp-server",
+      "repoUrl": "https://github.com/brave/brave-search-mcp-server",
+      "stars": 1680,
+      "license": "MIT",
+      "category": "web",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@brave/brave-search-mcp-server"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "BRAVE_API_KEY",
+          "description": "Ключ Brave Search API",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/brave/brave-search-mcp-server",
+      "notes": "Требуется Node.js/npx и BRAVE_API_KEY."
+    },
+    {
+      "id": "chrome-devtools",
+      "name": "Chrome DevTools MCP",
+      "description": "Управление Chrome и отладка веб-страниц через DevTools Protocol.",
+      "repo": "ChromeDevTools/chrome-devtools-mcp",
+      "repoUrl": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "stars": 65155,
+      "license": "Apache-2.0",
+      "category": "browser",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "chrome-devtools-mcp"
+      ],
+      "oauth": false,
+      "env": [],
+      "docsUrl": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "notes": "Требуется Node.js/npx и установленный Chrome."
+    },
+    {
+      "id": "mongo",
+      "name": "MongoDB MCP",
+      "description": "Запросы и управление базами MongoDB.",
+      "repo": "mongodb-js/mongodb-mcp-server",
+      "repoUrl": "https://github.com/mongodb-js/mongodb-mcp-server",
+      "stars": 1178,
+      "license": "Apache-2.0",
+      "category": "databases",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "mongodb-mcp-server"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "MDB_MCP_CONNECTION_STRING",
+          "description": "Строка подключения MongoDB",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/mongodb-js/mongodb-mcp-server",
+      "notes": "Требуется Node.js/npx и строка подключения."
+    },
+    {
+      "id": "neon",
+      "name": "Neon MCP",
+      "description": "Управление проектами и ветками Neon Postgres.",
+      "repo": "neondatabase/mcp-server-neon",
+      "repoUrl": "https://github.com/neondatabase/mcp-server-neon",
+      "stars": 675,
+      "license": "MIT",
+      "category": "databases",
+      "kind": "local",
+      "command": [
+        "npx",
+        "-y",
+        "@neondatabase/mcp-server-neon",
+        "start"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "NEON_API_KEY",
+          "description": "Ключ Neon API",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/neondatabase/mcp-server-neon",
+      "notes": "Требуется Node.js/npx и NEON_API_KEY."
+    },
+    {
+      "id": "grafana",
+      "name": "Grafana MCP",
+      "description": "Запросы к Grafana, дашборды и алерты.",
+      "repo": "grafana/mcp-grafana",
+      "repoUrl": "https://github.com/grafana/mcp-grafana",
+      "stars": 3837,
+      "license": "Apache-2.0",
+      "category": "monitoring",
+      "kind": "local",
+      "command": [
+        "mcp-grafana"
+      ],
+      "oauth": false,
+      "env": [
+        {
+          "name": "GRAFANA_URL",
+          "description": "Адрес Grafana",
+          "required": true
+        },
+        {
+          "name": "GRAFANA_API_KEY",
+          "description": "Ключ Grafana API",
+          "required": true
+        }
+      ],
+      "docsUrl": "https://github.com/grafana/mcp-grafana",
+      "notes": "Бинарник mcp-grafana устанавливается отдельно."
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel MCP",
+      "description": "Управление проектами, деплоями и логами Vercel.",
+      "repo": "vercel/mcp-adapter",
+      "repoUrl": "https://github.com/vercel/mcp-adapter",
+      "stars": 723,
+      "license": "Apache-2.0",
+      "category": "cloud",
+      "kind": "remote",
+      "url": "https://mcp.vercel.com",
+      "oauth": true,
+      "env": [],
+      "docsUrl": "https://github.com/vercel/mcp-adapter",
+      "notes": "Удалённый сервер с OAuth."
     }
   ]
 }

@@ -107,6 +107,9 @@ const MCP_CATEGORIES: Array<[string, string]> = [
   ["docs", "Документация"],
   ["browser", "Браузер и тесты"],
   ["dev", "Разработка"],
+  ["web", "Веб и поиск"],
+  ["databases", "Базы данных"],
+  ["cloud", "Облака и DevOps"],
   ["memory", "Память и рассуждения"],
   ["monitoring", "Мониторинг"],
 ];
@@ -458,7 +461,7 @@ export default function App() {
   const [installed, setInstalled] = useState<InstalledView[]>([]);
   const [activity, setActivity] = useState<ActivityEntry[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [view, setView] = useState<ViewId>("catalog");
+  const [view, setView] = useState<ViewId>("mcp");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -478,7 +481,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [trustFilter, setTrustFilter] = useState<"all" | TrustLevel>("all");
   const [starsFilter, setStarsFilter] = useState<"all" | "100" | "1000" | "10000">("all");
-  const [sortBy, setSortBy] = useState<"trust" | "name" | "size">("trust");
+  const [sortBy, setSortBy] = useState<"trust" | "name" | "size" | "stars-desc" | "stars-asc">("trust");
   const [visibleCount, setVisibleCount] = useState(48);
 
   // List page controls
@@ -486,6 +489,7 @@ export default function App() {
   const [listCategory, setListCategory] = useState("all");
   const [listTrust, setListTrust] = useState<"all" | TrustLevel>("all");
   const [listStars, setListStars] = useState<"all" | "100" | "1000" | "10000">("all");
+  const [listSort, setListSort] = useState<"default" | "stars-desc" | "stars-asc">("default");
   const [listVisible, setListVisible] = useState(80);
 
   // Drawer
@@ -562,6 +566,8 @@ export default function App() {
   const [mcpDiagBusy, setMcpDiagBusy] = useState(false);
   const [mcpQuery, setMcpQuery] = useState("");
   const [mcpCategory, setMcpCategory] = useState("all");
+  const [mcpStars, setMcpStars] = useState<"all" | "100" | "1000" | "10000">("all");
+  const [mcpSort, setMcpSort] = useState<"stars-desc" | "stars-asc" | "name">("stars-desc");
   const [mcpScope, setMcpScope] = useState<"global" | "project">("global");
 
   // Profiles and local library
@@ -588,6 +594,8 @@ export default function App() {
   const [libraryCategory, setLibraryCategory] = useState("all");
   const [libraryEdit, setLibraryEdit] = useState<{ id: string; tags: string; notes: string; busy: boolean; error: string | null } | null>(null);
   const [installedPickerOpen, setInstalledPickerOpen] = useState(false);
+  const [bridgeOpen, setBridgeOpen] = useState(false);
+  const [bridgeBusy, setBridgeBusy] = useState(false);
 
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
@@ -703,6 +711,8 @@ export default function App() {
     list = [...list].sort((a, b) => {
       if (sortBy === "name") return a.display_name.localeCompare(b.display_name, "ru");
       if (sortBy === "size") return a.total_size - b.total_size;
+      if (sortBy === "stars-desc") return (b.source.stars ?? -1) - (a.source.stars ?? -1) || a.id.localeCompare(b.id);
+      if (sortBy === "stars-asc") return (a.source.stars ?? -1) - (b.source.stars ?? -1) || a.id.localeCompare(b.id);
       return trustRank(a.trust) - trustRank(b.trust) || a.id.localeCompare(b.id);
     });
     return list;
@@ -744,13 +754,16 @@ export default function App() {
           .toLowerCase();
         return q.split(/\s+/).every((part) => haystack.includes(part));
       })
-      .sort(
-        (a, b) =>
+      .sort((a, b) => {
+        if (listSort === "stars-desc") return (b.source.stars ?? -1) - (a.source.stars ?? -1) || a.id.localeCompare(b.id);
+        if (listSort === "stars-asc") return (a.source.stars ?? -1) - (b.source.stars ?? -1) || a.id.localeCompare(b.id);
+        return (
           catOrder(a.category) - catOrder(b.category) ||
           trustRank(a.trust) - trustRank(b.trust) ||
-          a.id.localeCompare(b.id),
-      );
-  }, [baseEntries, listQuery, listCategory, listTrust, listStars]);
+          a.id.localeCompare(b.id)
+        );
+      });
+  }, [baseEntries, listQuery, listCategory, listTrust, listStars, listSort]);
 
   useEffect(() => {
     setListVisible(80);
@@ -792,6 +805,22 @@ export default function App() {
   }, [backups, backupQuery, backupScope]);
 
   const backupsTotalBytes = useMemo(() => backups.reduce((sum, b) => sum + b.sizeBytes, 0), [backups]);
+
+  const filteredMcpCatalog = useMemo(() => {
+    const q = mcpQuery.trim().toLowerCase();
+    const list = (mcpCatalog?.servers ?? []).filter((s) => {
+      if (mcpCategory !== "all" && s.category !== mcpCategory) return false;
+      if (mcpStars !== "all" && (s.stars ?? 0) < Number(mcpStars)) return false;
+      if (!q) return true;
+      const hay = [s.name, s.id, s.description, s.repo, s.license, s.category, ...s.env.map((e) => e.name)].join(" ").toLowerCase();
+      return q.split(/\s+/).every((part) => hay.includes(part));
+    });
+    return [...list].sort((a, b) => {
+      if (mcpSort === "name") return a.name.localeCompare(b.name, "ru");
+      if (mcpSort === "stars-asc") return (a.stars ?? -1) - (b.stars ?? -1) || a.name.localeCompare(b.name, "ru");
+      return (b.stars ?? -1) - (a.stars ?? -1) || a.name.localeCompare(b.name, "ru");
+    });
+  }, [mcpCatalog, mcpCategory, mcpQuery, mcpStars, mcpSort]);
 
   const drawerList = selectedId ? groups.get(selectedId) ?? [] : [];
   const drawerEntry =
@@ -2198,6 +2227,25 @@ export default function App() {
     }
   };
 
+  const installBridge = async (scope: "global" | "project") => {
+    const project = scope === "project" ? inventoryProject.trim() || null : null;
+    if (scope === "project" && !project) {
+      pushToast("info", "Сначала выберите проект");
+      return;
+    }
+    setBridgeBusy(true);
+    try {
+      await api.installOpencodeBridge(scope, project);
+      await reloadAfterChange();
+      setBridgeOpen(false);
+      pushToast("success", `Помощник OpenCode установлен (${scope === "project" ? "в проект" : "глобально"}). Начните новую сессию OpenCode.`);
+    } catch (e) {
+      pushToast("error", String(e));
+    } finally {
+      setBridgeBusy(false);
+    }
+  };
+
   const saveProfilesFile = async () => {
     try {
       const json = await api.exportProfiles();
@@ -2319,7 +2367,7 @@ export default function App() {
     <div className="app-shell">
       {anyBusy && <div className="progress-line" />}
       <header className="topbar">
-        <button className="brand" onClick={() => setView("catalog")}>
+        <button className="brand" onClick={() => setView("mcp")}>
           <div className="mark">OC</div>
           <div>
             <b>Skills Manager</b>
@@ -2327,6 +2375,13 @@ export default function App() {
           </div>
         </button>
         <nav className="main">
+          <button
+            className={view === "mcp" ? "active" : ""}
+            title="Каталог и управление MCP-серверами"
+            onClick={() => setView("mcp")}
+          >
+            MCP
+          </button>
           <button className={view === "catalog" ? "active" : ""} onClick={() => setView("catalog")}>
             Каталог <span className="n">{formatNumber(totalUnique)}</span>
           </button>
@@ -2344,13 +2399,6 @@ export default function App() {
           </button>
           <button className={view === "sources" ? "active" : ""} onClick={() => setView("sources")}>
             Источники <span className="n">{builtInSources.length}</span>
-          </button>
-          <button
-            className={view === "mcp" ? "active" : ""}
-            title="Каталог и управление MCP-серверами"
-            onClick={() => setView("mcp")}
-          >
-            MCP
           </button>
         </nav>
         <div className="top-right">
@@ -2512,6 +2560,8 @@ export default function App() {
                   <div className="sort-wrap">
                     <select value={sortBy} onChange={(e) => setSortBy(e.target.value as typeof sortBy)} aria-label="Сортировка">
                       <option value="trust">По доверию</option>
+                      <option value="stars-desc">Звёзды: больше → меньше</option>
+                      <option value="stars-asc">Звёзды: меньше → больше</option>
                       <option value="name">По названию</option>
                       <option value="size">По размеру</option>
                     </select>
@@ -2682,6 +2732,16 @@ export default function App() {
                 <option value="100">★ 100+</option>
                 <option value="1000">★ 1 000+</option>
                 <option value="10000">★ 10 000+</option>
+              </select>
+              <select
+                className="list-select"
+                value={listSort}
+                onChange={(e) => setListSort(e.target.value as typeof listSort)}
+                aria-label="Сортировка списка по звёздам"
+              >
+                <option value="default">Обычный порядок</option>
+                <option value="stars-desc">Звёзды: больше → меньше</option>
+                <option value="stars-asc">Звёзды: меньше → больше</option>
               </select>
             </div>
             <div className="list-summary">
@@ -3377,6 +3437,9 @@ export default function App() {
               lead="Каталог известных MCP-серверов со звёздами GitHub и управление mcp.servers в opencode.json(c). Серверы не запускаются при просмотре; секреты хранятся только как ссылки {env:...} или {file:...}."
               actions={
                 <>
+                  <button className="btn accent" onClick={() => setBridgeOpen(true)}>
+                    <Sparkles size={15} /> Подключить OpenCode
+                  </button>
                   <button className="btn" onClick={() => openMcpManual("global")}>
                     <Plus size={15} /> MCP вручную
                   </button>
@@ -3415,6 +3478,27 @@ export default function App() {
                   </button>
                 )}
               </div>
+              <select
+                className="list-select stars-select"
+                value={mcpStars}
+                onChange={(e) => setMcpStars(e.target.value as typeof mcpStars)}
+                aria-label="Минимальное число звёзд MCP"
+              >
+                <option value="all">Любые звёзды</option>
+                <option value="100">★ 100+</option>
+                <option value="1000">★ 1 000+</option>
+                <option value="10000">★ 10 000+</option>
+              </select>
+              <select
+                className="list-select"
+                value={mcpSort}
+                onChange={(e) => setMcpSort(e.target.value as typeof mcpSort)}
+                aria-label="Сортировка MCP"
+              >
+                <option value="stars-desc">Звёзды: больше → меньше</option>
+                <option value="stars-asc">Звёзды: меньше → больше</option>
+                <option value="name">По названию</option>
+              </select>
               <div className="filters">
                 {MCP_CATEGORIES.map(([id, label]) => (
                   <button key={id} className={mcpCategory === id ? "on" : ""} onClick={() => setMcpCategory(id)}>
@@ -3450,18 +3534,7 @@ export default function App() {
               <div className="check-project"><FolderOpen size={14} /> Проект: <span className="mono">{inventoryProject}</span></div>
             )}
             <div className="mcp-grid">
-              {(mcpCatalog?.servers ?? [])
-                .filter((s) => mcpCategory === "all" || s.category === mcpCategory)
-                .filter((s) => {
-                  const q = mcpQuery.trim().toLowerCase();
-                  if (!q) return true;
-                  return [s.name, s.id, s.description, s.repo, s.license, ...s.env.map((e) => e.name)]
-                    .join(" ")
-                    .toLowerCase()
-                    .split(/\s+/)
-                    .every((part) => part.length === 0 || [s.name, s.id, s.description, s.repo, s.license, ...s.env.map((e) => e.name)].join(" ").toLowerCase().includes(part));
-                })
-                .map((s) => (
+              {filteredMcpCatalog.map((s) => (
                   <article className="mcp-card" key={s.id}>
                     <div className="mcp-card-head">
                       <div className="c-ico" style={{ background: "var(--blue-soft)", color: "var(--blue)" }}>
@@ -3498,8 +3571,8 @@ export default function App() {
                   </article>
                 ))}
             </div>
-            {(mcpCatalog?.servers ?? []).filter((s) => mcpCategory === "all" || s.category === mcpCategory).length === 0 && (
-              <p className="hint-line">В этой категории пока нет серверов.</p>
+            {filteredMcpCatalog.length === 0 && (
+              <p className="hint-line">Нет MCP-серверов по выбранным фильтрам.</p>
             )}
 
             <div className="mcp-configured">
@@ -5743,6 +5816,40 @@ export default function App() {
               ))}
             </div>
           )}
+        </Modal>
+      )}
+
+      {/* ---------------- OpenCode bridge modal ---------------- */}
+      {bridgeOpen && (
+        <Modal
+          title="Подключить OpenCode к Skills Manager"
+          subtitle="В OpenCode устанавливается навык opencode-skills-manager с помощником scripts/ocsm.ps1: агент сможет искать навыки в каталоге и устанавливать нужные глобально или в текущий проект."
+          onClose={() => !bridgeBusy && setBridgeOpen(false)}
+          busy={bridgeBusy}
+          width={640}
+          footer={<button className="btn" onClick={() => setBridgeOpen(false)} disabled={bridgeBusy}>Закрыть</button>}
+        >
+          <div className="confirm-body">
+            <div className="plan-box">
+              <div className="kv"><span>ID навыка</span><b className="mono">opencode-skills-manager</b></div>
+              <div className="kv"><span>Файлы</span><b className="mono">SKILL.md, scripts/ocsm.ps1</b></div>
+              <div className="kv"><span>Безопасность</span><b>только каталог OCSM, закреплённый коммит, SHA-256, без запуска кода</b></div>
+            </div>
+            <p>
+              После установки начните новую сессию OpenCode и попросите, например: «Найди и установи в проект навыки для 1С». Помощник
+              умеет: <code className="mono">search</code>, <code className="mono">list-categories</code>,{" "}
+              <code className="mono">install -Scope project|global</code>, <code className="mono">list-installed</code>.
+            </p>
+            <div className="button-row">
+              <button className="btn accent" onClick={() => void installBridge("global")} disabled={bridgeBusy}>
+                {bridgeBusy ? <LoaderCircle size={15} className="spin" /> : <Download size={15} />} Установить глобально
+              </button>
+              <button className="btn" onClick={() => void installBridge("project")} disabled={bridgeBusy || !inventoryProject.trim()} title={!inventoryProject.trim() ? "Сначала выберите проект" : undefined}>
+                <Download size={15} /> Установить в проект
+              </button>
+            </div>
+            <p className="hint-line">Установка создаёт резервную копию, если навык уже был установлен, и отмечает помощника в разделе «Установленные».</p>
+          </div>
         </Modal>
       )}
 

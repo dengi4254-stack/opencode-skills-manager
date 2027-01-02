@@ -117,6 +117,8 @@ export const api = {
   listProfileRuns: () => call<ProfileRun[]>("list_profile_runs"),
   recordProfileRun: (run: ProfileRunInput) => call<ProfileRun>("record_profile_run", { run }),
   rollbackProfileRun: (id: string) => call<ProfileRun>("rollback_profile_run", { id }),
+  installOpencodeBridge: (scope: string, projectPath?: string | null) =>
+    call<InstallOutcome>("install_opencode_bridge", { scope, project_path: projectPath || null }),
   listLibrary: () => call<LibraryItem[]>("list_library"),
   importLibraryFolder: (path: string) => call<LibraryItem>("import_library_folder", { path }),
   importInstalledToLibrary: (id: string, scope: string, projectPath?: string | null) =>
