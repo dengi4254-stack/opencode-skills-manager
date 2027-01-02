@@ -1,7 +1,7 @@
 {
  "schemaVersion": 1,
  "catalogVersion": "2027.01.02.1",
- "generatedAt": "2027-01-02T10:53:40Z",
+ "generatedAt": "2027-01-02T11:09:56Z",
  "language": "ru",
  "repository": "https://github.com/dengi4254-stack/opencode-skills-manager",
  "catalogUrl": "https://raw.githubusercontent.com/dengi4254-stack/opencode-skills-manager/main/catalog-dist/catalog.json",
@@ -204,9 +204,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/ask-matt",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/ask-matt"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/ask-matt"
    },
    "tags": [
     "engineering",
@@ -1242,9 +1242,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/codebase-design",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/codebase-design"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/codebase-design"
    },
    "tags": [
     "engineering",
@@ -1493,9 +1493,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/diagnosing-bugs",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/diagnosing-bugs"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/diagnosing-bugs"
    },
    "tags": [
     "engineering",
@@ -1627,9 +1627,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/domain-modeling",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/domain-modeling"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/domain-modeling"
    },
    "tags": [
     "engineering",
@@ -1676,9 +1676,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/ea",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/ea"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/ea"
    },
    "tags": [
     "engineering"
@@ -1825,9 +1825,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/misc/git-guardrails-claude-code",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/misc/git-guardrails-claude-code"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/misc/git-guardrails-claude-code"
    },
    "tags": [
     "engineering",
@@ -1876,9 +1876,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/grill-me",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/grill-me"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/grill-me"
    },
    "tags": [
     "engineering",
@@ -1897,9 +1897,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/grill-with-docs",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/grill-with-docs"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/grill-with-docs"
    },
    "tags": [
     "engineering",
@@ -1919,9 +1919,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/grilling",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/grilling"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/grilling"
    },
    "tags": [
     "engineering",
@@ -1965,9 +1965,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/implement",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/implement"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/implement"
    },
    "tags": [
     "engineering",
@@ -1975,7 +1975,7 @@
     "spec"
    ],
    "files": 2,
-   "totalSize": 831
+   "totalSize": 848
   },
   {
    "id": "implement-spec",
@@ -1987,9 +1987,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/implement-spec",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/implement-spec"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/implement-spec"
    },
    "tags": [
     "engineering",
@@ -2011,9 +2011,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/improve-codebase-architecture",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/improve-codebase-architecture"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/improve-codebase-architecture"
    },
    "tags": [
     "engineering",
@@ -2212,9 +2212,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/loop-me",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/loop-me"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/loop-me"
    },
    "tags": [
     "engineering",
@@ -2288,9 +2288,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/misc/migrate-to-shoehorn",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/misc/migrate-to-shoehorn"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/misc/migrate-to-shoehorn"
    },
    "tags": [
     "engineering",
@@ -2364,9 +2364,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/perfect-docs",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/perfect-docs"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/perfect-docs"
    },
    "tags": [
     "engineering",
@@ -2487,9 +2487,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/pr",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/pr"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/pr"
    },
    "tags": [
     "engineering",
@@ -2558,9 +2558,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/prototype",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/prototype"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/prototype"
    },
    "tags": [
     "engineering",
@@ -2713,9 +2713,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/retro",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/retro"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/retro"
    },
    "tags": [
     "engineering",
@@ -2864,9 +2864,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/misc/scaffold-exercises",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/misc/scaffold-exercises"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/misc/scaffold-exercises"
    },
    "tags": [
     "engineering",
@@ -2972,9 +2972,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/setup-matt-pocock-skills",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/setup-matt-pocock-skills"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/setup-matt-pocock-skills"
    },
    "tags": [
     "engineering",
@@ -2998,9 +2998,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/setup-ts-deep-modules",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/setup-ts-deep-modules"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/setup-ts-deep-modules"
    },
    "tags": [
     "engineering",
@@ -3096,9 +3096,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/software-factory",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/software-factory"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/software-factory"
    },
    "tags": [
     "engineering",
@@ -3253,9 +3253,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/tdd",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/tdd"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/tdd"
    },
    "tags": [
     "engineering",
@@ -3278,9 +3278,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/teach",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/teach"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/teach"
    },
    "tags": [
     "engineering",
@@ -3448,9 +3448,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/to-questionnaire",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/to-questionnaire"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/to-questionnaire"
    },
    "tags": [
     "engineering",
@@ -3469,9 +3469,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/to-spec",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/to-spec"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/to-spec"
    },
    "tags": [
     "engineering",
@@ -3491,9 +3491,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/to-tickets",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/to-tickets"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/to-tickets"
    },
    "tags": [
     "engineering",
@@ -3514,9 +3514,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/triage",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/triage"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/triage"
    },
    "tags": [
     "engineering",
@@ -3735,9 +3735,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/wait-what",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/wait-what"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/wait-what"
    },
    "tags": [
     "engineering"
@@ -3755,9 +3755,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/wayfinder",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/wayfinder"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/wayfinder"
    },
    "tags": [
     "engineering",
@@ -3801,9 +3801,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/wizard",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/wizard"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/wizard"
    },
    "tags": [
     "engineering",
@@ -20601,9 +20601,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/claude-handoff",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/claude-handoff"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/claude-handoff"
    },
    "tags": [
     "engineering",
@@ -20762,9 +20762,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/handoff",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/handoff"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/handoff"
    },
    "tags": [
     "engineering",
@@ -26803,9 +26803,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/writing-beats",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/writing-beats"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/writing-beats"
    },
    "tags": [
     "engineering",
@@ -26825,9 +26825,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/productivity/writing-for-agents",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/productivity/writing-for-agents"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/productivity/writing-for-agents"
    },
    "tags": [
     "engineering",
@@ -26848,9 +26848,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/writing-fragments",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/writing-fragments"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/writing-fragments"
    },
    "tags": [
     "engineering",
@@ -26893,9 +26893,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/in-progress/writing-shape",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/in-progress/writing-shape"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/in-progress/writing-shape"
    },
    "tags": [
     "engineering",
@@ -27977,9 +27977,9 @@
    "license": "MIT",
    "source": {
     "repo": "mattpocock/skills",
-    "commit": "97598d8dfc44360e2d3af93b806c4ea88ed60f93",
+    "commit": "03e803c058c5ce2c73de44cf0ebadb3945e136a4",
     "path": "skills/engineering/research",
-    "url": "https://github.com/mattpocock/skills/tree/97598d8dfc44360e2d3af93b806c4ea88ed60f93/skills/engineering/research"
+    "url": "https://github.com/mattpocock/skills/tree/03e803c058c5ce2c73de44cf0ebadb3945e136a4/skills/engineering/research"
    },
    "tags": [
     "engineering",
