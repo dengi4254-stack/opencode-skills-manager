@@ -43,6 +43,8 @@ pub struct McpCatalogEntry {
     pub docs_url: String,
     #[serde(default)]
     pub notes: Option<String>,
+    #[serde(default)]
+    pub category: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]

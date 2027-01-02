@@ -15,7 +15,8 @@
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/upstash/context7",
-      "notes": "Удалённый MCP по Streamable HTTP. Ключ не обязателен для базового использования."
+      "notes": "Удалённый MCP по Streamable HTTP. Ключ не обязателен для базового использования.",
+      "category": "docs"
     },
     {
       "id": "playwright",
@@ -26,10 +27,15 @@
       "stars": 41772,
       "license": "Apache-2.0",
       "kind": "local",
-      "command": ["npx", "-y", "@playwright/mcp@latest"],
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ],
       "env": [],
       "docsUrl": "https://github.com/microsoft/playwright-mcp",
-      "notes": "Требуется Node.js/npx. При первом запуске Playwright может скачать браузер."
+      "notes": "Требуется Node.js/npx. При первом запуске Playwright может скачать браузер.",
+      "category": "browser"
     },
     {
       "id": "github",
@@ -44,7 +50,8 @@
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/github/github-mcp-server",
-      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode (/mcps или opencode mcp auth github)."
+      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode (/mcps или opencode mcp auth github).",
+      "category": "dev"
     },
     {
       "id": "memory",
@@ -55,10 +62,15 @@
       "stars": 93383,
       "license": "См. репозиторий",
       "kind": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-memory"],
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-memory"
+      ],
       "env": [],
       "docsUrl": "https://github.com/modelcontextprotocol/servers",
-      "notes": "Эталонный сервер MCP. Требуется Node.js/npx."
+      "notes": "Эталонный сервер MCP. Требуется Node.js/npx.",
+      "category": "memory"
     },
     {
       "id": "sequential-thinking",
@@ -69,10 +81,15 @@
       "stars": 93383,
       "license": "См. репозиторий",
       "kind": "local",
-      "command": ["npx", "-y", "@modelcontextprotocol/server-sequential-thinking"],
+      "command": [
+        "npx",
+        "-y",
+        "@modelcontextprotocol/server-sequential-thinking"
+      ],
       "env": [],
       "docsUrl": "https://github.com/modelcontextprotocol/servers",
-      "notes": "Эталонный сервер MCP. Требуется Node.js/npx."
+      "notes": "Эталонный сервер MCP. Требуется Node.js/npx.",
+      "category": "memory"
     },
     {
       "id": "sentry",
@@ -87,7 +104,8 @@
       "oauth": true,
       "env": [],
       "docsUrl": "https://github.com/getsentry/sentry-mcp",
-      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode."
+      "notes": "Удалённый сервер с OAuth. Авторизация выполняется в OpenCode.",
+      "category": "monitoring"
     }
   ]
 }

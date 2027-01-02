@@ -1,7 +1,7 @@
 export type TrustLevel = "verified" | "scanned" | "community";
 export type ScanStatus = "clean" | "warn" | "blocked";
 export type Severity = "info" | "warning" | "critical";
-export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "backups" | "check" | "activity" | "settings";
+export type ViewId = "catalog" | "list" | "installed" | "updates" | "profiles" | "sources" | "mcp" | "backups" | "check" | "activity" | "settings";
 
 export interface FileEntry {
   path: string;
@@ -393,6 +393,7 @@ export interface McpCatalogEntry {
   env: McpCatalogEnv[];
   docsUrl: string;
   notes?: string;
+  category: string;
 }
 
 export interface McpCatalog {
@@ -419,6 +420,82 @@ export interface McpServerInput {
   oauth: boolean;
   env: McpKeyValue[];
   headers: McpKeyValue[];
+}
+
+export interface ProfileAgent {
+  id: string;
+  content: string;
+}
+
+export interface ProfileMcp {
+  name: string;
+  input: McpServerInput;
+}
+
+export interface Profile {
+  id: string;
+  name: string;
+  description: string;
+  targetScope: "global" | "project" | string;
+  skills: string[];
+  agents: ProfileAgent[];
+  agentsMd?: string;
+  mcp: ProfileMcp[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SkillInstallRef {
+  id: string;
+  scope: string;
+  projectPath?: string;
+}
+
+export interface UpdatedSkillRef extends SkillInstallRef {
+  backupName: string;
+}
+
+export interface ProfileRunInput {
+  profileId: string;
+  profileName: string;
+  fileBackups: string[];
+  installedSkills: SkillInstallRef[];
+  updatedSkills: UpdatedSkillRef[];
+}
+
+export interface ProfileRun extends ProfileRunInput {
+  id: string;
+  appliedAt: string;
+  rolledBack: boolean;
+  rolledBackAt?: string;
+}
+
+export interface LibraryFile {
+  path: string;
+  size: number;
+  sha256: string;
+}
+
+export interface LibraryItem {
+  id: string;
+  displayName: string;
+  description: string;
+  category: string;
+  tags: string[];
+  notes: string;
+  source: string;
+  license: string;
+  importedAt: string;
+  updatedAt: string;
+  files: LibraryFile[];
+  totalSize: number;
+  scanStatus: string;
+  scanWarnings: number;
+}
+
+export interface LibraryImportOutcome {
+  imported: number;
+  skipped: number;
 }
 
 export interface FileBackupInfo {

@@ -58,11 +58,11 @@ fn config_dir() -> PathBuf {
     resolve_global_config_dir(&home, xdg.as_deref(), occ.as_deref())
 }
 
-fn now_iso() -> String {
+pub(crate) fn now_iso() -> String {
     chrono_like_now()
 }
 
-fn chrono_like_now() -> String {
+pub(crate) fn chrono_like_now() -> String {
     // RFC3339 UTC without adding a dependency: SystemTime -> date via simple formatter is
     // unnecessary here because backup ids/timestamps are display-only; reuse UTC seconds
     // and let the UI format it. ISO string keeps sorting deterministic.

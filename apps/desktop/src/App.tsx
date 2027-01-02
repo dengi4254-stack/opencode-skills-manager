@@ -36,7 +36,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { api, copyText, isTauriApp, openExternal, pickDirectory, saveTextFile } from "./api";
+import { api, copyText, isTauriApp, openExternal, pickDirectory, pickTextFile, saveTextFile } from "./api";
 import Modal from "./components/Modal";
 import { CategoryIcon } from "./icons";
 import { PROFILES, type ProfileDef } from "./profiles";
@@ -64,8 +64,13 @@ import {
   type InstalledView,
   type InventoryMcp,
   type InventoryReport,
+  type LibraryItem,
   type McpCatalog,
   type McpServerInput,
+  type Profile,
+  type ProfileAgent,
+  type ProfileMcp,
+  type ProfileRun,
   type PromptBundle,
   type ScanFinding,
   type Settings,
@@ -95,6 +100,19 @@ interface ConfirmState {
   confirmLabel: string;
   danger?: boolean;
   action: () => Promise<void>;
+}
+
+const MCP_CATEGORIES: Array<[string, string]> = [
+  ["all", "Все"],
+  ["docs", "Документация"],
+  ["browser", "Браузер и тесты"],
+  ["dev", "Разработка"],
+  ["memory", "Память и рассуждения"],
+  ["monitoring", "Мониторинг"],
+];
+
+function mcpCategoryLabel(id: string): string {
+  return MCP_CATEGORIES.find(([cid]) => cid === id)?.[1] ?? "Другое";
 }
 
 interface EditorState {
@@ -211,6 +229,7 @@ const PAGE_HINTS: Record<ViewId, string> = {
   updates: "Обновления",
   profiles: "Наборы",
   sources: "Источники",
+  mcp: "MCP-серверы",
   backups: "Резервные копии",
   check: "Проверка и безопасность",
   activity: "Журнал",
@@ -458,6 +477,7 @@ export default function App() {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
   const [trustFilter, setTrustFilter] = useState<"all" | TrustLevel>("all");
+  const [starsFilter, setStarsFilter] = useState<"all" | "100" | "1000" | "10000">("all");
   const [sortBy, setSortBy] = useState<"trust" | "name" | "size">("trust");
   const [visibleCount, setVisibleCount] = useState(48);
 
@@ -465,6 +485,7 @@ export default function App() {
   const [listQuery, setListQuery] = useState("");
   const [listCategory, setListCategory] = useState("all");
   const [listTrust, setListTrust] = useState<"all" | TrustLevel>("all");
+  const [listStars, setListStars] = useState<"all" | "100" | "1000" | "10000">("all");
   const [listVisible, setListVisible] = useState(80);
 
   // Drawer
@@ -539,6 +560,34 @@ export default function App() {
   const [mcpEditor, setMcpEditor] = useState<McpEditorState | null>(null);
   const [mcpDiagOutput, setMcpDiagOutput] = useState<string | null>(null);
   const [mcpDiagBusy, setMcpDiagBusy] = useState(false);
+  const [mcpQuery, setMcpQuery] = useState("");
+  const [mcpCategory, setMcpCategory] = useState("all");
+  const [mcpScope, setMcpScope] = useState<"global" | "project">("global");
+
+  // Profiles and local library
+  const [profileTab, setProfileTab] = useState<"profiles" | "library">("profiles");
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [profileRuns, setProfileRuns] = useState<ProfileRun[]>([]);
+  const [libraryItems, setLibraryItems] = useState<LibraryItem[]>([]);
+  const [profileNonce, setProfileNonce] = useState(0);
+  const [profileEditor, setProfileEditor] = useState<{
+    id: string;
+    name: string;
+    description: string;
+    targetScope: "global" | "project";
+    skills: string[];
+    agents: ProfileAgent[];
+    agentsMd: string;
+    mcp: ProfileMcp[];
+    busy: boolean;
+    error: string | null;
+  } | null>(null);
+  const [profileApply, setProfileApply] = useState<Profile | null>(null);
+  const [profileApplyBusy, setProfileApplyBusy] = useState(false);
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [libraryCategory, setLibraryCategory] = useState("all");
+  const [libraryEdit, setLibraryEdit] = useState<{ id: string; tags: string; notes: string; busy: boolean; error: string | null } | null>(null);
+  const [installedPickerOpen, setInstalledPickerOpen] = useState(false);
 
   // Operation flags
   const [refreshing, setRefreshing] = useState(false);
@@ -644,6 +693,7 @@ export default function App() {
     let list = baseEntries.filter((e) => {
       if (category !== "all" && e.category !== category) return false;
       if (trustFilter !== "all" && e.trust !== trustFilter) return false;
+      if (starsFilter !== "all" && (e.source.stars ?? 0) < Number(starsFilter)) return false;
       if (!q) return true;
       const haystack = [e.id, e.display_name, e.description, e.summary_ru ?? "", e.source.repo, ...e.tags]
         .join(" ")
@@ -656,13 +706,13 @@ export default function App() {
       return trustRank(a.trust) - trustRank(b.trust) || a.id.localeCompare(b.id);
     });
     return list;
-  }, [baseEntries, category, query, trustFilter, sortBy]);
+  }, [baseEntries, category, query, trustFilter, starsFilter, sortBy]);
 
   useEffect(() => {
     setVisibleCount(48);
-  }, [category, query, trustFilter, sortBy, showCommunity]);
+  }, [category, query, trustFilter, starsFilter, sortBy, showCommunity]);
 
-  const showFeatured = view === "catalog" && category === "all" && !query.trim() && trustFilter === "all";
+  const showFeatured = view === "catalog" && category === "all" && !query.trim() && trustFilter === "all" && starsFilter === "all";
   const featured = showFeatured ? filtered.find((e) => e.id === "security-audit") : undefined;
   const cardList = featured ? filtered.filter((e) => e.id !== featured.id) : filtered;
   const visibleCards = cardList.slice(0, visibleCount);
@@ -679,6 +729,7 @@ export default function App() {
       .filter((e) => {
         if (listCategory !== "all" && e.category !== listCategory) return false;
         if (listTrust !== "all" && e.trust !== listTrust) return false;
+        if (listStars !== "all" && (e.source.stars ?? 0) < Number(listStars)) return false;
         if (!q) return true;
         const haystack = [
           e.id,
@@ -699,11 +750,11 @@ export default function App() {
           trustRank(a.trust) - trustRank(b.trust) ||
           a.id.localeCompare(b.id),
       );
-  }, [baseEntries, listQuery, listCategory, listTrust]);
+  }, [baseEntries, listQuery, listCategory, listTrust, listStars]);
 
   useEffect(() => {
     setListVisible(80);
-  }, [listQuery, listCategory, listTrust, showCommunity]);
+  }, [listQuery, listCategory, listTrust, listStars, showCommunity]);
 
   const listShown = listFiltered.slice(0, listVisible);
   const selectedEntries = useMemo(
@@ -1324,7 +1375,7 @@ export default function App() {
 
   // ---- OpenCode inventory ---------------------------------------------------
   useEffect(() => {
-    if (view !== "check") return;
+    if (view !== "check" && view !== "mcp" && view !== "profiles") return;
     let cancelled = false;
     setInventoryLoading(true);
     setInventoryError(null);
@@ -1343,6 +1394,20 @@ export default function App() {
       cancelled = true;
     };
   }, [view, inventoryProject, inventoryNonce]);
+
+  useEffect(() => {
+    if (view !== "mcp" || mcpCatalog) return;
+    let cancelled = false;
+    api
+      .getMcpCatalog()
+      .then((cat) => {
+        if (!cancelled) setMcpCatalog(cat);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [view, mcpCatalog]);
 
   const pickInventoryProject = async () => {
     const dir = await pickDirectory("Выберите папку проекта OpenCode");
@@ -1646,6 +1711,55 @@ export default function App() {
     setMcpEditor({ ...mcpEditor, mode: "form", originalName: null, input, loading: false, error: null });
   };
 
+  const configureCatalogInScope = async (id: string, scope: "global" | "project") => {
+    if (scope === "project" && !requireProject()) return;
+    let cat = mcpCatalog;
+    if (!cat) {
+      try {
+        cat = await api.getMcpCatalog();
+        setMcpCatalog(cat);
+      } catch (e) {
+        pushToast("error", String(e));
+        return;
+      }
+    }
+    const entry = cat.servers.find((s) => s.id === id);
+    if (!entry) return;
+    const project = inventoryProject.trim() || null;
+    const existing = (inventory?.mcp ?? []).find((m) => m.name === entry.id && m.scope === scope);
+    if (existing) {
+      try {
+        const input = await api.readMcpServer(project, scope, entry.id);
+        setMcpEditor({ mode: "form", scope, originalName: entry.id, input, loading: false, busy: false, error: null });
+      } catch (e) {
+        pushToast("error", String(e));
+      }
+      return;
+    }
+    setMcpEditor({
+      mode: "form",
+      scope,
+      originalName: null,
+      input: {
+        name: entry.id,
+        kind: entry.kind,
+        disabled: false,
+        codemode: true,
+        pool: undefined,
+        protocol: undefined,
+        command: [...entry.command],
+        cwd: undefined,
+        url: entry.url,
+        oauth: entry.oauth,
+        env: entry.env.map((e) => ({ name: e.name, value: `{env:${e.name}}` })),
+        headers: [],
+      },
+      loading: false,
+      busy: false,
+      error: null,
+    });
+  };
+
   const patchMcpInput = (patch: Partial<McpServerInput>) => {
     setMcpEditor((prev) => (prev ? { ...prev, input: { ...prev.input, ...patch } } : prev));
   };
@@ -1741,6 +1855,373 @@ export default function App() {
       setMcpDiagOutput(String(e));
     } finally {
       setMcpDiagBusy(false);
+    }
+  };
+
+  // ---- Profiles & local library ----------------------------------------------
+  useEffect(() => {
+    if (view !== "profiles") return;
+    let cancelled = false;
+    Promise.all([api.listProfiles(), api.listProfileRuns(), api.listLibrary()])
+      .then(([p, r, l]) => {
+        if (!cancelled) {
+          setProfiles(p);
+          setProfileRuns(r);
+          setLibraryItems(l);
+        }
+      })
+      .catch((e) => {
+        if (!cancelled) pushToast("error", String(e));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, profileNonce, pushToast]);
+
+  const refreshProfiles = async () => {
+    await reloadAfterChange();
+    setProfileNonce((n) => n + 1);
+    setInventoryNonce((n) => n + 1);
+  };
+
+  const createProfileFromCurrent = async (scope: "global" | "project") => {
+    const project = inventoryProject.trim() || null;
+    if (scope === "project" && !project) {
+      pushToast("info", "Сначала выберите проект в разделе «Проверка» или «Профили»");
+      return;
+    }
+    try {
+      const skills = installed
+        .filter((v) => v.installed.scope === scope && (scope === "global" || v.installed.project_path === project))
+        .map((v) => v.installed.id);
+      const agentEntries = (inventory?.agents ?? []).filter((a) => a.origin === "file" && a.scope === scope);
+      const agents: ProfileAgent[] = [];
+      for (const a of agentEntries) {
+        try {
+          agents.push({ id: a.id, content: await api.readManagedFile(a.path, project, "agent") });
+        } catch {
+          // ignore unreadable agent
+        }
+      }
+      let agentsMd = "";
+      const sep = inventory?.globalConfigDir.includes("\\") ? "\\" : "/";
+      const rulePath = scope === "project" && project ? `${project}${sep}AGENTS.md` : `${inventory?.globalConfigDir ?? ""}${sep}AGENTS.md`;
+      try {
+        agentsMd = await api.readManagedFile(rulePath, project, "rule");
+      } catch {
+        agentsMd = "";
+      }
+      const mcpEntries = (inventory?.mcp ?? []).filter((m) => m.scope === scope);
+      const mcp: ProfileMcp[] = [];
+      for (const m of mcpEntries) {
+        try {
+          mcp.push({ name: m.name, input: await api.readMcpServer(project, scope, m.name) });
+        } catch {
+          // ignore unreadable MCP
+        }
+      }
+      setProfileEditor({
+        id: "",
+        name: "",
+        description: "",
+        targetScope: scope,
+        skills: Array.from(new Set(skills)),
+        agents,
+        agentsMd,
+        mcp,
+        busy: false,
+        error: null,
+      });
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const saveProfileEditor = async () => {
+    if (!profileEditor || profileEditor.busy) return;
+    if (!profileEditor.name.trim()) {
+      setProfileEditor((p) => (p ? { ...p, error: "Укажите название профиля" } : p));
+      return;
+    }
+    setProfileEditor((p) => (p ? { ...p, busy: true, error: null } : p));
+    try {
+      const existing = profileEditor.id ? profiles.find((p) => p.id === profileEditor.id) : undefined;
+      const profile: Profile = {
+        id: profileEditor.id,
+        name: profileEditor.name.trim(),
+        description: profileEditor.description.trim(),
+        targetScope: profileEditor.targetScope,
+        skills: profileEditor.skills,
+        agents: profileEditor.agents,
+        agentsMd: profileEditor.agentsMd.trim() ? profileEditor.agentsMd : undefined,
+        mcp: profileEditor.mcp,
+        createdAt: existing?.createdAt ?? "",
+        updatedAt: existing?.updatedAt ?? "",
+      };
+      await api.saveProfile(profile);
+      setProfileEditor(null);
+      await refreshProfiles();
+      pushToast("success", `Профиль «${profile.name}» сохранён`);
+    } catch (e) {
+      setProfileEditor((p) => (p ? { ...p, busy: false, error: String(e) } : p));
+    }
+  };
+
+  const applyProfileNow = async (profile: Profile) => {
+    const project = profile.targetScope === "project" ? inventoryProject.trim() || null : null;
+    if (profile.targetScope === "project" && !project) {
+      pushToast("info", "Для проектного профиля выберите проект");
+      return;
+    }
+    setProfileApplyBusy(true);
+    const errors: string[] = [];
+    const beforeFiles = new Set((await api.listFileBackups().catch(() => [])).map((b) => b.id));
+    const installedRefs: Array<{ id: string; scope: string; projectPath?: string }> = [];
+    const updatedRefs: Array<{ id: string; scope: string; projectPath?: string; backupName: string }> = [];
+    for (const a of profile.agents) {
+      try {
+        const existing = (inventory?.agents ?? []).find(
+          (x) => x.id === a.id && x.scope === profile.targetScope && x.origin === "file",
+        );
+        await api.saveAgentFile({
+          project_path: project,
+          scope: profile.targetScope,
+          existing_path: existing?.path ?? null,
+          id: a.id,
+          content: a.content,
+        });
+      } catch (e) {
+        errors.push(`Агент ${a.id}: ${String(e)}`);
+      }
+    }
+    if (profile.agentsMd?.trim()) {
+      try {
+        await api.saveRuleFile({ project_path: project, scope: profile.targetScope, content: profile.agentsMd });
+      } catch (e) {
+        errors.push(`AGENTS.md: ${String(e)}`);
+      }
+    }
+    for (const m of profile.mcp) {
+      try {
+        const existing = (inventory?.mcp ?? []).find((x) => x.name === m.name && x.scope === profile.targetScope);
+        await api.saveMcpServer({
+          project_path: project,
+          scope: profile.targetScope,
+          original_name: existing ? m.name : null,
+          input: m.input,
+        });
+      } catch (e) {
+        errors.push(`MCP ${m.name}: ${String(e)}`);
+      }
+    }
+    for (const id of profile.skills) {
+      const entry = uniqueById.get(id);
+      if (!entry) {
+        errors.push(`Навык ${id}: нет в каталоге`);
+        continue;
+      }
+      const iv = installedById.get(id);
+      const sameTarget =
+        iv &&
+        iv.installed.scope === profile.targetScope &&
+        (profile.targetScope === "global" || iv.installed.project_path === project) &&
+        iv.installed.manifest_hash === entry.manifest_hash;
+      if (sameTarget) continue;
+      try {
+        const out = await api.installSkill({
+          id,
+          source_id: entry.source.source_id,
+          commit: entry.source.commit,
+          scope: profile.targetScope,
+          project_path: project,
+          accept_warnings: true,
+          allow_external: false,
+          allow_modified: false,
+        });
+        const backupName = out.backupDir ? out.backupDir.split(/[\\/]/).filter(Boolean).pop() ?? "" : "";
+        if (iv) {
+          if (backupName) updatedRefs.push({ id, scope: profile.targetScope, projectPath: project ?? undefined, backupName });
+        } else {
+          installedRefs.push({ id, scope: profile.targetScope, projectPath: project ?? undefined });
+        }
+      } catch (e) {
+        errors.push(`Навык ${id}: ${String(e)}`);
+      }
+    }
+    const afterFiles = await api.listFileBackups().catch(() => []);
+    const newFileBackups = afterFiles.filter((b) => !beforeFiles.has(b.id)).map((b) => b.id);
+    try {
+      await api.recordProfileRun({
+        profileId: profile.id,
+        profileName: profile.name,
+        fileBackups: newFileBackups,
+        installedSkills: installedRefs,
+        updatedSkills: updatedRefs,
+      });
+    } catch (e) {
+      errors.push(`История профиля: ${String(e)}`);
+    }
+    await refreshProfiles();
+    pushToast(errors.length ? "info" : "success", errors.length ? `Профиль применён с ошибками: ${errors.length}` : `Профиль «${profile.name}» применён`);
+    if (errors.length) pushToast("error", errors.slice(0, 2).join(" · "));
+    setProfileApplyBusy(false);
+    setProfileApply(null);
+  };
+
+  const requestDeleteProfile = (p: Profile) => {
+    setConfirmState({
+      title: `Удалить профиль «${p.name}»?`,
+      confirmLabel: "Удалить профиль",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>Профиль будет удалён. Установленные компоненты и OpenCode не изменятся.</p>
+        </div>
+      ),
+      action: async () => {
+        await api.deleteProfile(p.id);
+        await refreshProfiles();
+        pushToast("success", `Профиль «${p.name}» удалён`);
+      },
+    });
+  };
+
+  const requestRollbackRun = (run: ProfileRun) => {
+    setConfirmState({
+      title: `Откатить профиль «${run.profileName}»?`,
+      confirmLabel: "Откатить",
+      danger: true,
+      body: (
+        <div className="confirm-body">
+          <p>Будут возвращены файлы правил, агентов и конфигурации MCP, обновлённые навыки и удалены навыки, установленные этим запуском.</p>
+          <div className="notice warning">
+            <AlertTriangle size={16} />
+            <span>Текущие версии файлов и навыков сначала сохраняются в резервных копиях.</span>
+          </div>
+        </div>
+      ),
+      action: async () => {
+        await api.rollbackProfileRun(run.id);
+        await refreshProfiles();
+        pushToast("success", `Профиль «${run.profileName}» откатан`);
+      },
+    });
+  };
+
+  const resetLibraryData = async () => {
+    setLibraryItems(await api.listLibrary());
+  };
+
+  const importLibraryFolder = async () => {
+    const dir = await pickDirectory("Выберите папку навыка с SKILL.md");
+    if (!dir) return;
+    try {
+      const item = await api.importLibraryFolder(dir);
+      await resetLibraryData();
+      pushToast("success", `Навык «${item.id}» добавлен в библиотеку`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const importInstalledPick = async (view: InstalledView) => {
+    try {
+      const item = await api.importInstalledToLibrary(
+        view.installed.id,
+        view.installed.scope,
+        view.installed.project_path ?? null,
+      );
+      setInstalledPickerOpen(false);
+      await resetLibraryData();
+      pushToast("success", `Навык «${item.id}» сохранён в библиотеку`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const saveLibraryEdit = async () => {
+    if (!libraryEdit || libraryEdit.busy) return;
+    setLibraryEdit((p) => (p ? { ...p, busy: true, error: null } : p));
+    try {
+      await api.updateLibraryMeta(
+        libraryEdit.id,
+        libraryEdit.tags.split(",").map((t) => t.trim()).filter(Boolean),
+        libraryEdit.notes,
+      );
+      setLibraryEdit(null);
+      await resetLibraryData();
+      pushToast("success", "Заметки и теги сохранены");
+    } catch (e) {
+      setLibraryEdit((p) => (p ? { ...p, busy: false, error: String(e) } : p));
+    }
+  };
+
+  const installFromLibrary = async (item: LibraryItem, scope: "global" | "project") => {
+    const project = scope === "project" ? inventoryProject.trim() || null : null;
+    if (scope === "project" && !project) {
+      pushToast("info", "Сначала выберите проект");
+      return;
+    }
+    try {
+      await api.installLibrarySkill(item.id, scope, project);
+      await reloadAfterChange();
+      pushToast("success", `Навык «${item.id}» установлен из библиотеки (${scope === "project" ? "проект" : "глобально"})`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const exportLibrary = async () => {
+    try {
+      const json = await api.exportLibrary();
+      if (!isTauriApp) {
+        pushToast("info", "Экспорт библиотеки доступен в настольном приложении");
+        return;
+      }
+      const ok = await saveTextFile("opencode-library.json", json);
+      if (ok) pushToast("success", "Библиотека экспортирована");
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const importLibrary = async () => {
+    const path = await pickTextFile("Выберите файл библиотеки", ["json"]);
+    if (!path) return;
+    try {
+      const json = await api.readTextFile(path);
+      const res = await api.importLibraryBundle(json);
+      await resetLibraryData();
+      pushToast("success", `Библиотека импортирована: ${res.imported}, пропущено: ${res.skipped}`);
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const saveProfilesFile = async () => {
+    try {
+      const json = await api.exportProfiles();
+      if (!isTauriApp) {
+        pushToast("info", "Экспорт профилей доступен в настольном приложении");
+        return;
+      }
+      const ok = await saveTextFile("opencode-profiles.json", json);
+      if (ok) pushToast("success", "Профили экспортированы");
+    } catch (e) {
+      pushToast("error", String(e));
+    }
+  };
+
+  const importProfilesFile = async () => {
+    const path = await pickTextFile("Выберите файл профилей", ["json"]);
+    if (!path) return;
+    try {
+      const json = await api.readTextFile(path);
+      const count = await api.importProfiles(json);
+      setProfileNonce((n) => n + 1);
+      pushToast("success", `Импортировано профилей: ${count}`);
+    } catch (e) {
+      pushToast("error", String(e));
     }
   };
 
@@ -1859,18 +2340,15 @@ export default function App() {
             Обновления {updates.length > 0 && <span className="n alert">{updates.length}</span>}
           </button>
           <button className={view === "profiles" ? "active" : ""} onClick={() => setView("profiles")}>
-            Наборы
+            Профили
           </button>
           <button className={view === "sources" ? "active" : ""} onClick={() => setView("sources")}>
             Источники <span className="n">{builtInSources.length}</span>
           </button>
           <button
-            className={view === "check" && checkTab === "mcp" ? "active" : ""}
-            title="Управление MCP-серверами"
-            onClick={() => {
-              setView("check");
-              setCheckTab("mcp");
-            }}
+            className={view === "mcp" ? "active" : ""}
+            title="Каталог и управление MCP-серверами"
+            onClick={() => setView("mcp")}
           >
             MCP
           </button>
@@ -2038,6 +2516,19 @@ export default function App() {
                       <option value="size">По размеру</option>
                     </select>
                   </div>
+                  <div className="sort-wrap">
+                    <select
+                      className="stars-select"
+                      value={starsFilter}
+                      onChange={(e) => setStarsFilter(e.target.value as typeof starsFilter)}
+                      aria-label="Минимальное число звёзд"
+                    >
+                      <option value="all">Любые звёзды</option>
+                      <option value="100">★ 100+</option>
+                      <option value="1000">★ 1 000+</option>
+                      <option value="10000">★ 10 000+</option>
+                    </select>
+                  </div>
                 </div>
 
                 {visibleFeatured && (
@@ -2067,7 +2558,7 @@ export default function App() {
                   <EmptyState
                     icon={<Search size={26} />}
                     title="Ничего не найдено"
-                    text="Попробуйте изменить запрос, выбрать другую категорию или снять фильтр доверия."
+                    text="Попробуйте изменить запрос, выбрать другую категорию или снять фильтры доверия и звёзд."
                     action={
                       <button
                         className="btn"
@@ -2075,6 +2566,7 @@ export default function App() {
                           setQuery("");
                           setCategory("all");
                           setTrustFilter("all");
+                          setStarsFilter("all");
                         }}
                       >
                         Сбросить фильтры
@@ -2180,6 +2672,17 @@ export default function App() {
                   </button>
                 ))}
               </div>
+              <select
+                className="list-select stars-select"
+                value={listStars}
+                onChange={(e) => setListStars(e.target.value as typeof listStars)}
+                aria-label="Минимальное число звёзд в списке"
+              >
+                <option value="all">Любые звёзды</option>
+                <option value="100">★ 100+</option>
+                <option value="1000">★ 1 000+</option>
+                <option value="10000">★ 10 000+</option>
+              </select>
             </div>
             <div className="list-summary">
               <span>
@@ -2228,6 +2731,7 @@ export default function App() {
                       setListQuery("");
                       setListCategory("all");
                       setListTrust("all");
+                      setListStars("all");
                     }}
                   >
                     Сбросить фильтры
@@ -2434,59 +2938,299 @@ export default function App() {
         {view === "profiles" && (
           <section>
             <PageHead
-              kicker="Наборы"
-              title="Готовые стартовые комплекты"
-              lead="Не нужно выбирать по одному: набор объединяет навыки под конкретную роль. Установка идёт по одному навыку с резервной копией, а при конфликте установка этого навыка просто пропускается."
+              kicker="Профили и библиотека"
+              title="Профили OpenCode и локальная библиотека"
+              lead="Профиль сохраняет текущий набор Skills, файловых агентов, AGENTS.md и MCP и применяет его с предпросмотром и откатом. Библиотека хранит проверенные навыки офлайн для установки без интернета."
+              actions={
+                <>
+                  <button className="btn" onClick={() => void pickInventoryProject()}>
+                    <FolderOpen size={15} /> {inventoryProject ? "Сменить проект" : "Выбрать проект"}
+                  </button>
+                  {inventoryProject && (
+                    <button className="btn" onClick={() => setInventoryProject("")}>
+                      <X size={14} /> Без проекта
+                    </button>
+                  )}
+                </>
+              }
             />
-            <div className="profiles-grid">
-              {PROFILES.map((p) => {
-                const entries = profileEntries(p);
-                const missing = p.skillIds.filter((id) => !uniqueById.has(id));
-                return (
-                  <article className="profile-card" key={p.id}>
-                    <div className="profile-top">
-                      <div className="c-ico" style={{ background: p.soft, color: p.accent }}>
-                        <CategoryIcon name={p.icon} size={20} />
-                      </div>
-                      <div>
-                        <h3>{p.title}</h3>
-                        <small>
-                          {entries.length} из {p.skillIds.length} навыков доступно в каталоге
-                        </small>
-                      </div>
-                    </div>
-                    <p>{p.description}</p>
-                    <div className="chip-list">
-                      {entries.map((e) => (
-                        <span className="tag" key={e.id}>
-                          {e.id}
-                        </span>
-                      ))}
-                      {missing.map((id) => (
-                        <span className="tag missing" key={id}>
-                          {id} · нет в каталоге
-                        </span>
-                      ))}
-                    </div>
-                    <div className="profile-foot">
-                      <button className="btn accent small" onClick={() => installProfile(p)} disabled={!entries.length}>
-                        <Download size={14} /> Установить набор
-                      </button>
-                      <button
-                        className="btn small"
-                        onClick={() => {
-                          setPromptIds((prev) => Array.from(new Set([...prev, ...entries.map((e) => e.id)])));
-                          pushToast("success", `Навыки набора «${p.title}» добавлены в промпт`);
-                        }}
-                        disabled={!entries.length}
-                      >
-                        <Sparkles size={14} /> В промпт
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
+            {inventoryProject && (
+              <div className="check-project"><FolderOpen size={14} /> Проект: <span className="mono">{inventoryProject}</span></div>
+            )}
+            <div className="check-tabs filters" role="tablist" aria-label="Профили и библиотека">
+              <button role="tab" aria-selected={profileTab === "profiles"} className={profileTab === "profiles" ? "on" : ""} onClick={() => setProfileTab("profiles")}>
+                Профили
+              </button>
+              <button role="tab" aria-selected={profileTab === "library"} className={profileTab === "library" ? "on" : ""} onClick={() => setProfileTab("library")}>
+                Библиотека <span className="n">{libraryItems.length}</span>
+              </button>
             </div>
+
+            {profileTab === "profiles" && (
+              <div role="tabpanel">
+                <div className="check-actions">
+                  <button className="btn accent small" onClick={() => void createProfileFromCurrent("global")}>
+                    <Plus size={14} /> Профиль из текущего (глобально)
+                  </button>
+                  <button className="btn small" disabled={!inventoryProject.trim()} onClick={() => void createProfileFromCurrent("project")}>
+                    <Plus size={14} /> Профиль из текущего (проект)
+                  </button>
+                  <button className="btn small" onClick={() => void saveProfilesFile()}>
+                    <FileDown size={14} /> Экспорт профилей
+                  </button>
+                  <button className="btn small" onClick={() => void importProfilesFile()}>
+                    <FolderOpen size={14} /> Импорт профилей
+                  </button>
+                </div>
+                {profiles.length === 0 ? (
+                  <div className="empty-state">
+                    <div className="empty-icon"><Layers size={26} /></div>
+                    <h3>Пользовательских профилей пока нет</h3>
+                    <p>Настройте OpenCode под задачу и нажмите «Профиль из текущего» — приложение сохранит установленные навыки, файловых агентов, AGENTS.md и MCP.</p>
+                  </div>
+                ) : (
+                  <div className="profiles-grid">
+                    {profiles.map((p) => (
+                      <article className="profile-card" key={p.id}>
+                        <div className="profile-top">
+                          <div className="c-ico" style={{ background: "var(--violet-soft)", color: "var(--violet)" }}>
+                            <Layers size={20} />
+                          </div>
+                          <div>
+                            <h3>{p.name}</h3>
+                            <small>{inventoryScopeLabel(p.targetScope)} · {p.skills.length} навыков · {p.agents.length} агентов · {p.mcp.length} MCP</small>
+                          </div>
+                        </div>
+                        <p>{p.description || "Описание не задано"}</p>
+                        <div className="chip-list">
+                          {p.skills.slice(0, 8).map((id) => <span className="tag" key={id}>{id}</span>)}
+                          {p.agents.length > 0 && <span className="tag">Агенты: {p.agents.map((a) => a.id).join(", ")}</span>}
+                          {p.agentsMd && <span className="tag">AGENTS.md</span>}
+                          {p.mcp.map((m) => <span className="tag" key={m.name}>MCP: {m.name}</span>)}
+                        </div>
+                        <div className="profile-foot">
+                          <button className="btn accent small" onClick={() => setProfileApply(p)}>
+                            <Check size={14} /> Применить
+                          </button>
+                          <button className="btn small" onClick={() => setProfileEditor({ id: p.id, name: p.name, description: p.description, targetScope: p.targetScope === "project" ? "project" : "global", skills: p.skills, agents: p.agents, agentsMd: p.agentsMd ?? "", mcp: p.mcp, busy: false, error: null })}>
+                            <SettingsIcon size={14} /> Изменить
+                          </button>
+                          <button className="btn small" onClick={() => void api.duplicateProfile(p.id).then(() => refreshProfiles()).catch((e) => pushToast("error", String(e)))}>
+                            <Copy size={14} /> Копия
+                          </button>
+                          <button className="btn small danger-ghost" onClick={() => requestDeleteProfile(p)}>
+                            <Trash2 size={14} /> Удалить
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+
+                {profileRuns.length > 0 && (
+                  <div className="panel profile-runs-panel">
+                    <div className="panel-head">
+                      <div>
+                        <h3>История применения профилей</h3>
+                        <p>Откат возвращает файлы и обновлённые навыки и удаляет навыки, установленные этим запуском.</p>
+                      </div>
+                    </div>
+                    <div className="check-list">
+                      {profileRuns.map((run) => (
+                        <div className="check-item" key={run.id}>
+                          <div className="check-item-head">
+                            <h4>{run.profileName}</h4>
+                            <span className="tag">{formatDate(run.appliedAt)}</span>
+                            {run.rolledBack ? <span className="badge neutral small">Откатан</span> : <span className="badge verified small">Применён</span>}
+                          </div>
+                          <div className="check-meta">
+                            <span>файловых копий: {run.fileBackups.length}</span>
+                            <span>установлено навыков: {run.installedSkills.length}</span>
+                            <span>обновлено навыков: {run.updatedSkills.length}</span>
+                          </div>
+                          {!run.rolledBack && (
+                            <div className="check-item-actions">
+                              <button className="btn small danger-ghost" onClick={() => requestRollbackRun(run)}>
+                                <RotateCcw size={14} /> Откатить профиль
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="panel-head" style={{ marginTop: 22 }}>
+                  <div>
+                    <h3>Встроенные наборы навыков</h3>
+                    <p>Готовые стартовые комплекты. Их можно применить сразу или сохранить как пользовательский профиль.</p>
+                  </div>
+                </div>
+                <div className="profiles-grid">
+                  {PROFILES.map((p) => {
+                    const entries = profileEntries(p);
+                    const missing = p.skillIds.filter((id) => !uniqueById.has(id));
+                    return (
+                      <article className="profile-card" key={p.id}>
+                        <div className="profile-top">
+                          <div className="c-ico" style={{ background: p.soft, color: p.accent }}>
+                            <CategoryIcon name={p.icon} size={20} />
+                          </div>
+                          <div>
+                            <h3>{p.title}</h3>
+                            <small>{entries.length} из {p.skillIds.length} навыков доступно в каталоге</small>
+                          </div>
+                        </div>
+                        <p>{p.description}</p>
+                        <div className="chip-list">
+                          {entries.map((e) => <span className="tag" key={e.id}>{e.id}</span>)}
+                          {missing.map((id) => <span className="tag missing" key={id}>{id} · нет в каталоге</span>)}
+                        </div>
+                        <div className="profile-foot">
+                          <button className="btn accent small" onClick={() => installProfile(p)} disabled={!entries.length}>
+                            <Download size={14} /> Установить набор
+                          </button>
+                          <button
+                            className="btn small"
+                            onClick={() =>
+                              setProfileEditor({
+                                id: "",
+                                name: p.title,
+                                description: p.description,
+                                targetScope: "global",
+                                skills: p.skillIds.filter((id) => uniqueById.has(id)),
+                                agents: [],
+                                agentsMd: "",
+                                mcp: [],
+                                busy: false,
+                                error: null,
+                              })
+                            }
+                          >
+                            <Save size={14} /> Сохранить как профиль
+                          </button>
+                          <button
+                            className="btn small"
+                            onClick={() => {
+                              setPromptIds((prev) => Array.from(new Set([...prev, ...entries.map((e) => e.id)])));
+                              pushToast("success", `Навыки набора «${p.title}» добавлены в промпт`);
+                            }}
+                            disabled={!entries.length}
+                          >
+                            <Sparkles size={14} /> В промпт
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {profileTab === "library" && (
+              <div role="tabpanel">
+                <div className="check-actions">
+                  <button className="btn accent small" onClick={() => void importLibraryFolder()}>
+                    <FolderOpen size={14} /> Импортировать папку навыка
+                  </button>
+                  <button className="btn small" onClick={() => setInstalledPickerOpen(true)}>
+                    <Download size={14} /> Из установленного навыка
+                  </button>
+                  <button className="btn small" onClick={() => void exportLibrary()}>
+                    <FileDown size={14} /> Экспорт библиотеки
+                  </button>
+                  <button className="btn small" onClick={() => void importLibrary()}>
+                    <FolderOpen size={14} /> Импорт библиотеки
+                  </button>
+                </div>
+                <div className="list-toolbar">
+                  <div className="search">
+                    <Search size={15} />
+                    <input value={libraryQuery} onChange={(e) => setLibraryQuery(e.target.value)} placeholder="Поиск по библиотеке: ID, описание, заметки, теги…" aria-label="Поиск по библиотеке" />
+                  </div>
+                  <select className="list-select" value={libraryCategory} onChange={(e) => setLibraryCategory(e.target.value)} aria-label="Категория библиотеки">
+                    <option value="all">Все категории</option>
+                    {CATEGORIES.filter((c) => c.id !== "all").map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
+                  </select>
+                </div>
+                {libraryItems.filter((item) => {
+                  if (libraryCategory !== "all" && item.category !== libraryCategory) return false;
+                  const q = libraryQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return [item.id, item.displayName, item.description, item.source, item.notes, ...item.tags].join(" ").toLowerCase().split(/\s+/).every((part) => part.length === 0 || [item.id, item.displayName, item.description, item.source, item.notes, ...item.tags].join(" ").toLowerCase().includes(part));
+                }).length === 0 ? (
+                  <div className="empty-state">
+                    <div className="empty-icon"><Boxes size={26} /></div>
+                    <h3>Библиотека пуста</h3>
+                    <p>Импортируйте папку навыка с SKILL.md или сохраните уже установленный навык — он будет доступен офлайн и переносится одним JSON-файлом.</p>
+                  </div>
+                ) : (
+                  <div className="check-list">
+                    {libraryItems.filter((item) => {
+                      if (libraryCategory !== "all" && item.category !== libraryCategory) return false;
+                      const q = libraryQuery.trim().toLowerCase();
+                      if (!q) return true;
+                      return [item.id, item.displayName, item.description, item.source, item.notes, ...item.tags].join(" ").toLowerCase().split(/\s+/).every((part) => part.length === 0 || [item.id, item.displayName, item.description, item.source, item.notes, ...item.tags].join(" ").toLowerCase().includes(part));
+                    }).map((item) => (
+                      <article className="check-item" key={item.id}>
+                        <div className="check-item-head">
+                          <h4>{item.displayName}</h4>
+                          <span className="tag mono">{item.id}</span>
+                          <span className="tag">{categoryById(item.category).title}</span>
+                          {item.scanStatus === "clean" ? <span className="badge verified small">Без замечаний</span> : <span className="badge warn small">Предупреждений: {item.scanWarnings}</span>}
+                          <span className="tag">{item.license}</span>
+                        </div>
+                        <p>{item.description}</p>
+                        <div className="check-meta">
+                          <span>{item.files.length} файлов · {formatBytes(item.totalSize)}</span>
+                          <span>Источник: {item.source}</span>
+                          <span>Импортирован: {formatDate(item.importedAt)}</span>
+                        </div>
+                        {item.tags.length > 0 && <div className="chip-list">{item.tags.map((t) => <span className="tag" key={t}>{t}</span>)}</div>}
+                        {item.notes && <p className="mcp-note">{item.notes}</p>}
+                        <div className="check-item-actions">
+                          <button className="btn accent small" onClick={() => void installFromLibrary(item, "global")}>
+                            <Download size={14} /> Установить глобально
+                          </button>
+                          <button className="btn small" disabled={!inventoryProject.trim()} onClick={() => void installFromLibrary(item, "project")}>
+                            <Download size={14} /> В проект
+                          </button>
+                          <button className="btn small" onClick={() => setLibraryEdit({ id: item.id, tags: item.tags.join(", "), notes: item.notes, busy: false, error: null })}>
+                            <FileText size={14} /> Заметки и теги
+                          </button>
+                          <button
+                            className="btn small danger-ghost"
+                            onClick={() =>
+                              setConfirmState({
+                                title: `Удалить «${item.id}» из библиотеки?`,
+                                confirmLabel: "Удалить из библиотеки",
+                                danger: true,
+                                body: (
+                                  <div className="confirm-body">
+                                    <p>Будут удалены офлайн-копия и заметки. Установленные в OpenCode навыки не изменятся.</p>
+                                  </div>
+                                ),
+                                action: async () => {
+                                  await api.deleteLibraryItem(item.id);
+                                  await resetLibraryData();
+                                  pushToast("success", `Навык «${item.id}» удалён из библиотеки`);
+                                },
+                              })
+                            }
+                          >
+                            <Trash2 size={14} /> Удалить
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+                <p className="hint-line">
+                  Библиотека работает офлайн. Импорт папки проверяет SKILL.md, размеры и сканер; архивные файлы и символические ссылки не поддерживаются. Экспорт создаёт один JSON-файл для переноса на другой компьютер.
+                </p>
+              </div>
+            )}
           </section>
         )}
 
@@ -2621,6 +3365,204 @@ export default function App() {
                   </table>
                 </div>
               </div>
+            </div>
+          </section>
+        )}
+
+        {view === "mcp" && (
+          <section>
+            <PageHead
+              kicker="MCP"
+              title="MCP-серверы для OpenCode"
+              lead="Каталог известных MCP-серверов со звёздами GitHub и управление mcp.servers в opencode.json(c). Серверы не запускаются при просмотре; секреты хранятся только как ссылки {env:...} или {file:...}."
+              actions={
+                <>
+                  <button className="btn" onClick={() => openMcpManual("global")}>
+                    <Plus size={15} /> MCP вручную
+                  </button>
+                  <button className="btn dark" onClick={() => void runMcpDiagnostics()} disabled={mcpDiagBusy}>
+                    {mcpDiagBusy ? <LoaderCircle size={15} className="spin" /> : <ShieldCheck size={15} />} Диагностика
+                  </button>
+                </>
+              }
+            />
+            {mcpDiagOutput && (
+              <div className="panel mcp-diag-panel">
+                <div className="panel-head">
+                  <div>
+                    <h3>Диагностика OpenCode CLI</h3>
+                    <p>Вывод <code className="mono">opencode mcp list --standalone</code>. Запускается только по кнопке и может подключиться к MCP-серверам.</p>
+                  </div>
+                  <button className="icon-plain" onClick={() => setMcpDiagOutput(null)} aria-label="Скрыть вывод диагностики">
+                    <X size={15} />
+                  </button>
+                </div>
+                <pre className="backup-preview" tabIndex={0} aria-label="Вывод диагностики MCP">{mcpDiagOutput}</pre>
+              </div>
+            )}
+            <div className="check-actions">
+              <div className="search mcp-search">
+                <Search size={15} />
+                <input
+                  value={mcpQuery}
+                  onChange={(e) => setMcpQuery(e.target.value)}
+                  placeholder="Поиск MCP по названию, описанию или репозиторию…"
+                  aria-label="Поиск MCP-серверов"
+                />
+                {mcpQuery && (
+                  <button className="clear-input" onClick={() => setMcpQuery("")} aria-label="Очистить поиск MCP">
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+              <div className="filters">
+                {MCP_CATEGORIES.map(([id, label]) => (
+                  <button key={id} className={mcpCategory === id ? "on" : ""} onClick={() => setMcpCategory(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <div className="filters">
+                <button
+                  className={mcpScope === "global" ? "on" : ""}
+                  onClick={() => setMcpScope("global")}
+                  title="Куда добавлять серверы из каталога"
+                >
+                  Глобально
+                </button>
+                <button
+                  className={mcpScope === "project" ? "on" : ""}
+                  disabled={!inventoryProject.trim()}
+                  onClick={() => setMcpScope("project")}
+                  title={!inventoryProject.trim() ? "Сначала выберите проект" : undefined}
+                >
+                  В проект
+                </button>
+              </div>
+              <button
+                className="btn small"
+                onClick={() => void pickInventoryProject()}
+              >
+                <FolderOpen size={14} /> {inventoryProject ? "Сменить проект" : "Выбрать проект"}
+              </button>
+            </div>
+            {inventoryProject && mcpScope === "project" && (
+              <div className="check-project"><FolderOpen size={14} /> Проект: <span className="mono">{inventoryProject}</span></div>
+            )}
+            <div className="mcp-grid">
+              {(mcpCatalog?.servers ?? [])
+                .filter((s) => mcpCategory === "all" || s.category === mcpCategory)
+                .filter((s) => {
+                  const q = mcpQuery.trim().toLowerCase();
+                  if (!q) return true;
+                  return [s.name, s.id, s.description, s.repo, s.license, ...s.env.map((e) => e.name)]
+                    .join(" ")
+                    .toLowerCase()
+                    .split(/\s+/)
+                    .every((part) => part.length === 0 || [s.name, s.id, s.description, s.repo, s.license, ...s.env.map((e) => e.name)].join(" ").toLowerCase().includes(part));
+                })
+                .map((s) => (
+                  <article className="mcp-card" key={s.id}>
+                    <div className="mcp-card-head">
+                      <div className="c-ico" style={{ background: "var(--blue-soft)", color: "var(--blue)" }}>
+                        <Globe size={18} />
+                      </div>
+                      <div className="mcp-card-title">
+                        <h3>{s.name}</h3>
+                        <small className="mono">{s.repo}</small>
+                      </div>
+                      <StarsBadge stars={s.stars} />
+                    </div>
+                    <div className="chip-list">
+                      <span className="tag">{mcpCategoryLabel(s.category)}</span>
+                      <span className="tag">{s.kind === "local" ? "локальный" : "удалённый"}</span>
+                      <span className="tag">{s.license}</span>
+                    </div>
+                    <p>{s.description}</p>
+                    {s.notes && <p className="mcp-note">{s.notes}</p>}
+                    {s.env.length > 0 && (
+                      <div className="mcp-env">
+                        {s.env.map((e) => (
+                          <span className="tag mono" key={e.name}>{e.name}</span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mcp-card-foot">
+                      <button className="link-btn" onClick={() => void openExternal(s.repoUrl)}>
+                        <ExternalLink size={13} /> Репозиторий
+                      </button>
+                      <button className="btn accent small" onClick={() => void configureCatalogInScope(s.id, mcpScope)}>
+                        <Plus size={14} /> Настроить
+                      </button>
+                    </div>
+                  </article>
+                ))}
+            </div>
+            {(mcpCatalog?.servers ?? []).filter((s) => mcpCategory === "all" || s.category === mcpCategory).length === 0 && (
+              <p className="hint-line">В этой категории пока нет серверов.</p>
+            )}
+
+            <div className="mcp-configured">
+              <div className="panel-head">
+                <div>
+                  <h3>Настроенные MCP-серверы</h3>
+                  <p>Из глобального opencode.json(c){inventoryProject ? " и выбранного проекта" : ""}. Изменения сохраняются с резервной копией конфигурации.</p>
+                </div>
+              </div>
+              {inventoryLoading && !inventory ? (
+                <div className="inline-busy"><LoaderCircle size={15} className="spin" /> Проверяем конфигурацию…</div>
+              ) : !inventory || inventory.mcp.length === 0 ? (
+                <div className="empty-state">
+                  <div className="empty-icon"><Globe size={26} /></div>
+                  <h3>MCP-серверы не настроены</h3>
+                  <p>Выберите сервер в каталоге выше или добавьте вручную. Команды не запускаются.</p>
+                </div>
+              ) : (
+                <div className="check-list">
+                  {inventory.mcp.map((m, idx) => (
+                    <article className="check-item" key={`${m.configPath}:${m.name}:${idx}`}>
+                      <div className="check-item-head">
+                        <h4>{m.name}</h4>
+                        <span className="tag">{m.kind === "local" ? "локальный" : m.kind === "remote" ? "удалённый" : m.kind}</span>
+                        <span className="tag">{inventoryScopeLabel(m.scope)}</span>
+                        {m.disabled && <span className="badge neutral small">Отключён</span>}
+                        {m.legacy && <span className="badge warn small">V1-формат</span>}
+                        {m.warnings.length > 0 && (
+                          <span className="badge warn small"><AlertTriangle size={10} /> {m.warnings.length} предупрежд.</span>
+                        )}
+                      </div>
+                      {m.command && <div className="check-command mono">{m.command.join(" ")}</div>}
+                      {m.url && <div className="check-command mono">{m.url}</div>}
+                      <div className="check-meta">
+                        <span>oauth: {m.oauth}</span>
+                        <span>codemode: {m.codemode ? "вкл" : "выкл"}</span>
+                        {m.envNames.length > 0 && <span>env: {m.envNames.join(", ")}</span>}
+                        {m.headerNames.length > 0 && <span>заголовки: {m.headerNames.join(", ")}</span>}
+                      </div>
+                      <div className="check-path mono">{m.configPath}</div>
+                      {m.warnings.length > 0 && (
+                        <ul className="warning-list">
+                          {m.warnings.map((w, wi) => <li key={wi}>{w}</li>)}
+                        </ul>
+                      )}
+                      {m.scope !== "system" && (
+                        <div className="check-item-actions">
+                          <button className="btn small" onClick={() => void openMcpEdit(m)}>
+                            <SettingsIcon size={14} /> Изменить
+                          </button>
+                          <button className="btn small" onClick={() => void toggleMcpDisabled(m)}>
+                            {m.disabled ? <CheckCircle2 size={14} /> : <X size={14} />}
+                            {m.disabled ? "Включить" : "Отключить"}
+                          </button>
+                          <button className="btn small danger-ghost" onClick={() => requestDeleteMcp(m)}>
+                            <Trash2 size={14} /> Удалить
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -2943,7 +3885,6 @@ export default function App() {
                       ["issues", "Проблемы", inventory.stats.critical + inventory.stats.warnings + inventory.stats.info],
                       ["skills", "Skills", inventory.stats.skills],
                       ["agents", "Agents", inventory.stats.agents],
-                      ["mcp", "MCP", inventory.stats.mcp],
                       ["rules", "Правила", inventory.stats.rules],
                       ["config", "Конфигурация", inventory.configFiles.length],
                       ["env", "Зависимости", 0],
@@ -4672,6 +5613,136 @@ export default function App() {
               </>
             )}
           </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Profile editor modal ---------------- */}
+      {profileEditor && (
+        <Modal
+          title={profileEditor.id ? "Изменить профиль" : "Новый профиль из текущего состояния"}
+          subtitle="Профиль сохраняет выбранные Skills, файловых агентов, AGENTS.md и MCP. Применение покажет список изменений и создаст резервные копии."
+          onClose={() => !profileEditor.busy && setProfileEditor(null)}
+          busy={profileEditor.busy}
+          width={760}
+          footer={
+            <>
+              <button className="btn" onClick={() => setProfileEditor(null)} disabled={profileEditor.busy}>Отмена</button>
+              <button className="btn accent" onClick={() => void saveProfileEditor()} disabled={profileEditor.busy || !profileEditor.name.trim()}>
+                {profileEditor.busy ? <LoaderCircle size={15} className="spin" /> : <Save size={15} />} Сохранить профиль
+              </button>
+            </>
+          }
+        >
+          <div className="editor-modal">
+            {profileEditor.error && <div className="notice danger" role="alert"><AlertTriangle size={16} /><span>{profileEditor.error}</span></div>}
+            <div className="mcp-form-grid">
+              <label className="field">Название профиля<input className="input" value={profileEditor.name} onChange={(e) => setProfileEditor((p) => (p ? { ...p, name: e.target.value } : p))} placeholder="Например, 1С разработка" /></label>
+              <div className="field"><span className="field-label">Область применения</span><div className="filters"><button className={profileEditor.targetScope === "global" ? "on" : ""} onClick={() => setProfileEditor((p) => (p ? { ...p, targetScope: "global" } : p))}>Глобально</button><button className={profileEditor.targetScope === "project" ? "on" : ""} onClick={() => setProfileEditor((p) => (p ? { ...p, targetScope: "project" } : p))}>В проект</button></div></div>
+            </div>
+            <label className="field">Описание<input className="input" value={profileEditor.description} onChange={(e) => setProfileEditor((p) => (p ? { ...p, description: e.target.value } : p))} placeholder="Для каких задач этот профиль" /></label>
+            <div className="panel">
+              <div className="panel-head"><div><h3>Состав профиля</h3><p>Снимок текущего состояния для выбранной области. Для другого состава сначала примените нужные компоненты, затем создайте новый профиль.</p></div></div>
+              <div className="check-meta"><span>Навыков: {profileEditor.skills.length}</span><span>Агентов: {profileEditor.agents.length}</span><span>AGENTS.md: {profileEditor.agentsMd.trim() ? "есть" : "нет"}</span><span>MCP: {profileEditor.mcp.length}</span></div>
+              <div className="chip-list">
+                {profileEditor.skills.map((id) => <span className="tag" key={id}>{id}</span>)}
+                {profileEditor.agents.map((a) => <span className="tag" key={a.id}>Агент: {a.id}</span>)}
+                {profileEditor.mcp.map((m) => <span className="tag" key={m.name}>MCP: {m.name}</span>)}
+              </div>
+            </div>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Apply profile modal ---------------- */}
+      {profileApply && (
+        <Modal
+          title={`Применить профиль «${profileApply.name}»`}
+          subtitle="Предпросмотр изменений. Перед каждым изменением создаётся резервная копия; запуск можно откатить в истории профилей."
+          onClose={() => !profileApplyBusy && setProfileApply(null)}
+          busy={profileApplyBusy}
+          width={680}
+          footer={
+            <>
+              <button className="btn" onClick={() => setProfileApply(null)} disabled={profileApplyBusy}>Отмена</button>
+              <button className="btn accent" onClick={() => void applyProfileNow(profileApply)} disabled={profileApplyBusy}>
+                {profileApplyBusy ? <LoaderCircle size={15} className="spin" /> : <Check size={15} />} Применить профиль
+              </button>
+            </>
+          }
+        >
+          <div className="confirm-body">
+            <div className="plan-box">
+              <div className="kv"><span>Область</span><b>{inventoryScopeLabel(profileApply.targetScope)}</b></div>
+              {profileApply.targetScope === "project" && <div className="kv"><span>Проект</span><b className="mono break">{inventoryProject || "не выбран"}</b></div>}
+              <div className="kv"><span>Навыки</span><b>{profileApply.skills.length ? profileApply.skills.join(", ") : "—"}</b></div>
+              <div className="kv"><span>Агенты</span><b>{profileApply.agents.length ? profileApply.agents.map((a) => a.id).join(", ") : "—"}</b></div>
+              <div className="kv"><span>AGENTS.md</span><b>{profileApply.agentsMd?.trim() ? `будет записан (${profileApply.agentsMd.length} символов)` : "—"}</b></div>
+              <div className="kv"><span>MCP</span><b>{profileApply.mcp.length ? profileApply.mcp.map((m) => m.name).join(", ") : "—"}</b></div>
+            </div>
+            {profileApply.targetScope === "project" && !inventoryProject.trim() && (
+              <div className="notice warning"><AlertTriangle size={16} /><span>Для проектного профиля сначала выберите папку проекта. Глобальные файлы не будут изменены.</span></div>
+            )}
+            {profileApply.targetScope === "project" && (
+              <div className="notice info"><Info size={16} /><span>Проектный профиль изменяет только файлы выбранного проекта и не затрагивает глобальную конфигурацию.</span></div>
+            )}
+            <p className="hint-line">Уже установленные актуальные навыки пропускаются. Навыки из каталога скачиваются по закреплённым коммитам. Если компонент изменён вручную, его замена требует подтверждения и может быть пропущена с сообщением об ошибке.</p>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Library meta modal ---------------- */}
+      {libraryEdit && (
+        <Modal
+          title={`Заметки и теги: ${libraryEdit.id}`}
+          onClose={() => !libraryEdit.busy && setLibraryEdit(null)}
+          busy={libraryEdit.busy}
+          width={620}
+          footer={
+            <>
+              <button className="btn" onClick={() => setLibraryEdit(null)} disabled={libraryEdit.busy}>Отмена</button>
+              <button className="btn accent" onClick={() => void saveLibraryEdit()} disabled={libraryEdit.busy}>
+                {libraryEdit.busy ? <LoaderCircle size={15} className="spin" /> : <Save size={15} />} Сохранить
+              </button>
+            </>
+          }
+        >
+          <div className="confirm-body">
+            {libraryEdit.error && <div className="notice danger" role="alert"><AlertTriangle size={16} /><span>{libraryEdit.error}</span></div>}
+            <label className="field">Теги (через запятую)<input className="input" value={libraryEdit.tags} onChange={(e) => setLibraryEdit((p) => (p ? { ...p, tags: e.target.value } : p))} placeholder="1с, формы, запросы" /></label>
+            <label className="field">Заметки<textarea className="input mono editor-textarea" rows={6} value={libraryEdit.notes} onChange={(e) => setLibraryEdit((p) => (p ? { ...p, notes: e.target.value } : p))} placeholder="Когда использовать, ограничения, проверки" /></label>
+          </div>
+        </Modal>
+      )}
+
+      {/* ---------------- Import installed to library modal ---------------- */}
+      {installedPickerOpen && (
+        <Modal
+          title="Сохранить установленный навык в библиотеку"
+          subtitle="Копия будет доступна офлайн; исходный навык не изменится."
+          onClose={() => setInstalledPickerOpen(false)}
+          width={640}
+          footer={<button className="btn" onClick={() => setInstalledPickerOpen(false)}>Закрыть</button>}
+        >
+          {installed.length === 0 ? (
+            <p className="hint-line">Установленных навыков пока нет.</p>
+          ) : (
+            <div className="check-list">
+              {installed.map((v) => (
+                <div className="check-item" key={`${v.installed.id}:${v.installed.scope}:${v.installed.target_dir}`}>
+                  <div className="check-item-head">
+                    <h4 className="check-rule-kind">{v.installed.id}</h4>
+                    <span className="tag">{inventoryScopeLabel(v.installed.scope)}</span>
+                    {libraryItems.some((x) => x.id === v.installed.id) && <span className="badge verified small">Уже в библиотеке</span>}
+                  </div>
+                  <div className="check-item-actions">
+                    <button className="btn accent small" disabled={libraryItems.some((x) => x.id === v.installed.id)} onClick={() => void importInstalledPick(v)}>
+                      <Download size={14} /> В библиотеку
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </Modal>
       )}
 

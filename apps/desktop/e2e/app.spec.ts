@@ -12,6 +12,11 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
   const catalogResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(catalogResults.violations).toEqual([]);
 
+  // Stars filter reduces the catalog.
+  await page.getByLabel("Минимальное число звёзд").selectOption("10000");
+  await expect(page.locator(".result-line")).not.toContainText("1 667");
+  await page.getByLabel("Минимальное число звёзд").selectOption("all");
+
   // The dedicated 1C category is present and filters the catalog.
   await page.getByRole("button", { name: /^1С:Предприятие/ }).click();
   await expect(page.getByRole("button", { name: "1c-config-router", exact: true })).toBeVisible();
@@ -33,12 +38,16 @@ test("catalog and skill list have no automated WCAG A/AA violations", async ({ p
   await page.getByRole("button", { name: "Проверка и безопасность", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Совместимость и безопасность OpenCode" })).toBeVisible();
   await expect(page.getByText("MCP_SECRET_IN_CONFIG").first()).toBeVisible();
-  await page.getByRole("tab", { name: /^MCP/ }).click();
-  await expect(page.getByRole("heading", { name: "docs", level: 4 })).toBeVisible();
-  await expect(page.getByText("Authorization", { exact: false }).first()).toBeVisible();
 
   const checkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   expect(checkResults.violations).toEqual([]);
+
+  await page.getByRole("button", { name: "MCP", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "MCP-серверы для OpenCode" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Context7", level: 3 })).toBeVisible();
+  await expect(page.locator(".stars-badge").first()).toBeVisible();
+  const mcpResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(mcpResults.violations).toEqual([]);
 });
 
 test("agent and AGENTS.md editors save with backup, diff preview and history", async ({ page }) => {
@@ -76,10 +85,13 @@ test("MCP catalog configures a server and saves a config backup", async ({ page 
   await page.goto("/");
   // MCP is a visible top-level navigation item.
   await page.getByRole("button", { name: "MCP", exact: true }).click();
-  await expect(page.getByRole("tab", { name: /^MCP/ })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("button", { name: "Каталог MCP" }).click();
-  const catalog = page.getByRole("dialog", { name: "Каталог MCP-серверов" });
-  await expect(catalog.getByRole("heading", { name: "Context7", level: 4 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "MCP-серверы для OpenCode" })).toBeVisible();
+  await page.getByRole("button", { name: "Браузер и тесты" }).click();
+  await expect(page.getByRole("heading", { name: "Playwright MCP", level: 3 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Context7", level: 3 })).toHaveCount(0);
+  await page.getByRole("button", { name: "Все", exact: true }).click();
+  const catalog = page.locator(".mcp-grid");
+  await expect(catalog.getByRole("heading", { name: "Context7", level: 3 })).toBeVisible();
   await catalog.getByRole("button", { name: "Настроить" }).first().click();
   const form = page.getByRole("dialog", { name: "Новый MCP-сервер" });
   await expect(form).toBeVisible();
@@ -89,6 +101,28 @@ test("MCP catalog configures a server and saves a config backup", async ({ page 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Резервные копии", exact: true }).click();
   await expect(page.getByText("Конфигурация MCP").first()).toBeVisible();
+});
+
+test("profiles apply with preview, record history and rollback; library tab opens", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Профили", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Профили OpenCode и локальная библиотека" })).toBeVisible();
+  const profileCard = page.locator("article.profile-card", { hasText: "1С:Предприятие" }).first();
+  await profileCard.getByRole("button", { name: "Применить" }).click();
+  const applyDialog = page.getByRole("dialog", { name: /Применить профиль/ });
+  await expect(applyDialog).toBeVisible();
+  await expect(applyDialog).toContainText("1c-cf-init");
+  await applyDialog.getByRole("button", { name: "Применить профиль", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("применён");
+  await expect(page.getByRole("heading", { name: "История применения профилей" })).toBeVisible();
+  await page.getByRole("button", { name: "Откатить профиль" }).first().click();
+  const rollbackDialog = page.getByRole("dialog", { name: /Откатить профиль/ });
+  await rollbackDialog.getByRole("button", { name: "Откатить", exact: true }).click();
+  await expect(page.locator(".toast.success").last()).toContainText("откатан");
+
+  await page.getByRole("tab", { name: /Библиотека/ }).click();
+  await expect(page.getByRole("button", { name: "Импортировать папку навыка" })).toBeVisible();
+  await expect(page.getByText("Библиотека пуста")).toBeVisible();
 });
 
 test("backup manager previews, restores and deletes backups", async ({ page }) => {

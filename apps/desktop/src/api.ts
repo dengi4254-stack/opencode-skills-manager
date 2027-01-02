@@ -13,8 +13,13 @@ import type {
   InstallPlan,
   InstalledView,
   InventoryReport,
+  LibraryImportOutcome,
+  LibraryItem,
   McpCatalog,
   McpServerInput,
+  Profile,
+  ProfileRun,
+  ProfileRunInput,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
@@ -103,12 +108,39 @@ export const api = {
     call<SavedFileOutcome>("set_mcp_disabled", { project_path: projectPath, scope, name, disabled }),
   runMcpDiagnostics: (projectPath: string | null) =>
     call<string>("run_mcp_diagnostics", { project_path: projectPath }),
+  listProfiles: () => call<Profile[]>("list_profiles"),
+  saveProfile: (profile: Profile) => call<Profile>("save_profile", { profile }),
+  deleteProfile: (id: string) => call<void>("delete_profile", { id }),
+  duplicateProfile: (id: string) => call<Profile>("duplicate_profile", { id }),
+  exportProfiles: () => call<string>("export_profiles"),
+  importProfiles: (json: string) => call<number>("import_profiles", { json }),
+  listProfileRuns: () => call<ProfileRun[]>("list_profile_runs"),
+  recordProfileRun: (run: ProfileRunInput) => call<ProfileRun>("record_profile_run", { run }),
+  rollbackProfileRun: (id: string) => call<ProfileRun>("rollback_profile_run", { id }),
+  listLibrary: () => call<LibraryItem[]>("list_library"),
+  importLibraryFolder: (path: string) => call<LibraryItem>("import_library_folder", { path }),
+  importInstalledToLibrary: (id: string, scope: string, projectPath?: string | null) =>
+    call<LibraryItem>("import_installed_to_library", { id, scope, project_path: projectPath || null }),
+  updateLibraryMeta: (id: string, tags: string[], notes: string) =>
+    call<LibraryItem>("update_library_meta", { id, tags, notes }),
+  deleteLibraryItem: (id: string) => call<void>("delete_library_item", { id }),
+  installLibrarySkill: (id: string, scope: string, projectPath?: string | null) =>
+    call<InstallOutcome>("install_library_skill", { id, scope, project_path: projectPath || null }),
+  exportLibrary: () => call<string>("export_library"),
+  importLibraryBundle: (json: string) => call<LibraryImportOutcome>("import_library_bundle", { json }),
+  readTextFile: (path: string) => call<string>("read_text_file", { path }),
   openFolder: (path: string) => call<void>("open_folder", { path }),
 };
 
 export async function pickDirectory(title: string): Promise<string | null> {
   if (!isTauriApp) return "D:\\Projects\\demo-app";
   const res = await open({ directory: true, multiple: false, title });
+  return typeof res === "string" ? res : null;
+}
+
+export async function pickTextFile(title: string, extensions: string[]): Promise<string | null> {
+  if (!isTauriApp) return null;
+  const res = await open({ title, multiple: false, filters: [{ name: "Файл", extensions }] });
   return typeof res === "string" ? res : null;
 }
 

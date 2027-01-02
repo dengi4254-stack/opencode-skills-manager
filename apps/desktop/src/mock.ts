@@ -11,8 +11,13 @@ import type {
   InstalledSkill,
   InstalledView,
   InventoryReport,
+  LibraryImportOutcome,
+  LibraryItem,
   McpCatalog,
   McpServerInput,
+  Profile,
+  ProfileRun,
+  ProfileRunInput,
   PromptBundle,
   RefreshOutcome,
   RemoveOutcome,
@@ -37,7 +42,7 @@ let settings: Settings = {
 };
 
 const appInfo: AppInfo = {
-  version: "0.8.1",
+  version: "0.9.0",
   dataDir: "C:\\Users\\Дмитрий\\AppData\\Local\\OpenCodeSkillsManager",
   opencode: {
     detected: true,
@@ -98,6 +103,23 @@ const mockManagedFiles: Record<string, string> = {
 const mockFileBackups: FileBackupInfo[] = [];
 const mockFileBackupPrevious: Record<string, string | undefined> = {};
 let mockFileBackupSeq = 0;
+let mockProfiles: Profile[] = [
+  {
+    id: "profile-demo-1c",
+    name: "1С:Предприятие",
+    description: "Базовый набор навыков и правил для разработки 1С.",
+    targetScope: "global",
+    skills: ["1c-cf-init", "1c-config-router", "1c-bsl-validate"],
+    agents: [],
+    mcp: [],
+    createdAt: "2027-01-02T10:00:00Z",
+    updatedAt: "2027-01-02T10:00:00Z",
+  },
+];
+let mockProfileRuns: ProfileRun[] = [];
+let mockProfileSeq = 1;
+let mockLibrary: LibraryItem[] = [];
+let mockProfileRunSeq = 1;
 
 const mockMcpCatalog: McpCatalog = {
   schemaVersion: 1,
@@ -118,6 +140,7 @@ const mockMcpCatalog: McpCatalog = {
       env: [],
       docsUrl: "https://github.com/upstash/context7",
       notes: "Удалённый MCP по Streamable HTTP.",
+      category: "docs",
     },
     {
       id: "playwright",
@@ -133,6 +156,7 @@ const mockMcpCatalog: McpCatalog = {
       env: [],
       docsUrl: "https://github.com/microsoft/playwright-mcp",
       notes: "Требуется Node.js/npx.",
+      category: "browser",
     },
   ],
 };
@@ -748,6 +772,150 @@ export async function mockInvoke<T>(cmd: string, rawArgs?: Record<string, unknow
     }
     case "run_mcp_diagnostics":
       return out("browse  connected\ncontext7  disabled");
+    case "list_profiles":
+      return out(mockProfiles);
+    case "save_profile": {
+      const p = clone(args.profile as Profile);
+      if (!p.id) {
+        p.id = `profile-${++mockProfileSeq}`;
+        p.createdAt = now();
+        mockProfiles.push(p);
+      } else {
+        const idx = mockProfiles.findIndex((x) => x.id === p.id);
+        if (idx >= 0) mockProfiles[idx] = p;
+        else throw new Error("Профиль не найден");
+      }
+      p.updatedAt = now();
+      return out(p);
+    }
+    case "delete_profile": {
+      const id = String(args.id);
+      mockProfiles = mockProfiles.filter((p) => p.id !== id);
+      return out(undefined);
+    }
+    case "duplicate_profile": {
+      const id = String(args.id);
+      const src = mockProfiles.find((p) => p.id === id);
+      if (!src) throw new Error("Профиль не найден");
+      const copy: Profile = { ...clone(src), id: `profile-${++mockProfileSeq}`, name: `${src.name} (копия)`, createdAt: now(), updatedAt: now() };
+      mockProfiles.push(copy);
+      return out(copy);
+    }
+    case "export_profiles":
+      return out(JSON.stringify({ schemaVersion: 1, exportedAt: now(), profiles: mockProfiles }, null, 2));
+    case "import_profiles": {
+      const parsed = JSON.parse(String(args.json)) as { profiles?: Profile[] };
+      const items = parsed.profiles ?? [];
+      mockProfiles.push(...items.map((p) => ({ ...p, id: p.id ? `${p.id}-import-${++mockProfileSeq}` : `profile-${++mockProfileSeq}`, name: `${p.name} (импорт)` })));
+      return out(items.length);
+    }
+    case "list_profile_runs":
+      return out([...mockProfileRuns]);
+    case "record_profile_run": {
+      const input = clone(args.run as ProfileRunInput);
+      const run: ProfileRun = { ...input, id: `run-${++mockProfileRunSeq}`, appliedAt: now(), rolledBack: false };
+      mockProfileRuns.unshift(run);
+      return out(run);
+    }
+    case "rollback_profile_run": {
+      const run = mockProfileRuns.find((r) => r.id === String(args.id));
+      if (!run) throw new Error("Запуск профиля не найден");
+      run.rolledBack = true;
+      run.rolledBackAt = now();
+      return out(run);
+    }
+    case "list_library":
+      return out([...mockLibrary]);
+    case "import_library_folder": {
+      const p = String(args.path);
+      const name = p.split(/[\\/]/).filter(Boolean).pop() ?? "local-skill";
+      const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "local-skill";
+      if (mockLibrary.some((x) => x.id === id)) throw new Error("Навык уже есть в библиотеке");
+      const item: LibraryItem = {
+        id,
+        displayName: name,
+        description: "Навык, импортированный из локальной папки.",
+        category: "dev",
+        tags: ["библиотека"],
+        notes: "",
+        source: "Локальная папка",
+        license: "unknown",
+        importedAt: now(),
+        updatedAt: now(),
+        files: [{ path: "SKILL.md", size: 512, sha256: "0".repeat(64) }],
+        totalSize: 512,
+        scanStatus: "clean",
+        scanWarnings: 0,
+      };
+      mockLibrary.unshift(item);
+      return out(item);
+    }
+    case "import_installed_to_library": {
+      const id = String(args.id);
+      if (mockLibrary.some((x) => x.id === id)) throw new Error("Навык уже есть в библиотеке");
+      const item: LibraryItem = {
+        id,
+        displayName: id,
+        description: "Установленный навык, сохранённый в библиотеку.",
+        category: "dev",
+        tags: ["библиотека"],
+        notes: "",
+        source: "Установленный навык",
+        license: "MIT",
+        importedAt: now(),
+        updatedAt: now(),
+        files: [{ path: "SKILL.md", size: 1024, sha256: "1".repeat(64) }],
+        totalSize: 1024,
+        scanStatus: "clean",
+        scanWarnings: 0,
+      };
+      mockLibrary.unshift(item);
+      return out(item);
+    }
+    case "update_library_meta": {
+      const item = mockLibrary.find((x) => x.id === String(args.id));
+      if (!item) throw new Error("Навык не найден в библиотеке");
+      item.tags = (args.tags as string[]) ?? [];
+      item.notes = String(args.notes ?? "");
+      item.updatedAt = now();
+      return out(item);
+    }
+    case "delete_library_item":
+      mockLibrary = mockLibrary.filter((x) => x.id !== String(args.id));
+      return out(undefined);
+    case "install_library_skill": {
+      const id = String(args.id);
+      const item = mockLibrary.find((x) => x.id === id);
+      if (!item) throw new Error("Навык не найден в библиотеке");
+      const scope = String(args.scope || "global");
+      const entry = primary(id) ?? ({
+        id,
+        display_name: item.displayName,
+        description: item.description,
+        category: item.category,
+        tags: item.tags,
+        trust: "scanned",
+        primary: true,
+        source: { source_id: "library", repo: "Локальная библиотека", commit: "local", path: "", license: item.license, trust: "scanned", url: "" },
+        files: item.files,
+        manifest_hash: "library",
+        scan: { status: "clean", findings: [] },
+        deps: { runtimes: [], env: [], os: [] },
+        total_size: item.totalSize,
+        context_chars: 10,
+      } as unknown as SkillEntry);
+      installed[id] = makeInstalled(entry, scope);
+      const res: InstallOutcome = { installed: installed[id], targetDir: installed[id].target_dir, warningsAccepted: true };
+      return out(res);
+    }
+    case "export_library":
+      return out(JSON.stringify({ schemaVersion: 1, exportedAt: now(), items: [] }));
+    case "import_library_bundle": {
+      const res: LibraryImportOutcome = { imported: 0, skipped: 0 };
+      return out(res);
+    }
+    case "read_text_file":
+      throw new Error("Чтение файлов доступно только в настольном приложении");
     case "check_environment":
       return out([
         { id: "git", name: "Git", found: true, version: "git version 2.51.0.windows.1" },

@@ -2,7 +2,8 @@ use base64::Engine;
 use ed25519_dalek::{Signature, VerifyingKey};
 use ocsm_core::installer::state_key;
 use ocsm_core::model::{
-    Catalog, CatalogSource, CatalogStats, ScanFinding, Severity, SkillEntry, TrustLevel,
+    Catalog, CatalogSource, CatalogStats, ScanFinding, ScanReport, Severity, SkillEntry, SourceRef,
+    TrustLevel,
 };
 use ocsm_core::paths::{
     global_skill_roots, global_skills_dir, opencode_cli_candidates, project_skill_roots,
@@ -1441,6 +1442,146 @@ impl Backend {
             url: html,
         })
     }
+
+    fn import_installed_to_library_sync(
+        &self,
+        id: &str,
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<ocsm_opencode::LibraryItem, String> {
+        let (root, _project, _conflicts) = self.target_info(scope, project_path)?;
+        let target = root.join(id);
+        if !target.is_dir() {
+            return Err(format!("установленный навык «{id}» не найден в {}", root.display()));
+        }
+        let state = load_state(&self.state_path()).ok();
+        let label = state
+            .as_ref()
+            .and_then(|s| s.installs.get(&state_key(&target)))
+            .map(|inst| format!("Установлен: {}", inst.source.repo))
+            .unwrap_or_else(|| "Установленный навык".to_string());
+        ocsm_opencode::import_library_dir(&self.data_dir, &target, Some(id), Some(&label))
+    }
+
+    fn install_library_skill_sync(
+        &self,
+        id: &str,
+        scope: &str,
+        project_path: Option<&str>,
+    ) -> Result<InstallOutcome, String> {
+        let item = ocsm_opencode::get_library_item(&self.data_dir, id)?;
+        let bundle_dir = ocsm_opencode::library_skill_dir(&self.data_dir, id)?;
+        let files: Vec<ocsm_core::FileEntry> = item
+            .files
+            .iter()
+            .map(|f| ocsm_core::FileEntry {
+                path: f.path.clone(),
+                size: f.size,
+                sha256: f.sha256.clone(),
+            })
+            .collect();
+        let manifest_hash = ocsm_core::installer::manifest_hash(&files);
+        let category = if item.category.trim().is_empty() { "dev".to_string() } else { item.category.clone() };
+        let entry = SkillEntry {
+            id: item.id.clone(),
+            display_name: item.display_name.clone(),
+            description: item.description.clone(),
+            summary_ru: None,
+            category,
+            tags: item.tags.clone(),
+            trust: TrustLevel::Scanned,
+            primary: true,
+            source: SourceRef {
+                source_id: "library".into(),
+                repo: "Локальная библиотека".into(),
+                commit: "local".into(),
+                path: String::new(),
+                license: item.license.clone(),
+                trust: TrustLevel::Scanned,
+                url: String::new(),
+                stars: None,
+            },
+            files,
+            manifest_hash,
+            scan: ScanReport::default(),
+            deps: Default::default(),
+            total_size: item.total_size,
+            context_chars: item.description.chars().count(),
+            license: Some(item.license.clone()),
+        };
+        let (root, project, conflict_roots) = self.target_info(scope, project_path)?;
+        let _ = conflict_roots;
+        let previous_record = load_state(&self.state_path())
+            .ok()
+            .and_then(|state| state.installs.get(&state_key(&root.join(&entry.id))).cloned());
+        let options = InstallOptions {
+            accept_warnings: true,
+            allow_external: false,
+            allow_modified: false,
+            backup_dir: self.backup_dir(),
+            scope: scope.to_string(),
+            project_path: project.clone(),
+            now: now_iso(),
+        };
+        let res = core_install(&entry, &bundle_dir, &root, &self.state_path(), &options)
+            .map_err(|e| e.to_string())?;
+        if let Some(b) = &res.backup_dir {
+            self.write_backup_sidecar(
+                b,
+                &BackupSidecar {
+                    id: entry.id.clone(),
+                    created_at: now_iso(),
+                    reason: "install".into(),
+                    scope: Some(scope.to_string()),
+                    project_path: project.as_ref().map(|p| p.to_string_lossy().to_string()),
+                    source: Some("Локальная библиотека".into()),
+                    installed: previous_record,
+                },
+            );
+        }
+        self.add_activity(
+            "install",
+            &format!(
+                "Установлен навык {} из библиотеки ({})",
+                entry.id,
+                if scope == "project" { "проект" } else { "глобально" }
+            ),
+            Some(&entry.id),
+        );
+        Ok(InstallOutcome {
+            installed: res.installed,
+            backup_dir: res.backup_dir.map(|p| p.to_string_lossy().to_string()),
+            target_dir: res.target_dir.to_string_lossy().to_string(),
+            warnings_accepted: true,
+        })
+    }
+
+    fn rollback_profile_run_sync(&self, run_id: &str) -> Result<ocsm_opencode::ProfileRun, String> {
+        let run = ocsm_opencode::get_profile_run(&self.data_dir, run_id)?;
+        if run.rolled_back {
+            return Err("этот запуск профиля уже откатан".into());
+        }
+        for bid in run.input.file_backups.iter().rev() {
+            ocsm_opencode::restore_file_backup(&self.data_dir, bid)
+                .map_err(|e| format!("откат файла (копия {bid}): {e}"))?;
+        }
+        for u in run.input.updated_skills.iter().rev() {
+            let (root, project, _conflicts) = self.target_info(&u.scope, u.project_path.as_deref())?;
+            self.restore_backup_into(&u.backup_name, &root, &u.scope, project.as_deref())
+                .map_err(|e| format!("откат навыка {}: {e}", u.id))?;
+        }
+        for inst in run.input.installed_skills.iter().rev() {
+            self.uninstall_skill_sync(&inst.id, &inst.scope, inst.project_path.as_deref(), true)
+                .map_err(|e| format!("удаление установленного навыка {}: {e}", inst.id))?;
+        }
+        let out = ocsm_opencode::mark_profile_run_rolled_back(&self.data_dir, run_id)?;
+        self.add_activity(
+            "restore",
+            &format!("Профиль «{}» откатан", out.input.profile_name),
+            None,
+        );
+        Ok(out)
+    }
 }
 
 fn recompute_stats(cat: &Catalog) -> CatalogStats {
@@ -1949,6 +2090,157 @@ async fn check_environment() -> Result<Vec<ocsm_opencode::ToolStatus>, String> {
         .map_err(|e| format!("внутренняя ошибка проверки окружения: {e}"))
 }
 
+#[tauri::command(rename_all = "snake_case")]
+fn list_profiles(backend: State<'_, Backend>) -> Result<Vec<ocsm_opencode::Profile>, String> {
+    ocsm_opencode::list_profiles(&backend.data_dir)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn save_profile(
+    backend: State<'_, Backend>,
+    profile: ocsm_opencode::Profile,
+) -> Result<ocsm_opencode::Profile, String> {
+    ocsm_opencode::save_profile(&backend.data_dir, profile)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn delete_profile(backend: State<'_, Backend>, id: String) -> Result<(), String> {
+    ocsm_opencode::delete_profile(&backend.data_dir, &id)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn duplicate_profile(
+    backend: State<'_, Backend>,
+    id: String,
+) -> Result<ocsm_opencode::Profile, String> {
+    ocsm_opencode::duplicate_profile(&backend.data_dir, &id)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn export_profiles(backend: State<'_, Backend>) -> Result<String, String> {
+    ocsm_opencode::export_profiles(&backend.data_dir)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn import_profiles(backend: State<'_, Backend>, json: String) -> Result<usize, String> {
+    ocsm_opencode::import_profiles(&backend.data_dir, &json)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn list_profile_runs(backend: State<'_, Backend>) -> Result<Vec<ocsm_opencode::ProfileRun>, String> {
+    ocsm_opencode::list_profile_runs(&backend.data_dir)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn record_profile_run(
+    backend: State<'_, Backend>,
+    run: ocsm_opencode::ProfileRunInput,
+) -> Result<ocsm_opencode::ProfileRun, String> {
+    ocsm_opencode::record_profile_run(&backend.data_dir, run)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn rollback_profile_run(
+    backend: State<'_, Backend>,
+    id: String,
+) -> Result<ocsm_opencode::ProfileRun, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || b.rollback_profile_run_sync(&id))
+        .await
+        .map_err(|e| format!("внутренняя ошибка отката профиля: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn list_library(backend: State<'_, Backend>) -> Result<Vec<ocsm_opencode::LibraryItem>, String> {
+    Ok(ocsm_opencode::list_library(&backend.data_dir))
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn import_library_folder(
+    backend: State<'_, Backend>,
+    path: String,
+) -> Result<ocsm_opencode::LibraryItem, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ocsm_opencode::import_library_dir(&data_dir, std::path::Path::new(&path), None, None)
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка импорта в библиотеку: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn import_installed_to_library(
+    backend: State<'_, Backend>,
+    id: String,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<ocsm_opencode::LibraryItem, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.import_installed_to_library_sync(&id, &scope, project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка импорта установленного навыка: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn update_library_meta(
+    backend: State<'_, Backend>,
+    id: String,
+    tags: Vec<String>,
+    notes: String,
+) -> Result<ocsm_opencode::LibraryItem, String> {
+    ocsm_opencode::update_library_meta(&backend.data_dir, &id, tags, notes)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn delete_library_item(backend: State<'_, Backend>, id: String) -> Result<(), String> {
+    ocsm_opencode::delete_library_item(&backend.data_dir, &id)
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn install_library_skill(
+    backend: State<'_, Backend>,
+    id: String,
+    scope: String,
+    project_path: Option<String>,
+) -> Result<InstallOutcome, String> {
+    let b = backend.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        b.install_library_skill_sync(&id, &scope, project_path.as_deref())
+    })
+    .await
+    .map_err(|e| format!("внутренняя ошибка установки из библиотеки: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn export_library(backend: State<'_, Backend>) -> Result<String, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || ocsm_opencode::export_library_bundle(&data_dir))
+        .await
+        .map_err(|e| format!("внутренняя ошибка экспорта библиотеки: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+async fn import_library_bundle(
+    backend: State<'_, Backend>,
+    json: String,
+) -> Result<ocsm_opencode::LibraryImportOutcome, String> {
+    let data_dir = backend.inner().data_dir.clone();
+    tauri::async_runtime::spawn_blocking(move || ocsm_opencode::import_library_bundle(&data_dir, &json))
+        .await
+        .map_err(|e| format!("внутренняя ошибка импорта библиотеки: {e}"))?
+}
+
+#[tauri::command(rename_all = "snake_case")]
+fn read_text_file(path: String) -> Result<String, String> {
+    let meta = fs::metadata(&path).map_err(|e| format!("не удалось открыть файл: {e}"))?;
+    if meta.len() > 200 * 1024 * 1024 {
+        return Err("файл больше 200 МБ".into());
+    }
+    fs::read_to_string(&path).map_err(|e| format!("не удалось прочитать файл: {e}"))
+}
+
 #[tauri::command]
 fn open_folder(path: String) -> Result<(), String> {
     let p = PathBuf::from(&path);
@@ -2084,6 +2376,24 @@ pub fn run() {
             delete_mcp_server,
             set_mcp_disabled,
             run_mcp_diagnostics,
+            list_profiles,
+            save_profile,
+            delete_profile,
+            duplicate_profile,
+            export_profiles,
+            import_profiles,
+            list_profile_runs,
+            record_profile_run,
+            rollback_profile_run,
+            list_library,
+            import_library_folder,
+            import_installed_to_library,
+            update_library_meta,
+            delete_library_item,
+            install_library_skill,
+            export_library,
+            import_library_bundle,
+            read_text_file,
             check_environment,
             open_folder
         ])
