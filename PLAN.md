@@ -22,8 +22,18 @@
 
 ## Релиз
 - Репозиторий: https://github.com/dengi4254-stack/opencode-skills-manager
-- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.7.0
-- Артефакт: `OpenCode.Skills.Manager_0.7.0_x64-setup.exe` (4 819 407 байт), SHA-256 `30d9ba9a2477c9207b222336e8b84725418d80b0091c85cddb8a6a35e5f623bc`.
+- Релиз: https://github.com/dengi4254-stack/opencode-skills-manager/releases/tag/v0.8.0
+- Артефакт: `OpenCode.Skills.Manager_0.8.0_x64-setup.exe` (4 898 333 байта), SHA-256 `ab002378d00da782895e0ac8ea5f8dafcbdaca081854374a60b675c7f1865a57`.
+
+## Версия 0.8.0 — Этап 4
+- [x] Встроенный каталог MCP из 6 серверов со звёздами GitHub и лицензиями (Context7, Playwright, GitHub, Memory, Sequential Thinking, Sentry).
+- [x] Безопасное редактирование `mcp.servers` в `opencode.json(c)`: сохранение остального текста и комментариев, создание отсутствующих `mcp`/`servers`, отказ от авторедактирования V1.
+- [x] Локальные и удалённые MCP, `disabled`, `codemode`, `oauth`, `pool`, `protocol`, `cwd`, env/headers; секреты только `{env:...}`/`{file:...}`, литеральные секреты отклоняются.
+- [x] Бэкапы `file_backups` типа `config` с восстановлением и откатом; раздел «Конфигурация MCP» на странице резервных копий.
+- [x] UI: каталог, «Настроить», ручное добавление, редактирование, включение/отключение, удаление, предпросмотр JSON, диагностика по кнопке (таймаут 25 с).
+- [x] Тесты: `ocsm-opencode` 13 + 1 ignored, core 30 + 1 ignored, indexer 3, desktop 6 + 2 ignored, Vitest 8, Playwright 6 + axe 0 нарушений.
+- [x] CI/Release успешно; релиз v0.8.0 опубликован, установщик установлен и запущен.
+- [x] Отчёт: `docs/development/STAGE_4_REPORT.md`.
 
 ## Версия 0.7.0 — Этап 3
 - [x] Сервис управляемых файлов `ocsm-opencode::manage`: разрешённые корни `agents/` и `AGENTS.md`, проверка путей, ID агентов, валидация frontmatter/permissions.
